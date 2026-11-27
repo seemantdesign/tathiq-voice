@@ -1,0 +1,82 @@
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-height-md);
+  padding: 0 var(--space-14);
+  border: 0;
+  border-radius: var(--radius-8);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-15);
+  font-weight: var(--weight-medium);
+  /* Also used on links, such as the feedback form's. */
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-colour) ease,
+    transform var(--duration-press) ease;
+}
+
+.primary {
+  padding: 0 var(--space-18);
+  background: var(--button-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-16);
+}
+
+.primary:hover {
+  background: var(--button-primary-hover);
+}
+
+.primary:active {
+  background: var(--button-primary-pressed);
+  transform: scale(var(--press-scale));
+}
+
+.ghost {
+  background: var(--surface-tool);
+}
+
+.ghost:hover {
+  background: var(--surface-tool-hover);
+}
+
+.white {
+  background: var(--surface);
+}
+
+.white:hover {
+  background: var(--surface-card-hover);
+}
+
+.text,
+.danger {
+  background: transparent;
+  font-size: var(--font-size-16);
+}
+
+.text:hover,
+.danger:hover {
+  background: var(--surface-nudge);
+}
+
+.danger {
+  color: var(--color-text-danger);
+}
+
+.button:disabled {
+  opacity: var(--opacity-pressed);
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .primary:active {
+    transform: none;
+  }
+}

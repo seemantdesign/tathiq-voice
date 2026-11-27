@@ -1,0 +1,64 @@
+.page {
+  max-width: var(--dialog-width);
+  margin: 0 auto;
+  padding: var(--space-24) var(--gutter) var(--space-64);
+}
+
+.card {
+  margin-top: var(--space-40);
+  padding: var(--space-24);
+  border-radius: var(--radius-16);
+  background: var(--surface);
+  box-shadow: var(--shadow-composer);
+}
+
+.title {
+  margin: 0 0 var(--space-12);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-28);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+}
+
+.text {
+  display: block;
+  margin: 0 0 var(--space-16);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-text);
+}
+
+.input {
+  width: 100%;
+  height: var(--control-height-input);
+  padding: 0 var(--space-12);
+  border: var(--border-width) solid var(--color-border-chip);
+  border-radius: var(--radius-8);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-22);
+  letter-spacing: var(--tracking-label);
+}
+
+.input:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-input-focus);
+}
+
+.message {
+  margin: var(--space-10) 0 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-15);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-20);
+}
+
+.link {
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+}

@@ -1,0 +1,156 @@
+.header {
+  display: flex;
+  flex: none;
+  gap: var(--space-12);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--header-height);
+  padding: 0 var(--space-12) 0 var(--space-16);
+}
+
+.tools {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border: 0;
+  border-radius: var(--radius-10);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color var(--duration-colour);
+}
+
+.icon:hover {
+  background: var(--surface-icon-hover);
+}
+
+.icon:active {
+  background: var(--surface-icon-pressed);
+}
+
+.declaration {
+  composes: icon;
+  border-radius: var(--radius-full);
+  background: var(--surface-tool);
+}
+
+.declaration:hover {
+  background: var(--surface-tool-hover);
+}
+
+.declaration[aria-expanded="true"] {
+  background: var(--button-primary);
+  color: var(--color-text-inverse);
+}
+
+.textSize {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border-radius: var(--radius-10);
+  background: var(--surface-tool);
+}
+
+.textSize button {
+  height: var(--control-height-sm);
+  padding: 0 var(--space-10);
+  border: 0;
+  border-radius: var(--radius-8);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-16);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.textSize .smaller {
+  font-size: var(--font-size-13);
+}
+
+.textSize button:hover:not(:disabled) {
+  background: var(--surface-tool-hover);
+}
+
+.textSize button:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+/* Written with .tools so these beat the buttons' own display, whatever order the CSS loads. */
+.tools .emailWide {
+  display: none;
+}
+
+.more {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-4));
+  right: 0;
+  z-index: var(--z-menu);
+  min-width: var(--menu-width);
+  padding: var(--space-6);
+  border-radius: var(--radius-12);
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+}
+
+.menu button,
+.menu a {
+  display: block;
+  width: 100%;
+  padding: var(--space-10) var(--space-12);
+  border: 0;
+  border-radius: var(--radius-8);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-15);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button:hover,
+.menu a:hover {
+  background: var(--surface-nudge);
+}
+
+.menu .menuDanger {
+  color: var(--color-text-danger);
+}
+
+@media (min-width: 820px) {
+  .header {
+    padding: 0 var(--space-20);
+  }
+
+  .tools {
+    gap: var(--space-8);
+  }
+
+  .tools .emailWide {
+    display: inline-flex;
+  }
+
+  .tools .emailNarrow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    transition: none;
+  }
+}

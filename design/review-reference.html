@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review and declaration</title>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@300;400;500&family=Mukta:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-text:#14161A; --color-text-subtle:#5A5F6B; --color-text-muted:#6B7079; --color-border:#E3E3E5;
+  --surface-page:#F5F5F5; --surface:#FFFFFF; --surface-panel:#EDEDEE; --surface-nudge:#F6F7F9;
+  --ink:#14161A; --ink-hover:#2B2E35;
+  --accent:#FF6800; --accent-strong:#D45500; --accent-text:#C2410C;
+  --tag-surface:#FFF1C9; --tag-text:#6B4E00;
+  --ok:#1E7A4C; --danger:#C62828;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DCDDE1;font-family:'Mukta',sans-serif;color:var(--color-text);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent-strong);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- viewer chrome (not part of the product) ---------- */
+.viewer{max-width:1320px;margin:0 auto;padding:20px 16px 48px}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.vtitle{font-family:'Anek Latin',sans-serif;font-weight:400;font-size:22px;letter-spacing:-.02em}
+.seg{display:inline-flex;background:#fff;border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--color-text-subtle)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.vlink{font-size:14px;color:var(--color-text-subtle);background:none;border:0;cursor:pointer;text-decoration:underline}
+.stage{display:flex;justify-content:center}
+.frame{background:var(--surface-page);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(20,22,26,.06),0 20px 50px rgba(20,22,26,.10)}
+.frame.desktop{width:100%;max-width:1280px;height:840px}
+.frame.tablet{width:820px;height:840px}
+.frame.phone{width:390px;height:800px;border-radius:36px;border:10px solid #14161A}
+
+/* ---------- the app ---------- */
+.app{--scale:1;font-size:calc(16px * var(--scale));container-type:inline-size;height:100%;display:flex;flex-direction:column;background:var(--surface-page);position:relative}
+.top{height:4em;flex:none;display:flex;align-items:center;justify-content:space-between;gap:1em;padding:0 1.25em}
+.logo{height:1.375em;width:auto;display:block}
+.tools{display:flex;align-items:center;gap:.5em}
+.iconbtn{height:2.5em;min-width:2.5em;border:0;background:transparent;border-radius:.625em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.iconbtn:hover{background:rgba(20,22,26,.05)}
+.textsize{display:inline-flex;align-items:center;border-radius:.625em;background:rgba(20,22,26,.04)}
+.textsize button{height:2.25em;border:0;background:transparent;padding:0 .7em;cursor:pointer;font-family:'Anek Latin',sans-serif;font-weight:500;border-radius:.5em}
+.textsize button:first-child{font-size:.8em}
+.textsize button:hover{background:rgba(20,22,26,.06)}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.page{max-width:45em;margin:0 auto;padding:.5em 1.25em 3em}
+
+/* buttons */
+.btn{height:2.5em;padding:0 1.1em;border:0;border-radius:.5em;background:var(--ink);color:#fff;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5em;transition:background-color .18s,transform .1s}
+.btn:hover{background:var(--ink-hover)}
+.btn:active{transform:scale(.98)}
+.btn.lg{height:3em;padding:0 1.5em;font-size:1.0625em}
+.btn[aria-disabled="true"]{background:#C9CACE;color:#fff;cursor:not-allowed}
+.btn[aria-disabled="true"]:active{transform:none}
+.ghost{height:2.5em;padding:0 1em;border:0;border-radius:.5em;background:rgba(20,22,26,.05);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:.5em;transition:background-color .18s}
+.ghost:hover{background:rgba(20,22,26,.09)}
+.text{border:0;background:transparent;padding:.35em .5em;border-radius:.4em;cursor:pointer;font-size:.9375em;color:var(--color-text-subtle);font-weight:500}
+.text:hover{background:rgba(20,22,26,.05);color:var(--color-text)}
+.back{display:inline-flex;align-items:center;gap:.35em;margin:0 0 1em -.5em}
+.chip{height:2.25em;padding:0 .95em;border:1px solid var(--color-border);background:#fff;border-radius:999px;cursor:pointer;font-size:.9375em}
+.chip:hover{border-color:#C9CACE}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* headings */
+h1.title{font-family:'Anek Latin',sans-serif;font-weight:300;font-size:2em;line-height:1.1;letter-spacing:-.03em;margin:0 0 .3em}
+.lede{margin:0 0 1.5em;color:var(--color-text-subtle);line-height:1.55}
+
+/* ---------- review: people steps ---------- */
+.steps{display:flex;gap:.5em;flex-wrap:wrap;margin:0 0 1.75em;padding:0;list-style:none}
+.step{display:inline-flex;align-items:center;gap:.5em;height:2.5em;padding:0 .9em 0 .4em;border-radius:999px;border:1px solid transparent;background:rgba(20,22,26,.04);cursor:pointer;font-size:.9375em;color:var(--color-text-subtle)}
+.step:hover{background:rgba(20,22,26,.07)}
+.step[aria-current="step"]{background:#fff;border-color:var(--color-border);color:var(--color-text);font-weight:500}
+.av{width:1.75em;height:1.75em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.8125em;font-weight:600;color:var(--color-text);flex:none}
+.step .tick{color:var(--ok);display:inline-flex}
+
+.who{display:flex;align-items:center;gap:.75em;margin:0 0 1.25em}
+.who .av{width:2.75em;height:2.75em;font-size:1em}
+.who h2{font-family:'Anek Latin',sans-serif;font-weight:400;font-size:1.5em;letter-spacing:-.02em;margin:0;line-height:1.15}
+.who p{margin:.1em 0 0;color:var(--color-text-subtle);font-size:.9375em}
+
+.period{margin:0 0 1.25em}
+.plabel{font-family:'Anek Latin',sans-serif;font-size:.9375em;color:var(--color-text-subtle);margin:0 0 .5em;display:flex;align-items:center;gap:.5em}
+.plabel::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--dot,#C9CACE)}
+.none{margin:0;padding:.85em 1em;border-radius:.75em;background:rgba(20,22,26,.035);color:var(--color-text-subtle);font-size:.9375em}
+
+.item{background:#fff;border-radius:.875em;padding:.9em 1em;margin:0 0 .5em;box-shadow:0 1px 2px rgba(20,22,26,.04)}
+.item-row{display:flex;gap:.75em;align-items:flex-start;justify-content:space-between}
+.item h3{margin:0;font-size:1.0625em;font-weight:600;line-height:1.35}
+.item .facts{margin:.2em 0 0;color:var(--color-text-subtle);font-size:.9375em;line-height:1.5}
+.item .acts{display:flex;gap:.25em;flex:none;margin:-.2em -.4em 0 0}
+.item.attn{box-shadow:inset 0 0 0 1.5px #F2CC55}
+.tag{display:inline-flex;align-items:center;gap:.35em;height:1.6em;padding:0 .6em;border-radius:999px;background:var(--tag-surface);color:var(--tag-text);font-size:.8125em;font-weight:500;margin:0 0 .45em}
+.ask{margin:.75em 0 0;padding:.75em 0 0;border-top:1px solid #F0F0F2}
+.ask p{margin:0 0 .5em;font-size:.9375em}
+.ask .chips{display:flex;gap:.4em;flex-wrap:wrap}
+.status{display:inline-block;font-size:.8125em;padding:.05em .55em;border-radius:999px;background:rgba(20,22,26,.05);color:var(--color-text-subtle);margin-left:.15em;vertical-align:.08em}
+
+/* edit form */
+.form{display:grid;gap:.75em;margin:.25em 0 0}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:.75em}
+.field label,.field .lbl{display:block;font-size:.875em;color:var(--color-text-subtle);margin:0 0 .3em}
+.field input,.field select{width:100%;height:2.75em;border:1px solid #D9D9DC;border-radius:.5em;padding:0 .75em;font-size:1em;background:#fff}
+.field input:focus,.field select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(20,22,26,.08)}
+.field .chips{display:flex;gap:.4em;flex-wrap:wrap}
+.form .row{display:flex;gap:.5em;align-items:center;flex-wrap:wrap}
+.form .row .del{margin-left:auto;color:var(--danger)}
+.field .err{color:var(--danger);font-size:.875em;margin:.3em 0 0}
+
+.text.inl{padding:.1em .35em;margin:-.1em 0;font-size:1em;text-decoration:underline;text-underline-offset:.15em}
+.text.inl.solo{margin-left:-.35em}
+.step .pa{color:var(--color-text-muted);font-weight:400}
+.nameform{background:#fff;border-radius:.875em;padding:1em;margin:-.25em 0 1.5em;display:grid;gap:.6em;max-width:26em}
+.nameform .hint{margin:0;font-size:.875em;color:var(--color-text-subtle)}
+.nameform .row{display:flex;gap:.5em}
+.av svg{display:block}
+.add{width:100%;height:3em;border:1px dashed #C9CACE;background:transparent;border-radius:.875em;cursor:pointer;color:var(--color-text-subtle);font-weight:500;display:flex;align-items:center;justify-content:center;gap:.4em;margin:.25em 0 0}
+.add:hover{border-color:var(--color-text-subtle);color:var(--color-text)}
+.addform{background:#fff;border-radius:.875em;padding:1em;margin:.25em 0 0}
+.addform h3{margin:0 0 .5em;font-size:1.0625em;font-weight:600}
+
+.confirm{margin:2em 0 0;padding:1.25em;border-radius:1em;background:#fff;display:flex;flex-direction:column;gap:.75em;align-items:flex-start}
+.confirm p{margin:0;color:var(--color-text-subtle);font-size:.9375em;line-height:1.5}
+.confirm .why{color:var(--tag-text)}
+.allset h2{font-family:'Anek Latin',sans-serif;font-weight:400;font-size:1.375em;letter-spacing:-.02em;margin:0}
+
+.undo{position:absolute;left:50%;bottom:1.25em;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:.75em;padding:.6em .6em .6em 1em;display:flex;gap:.75em;align-items:center;font-size:.9375em;z-index:20;box-shadow:0 10px 30px rgba(20,22,26,.2);white-space:nowrap}
+.undo button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:.5em;padding:.35em .8em;cursor:pointer;font-weight:500}
+
+/* ---------- final declaration ---------- */
+.final-head{display:flex;flex-wrap:wrap;gap:1em;align-items:flex-end;justify-content:space-between;margin:0 0 1.25em}
+.final-head .lede{margin:0}
+.actions{display:flex;gap:.5em;flex-wrap:wrap}
+.groupby{display:flex;flex-wrap:wrap;align-items:center;gap:.5em .75em;margin:0 0 1em;font-size:.9375em;color:var(--color-text-subtle)}
+.groupby p{margin:0;flex-basis:100%;font-size:.875em}
+.seg2{display:inline-flex;background:rgba(20,22,26,.05);border-radius:.625em;padding:.2em;gap:.15em}
+.seg2 button{border:0;background:transparent;border-radius:.45em;height:2.25em;padding:0 .9em;cursor:pointer;color:var(--color-text-subtle);font-weight:500}
+.seg2 button[aria-pressed="true"]{background:#fff;color:var(--color-text);box-shadow:0 1px 2px rgba(20,22,26,.08)}
+.doc{background:#fff;border-radius:1em;padding:2.5em 2.5em 2em;box-shadow:0 1px 2px rgba(20,22,26,.05)}
+.doc-top .logo{height:1.125em}
+.doc h2.dtitle{font-family:'Anek Latin',sans-serif;font-weight:400;font-size:1.625em;letter-spacing:-.02em;margin:.75em 0 .2em}
+.doc .dmeta{margin:0;color:var(--color-text-subtle);font-size:.9375em}
+.dperson{margin:2.75em 0 0}
+.dperson h3{margin:0;font-family:'Anek Latin',sans-serif;font-weight:400;font-size:1.375em;letter-spacing:-.02em;line-height:1.2}
+.dperson .pmeta{margin:.15em 0 0;color:var(--color-text-subtle);font-size:.9375em}
+.dgroup{margin:1.5em 0 .25em;font-size:.875em;font-weight:500;color:var(--color-text-subtle)}
+.dlist{list-style:none;margin:.75em 0 0;padding:0}
+.dgroup + .dlist{margin-top:0}
+.ditem{display:grid;grid-template-columns:1fr auto;gap:0 1.5em;padding:.5em 0}
+.ditem .c{font-weight:600;line-height:1.4}
+.ditem .f{grid-column:1 / -1;color:var(--color-text-subtle);font-size:.9375em;line-height:1.5}
+.ditem .s{grid-row:1;grid-column:2;font-size:.9375em;color:var(--color-text-subtle);text-align:right;white-space:nowrap}
+.unsure{color:var(--accent-text);font-weight:500}
+.dnone{margin:.6em 0 0;color:var(--color-text-subtle);font-size:.9375em}
+.doc-foot{margin:2.75em 0 0;padding:1.25em 1.25em .75em;border-radius:.75em;background:var(--surface-nudge);font-size:.875em;color:var(--color-text-subtle);line-height:1.55}
+.doc-foot p{margin:0 0 .5em}
+.doc-foot strong{color:var(--color-text);font-weight:600}
+
+.tips{margin:1.5em 0 0;background:rgba(20,22,26,.035);border-radius:1em;padding:1.25em}
+.tips h2{font-family:'Anek Latin',sans-serif;font-weight:400;font-size:1.125em;margin:0 0 .5em;letter-spacing:-.01em}
+.tips ol{margin:0;padding-left:1.2em;color:var(--color-text-subtle);line-height:1.55;font-size:.9375em}
+.tips li{margin:0 0 .4em}
+.keep{margin:1em 0 0;font-size:.875em;color:var(--color-text-subtle);display:flex;gap:.5em;align-items:center;flex-wrap:wrap}
+.keep .text{color:var(--danger)}
+.toast{position:absolute;left:50%;bottom:1.25em;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:.75em;padding:.65em 1em;font-size:.9375em;z-index:20;white-space:nowrap}
+
+/* phone */
+@container (max-width: 640px){
+  .top{padding:0 .75em 0 1em}
+  .page{padding:.25em 1em 3em}
+  h1.title{font-size:1.75em}
+  .form .two{grid-template-columns:1fr}
+  .doc{padding:1.5em 1.25em 1.25em;border-radius:.875em}
+  .dperson{margin-top:2.25em}
+  .actions{width:100%}
+  .actions .btn{flex:1 1 100%}
+  .actions .ghost{flex:1 1 calc(33% - .5em);justify-content:center;padding:0 .5em}
+  .step{padding:0 .75em 0 .35em}
+  .step .nm{max-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){ .btn,.btn:active{transition:none;transform:none} }
+@media print{
+  body{background:#fff}
+  .vbar,.top,.final-head,.tips,.keep,.toast{display:none!important}
+  .viewer,.page{padding:0;max-width:none}
+  .frame{box-shadow:none;height:auto!important;width:auto!important;border:0;border-radius:0}
+  .scroll{overflow:visible}
+  .doc{box-shadow:none;padding:0}
+  .doc-foot{background:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="viewer">
+  <div class="vbar">
+    <div class="vtitle">Review and declaration</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="seg" role="group" aria-label="Screen">
+        <button type="button" data-screen="review" aria-pressed="true">Review</button>
+        <button type="button" data-screen="final" aria-pressed="false">Declaration</button>
+      </div>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" data-view="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-view="tablet" aria-pressed="false">Tablet</button>
+        <button type="button" data-view="phone" aria-pressed="false">Phone</button>
+      </div>
+      <button class="vlink" type="button" id="restart">Restart</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="frame desktop" id="frame">
+      <div class="app" id="app">
+        <header class="top">
+          <svg class="logo" viewBox="0 0 1719 419" role="img" aria-label="Tathiq">
+<g clip-path="url(#rvlogo-clip)">
+<path d="M99 98.5V42.5L197.5 2V296C197.5 312.79 195.198 334.347 204.5 339.5C218.024 346.992 282 339.5 295.5 339.5C295.5 374.5 277.1 420.5 197.5 418.5C168.133 417.762 144.983 410.416 130 397.5C104.372 375.408 98.7896 340.589 99 320.5V197.5H0V98.5H99Z" fill="#14161A"/>
+<path d="M691.006 197.5V42.5L789.506 2V98.5H869.006V197.5H789.506V296C789.506 312.79 787.204 334.347 796.506 339.5C810.03 346.992 874.006 339.5 887.506 339.5C887.506 374.5 869.106 420.5 789.506 418.5C760.139 417.762 736.988 410.416 722.006 397.5C696.377 375.408 690.795 340.589 691.006 320.5V197.5Z" fill="#14161A"/>
+<path d="M212.5 197V99.5H295.5V153.5C295.5 164.546 286.546 173.5 275.5 173.5H256L212.5 197Z" fill="#FF6800"/>
+<path d="M1328 110V0H1230V63.4872C1230 74.5329 1238.95 83.4872 1250 83.4872H1276.64L1328 110Z" fill="#FF6800"/>
+<path d="M453 90C490.927 90 525.405 106.646 551 133.373V99H648V392H551V360.876C525.405 387.476 490.928 404 453 404C374.023 404 310 332.36 310 247.266C310 162.171 374.023 90 453 90ZM485.045 175C440.147 175 403.75 207.405 403.75 252.14C403.75 296.875 440.147 329 485.045 329C529.942 329 560.75 296.874 560.75 252.14C560.75 207.405 529.942 175 485.045 175Z" fill="#14161A"/>
+<rect x="1230" y="121" width="98" height="274" fill="#14161A"/>
+<path d="M1006 178.786C1018.37 157.366 1046.05 131.481 1095 135C1171.5 140.5 1190 199 1193 238V394.5H1109.5V251C1108.5 238.167 1091.1 206 1057.5 206C1035.47 206 1017.25 220.975 1006 235.281V395H907V0H1006V178.786Z" fill="#14161A"/>
+<path d="M1484.82 17.3883C1519.45 4.9466 1557.18 3.64611 1592.6 13.6731C1628.02 23.7 1659.32 44.5399 1682.01 73.2056C1704.7 101.871 1717.61 136.892 1718.89 173.247C1720.18 209.602 1709.77 245.426 1689.17 275.584C1668.56 305.742 1638.81 328.687 1604.18 341.128L1621.98 389.404C1624.58 396.443 1618.59 403.504 1611.22 401.72C1554.61 388.019 1453.07 344.981 1406.99 285.311C1384.3 256.645 1371.39 221.625 1370.11 185.27C1368.82 148.915 1379.23 113.091 1399.83 82.9325C1420.44 52.7744 1450.19 29.8301 1484.82 17.3883ZM1570.9 100.242C1554.1 95.4862 1536.21 96.1032 1519.78 102.004C1503.36 107.905 1489.25 118.786 1479.48 133.089C1469.71 147.392 1464.77 164.382 1465.38 181.624C1465.99 198.866 1474.06 214.171 1482.87 229.07C1501.49 260.55 1559.35 292.264 1592.85 300.175L1576.39 255.542C1592.82 249.641 1606.93 238.759 1616.7 224.457C1626.47 210.154 1631.41 193.164 1630.8 175.922C1630.19 158.68 1624.06 142.071 1613.3 128.476C1602.54 114.881 1587.7 104.997 1570.9 100.242Z" fill="#FF6800"/>
+</g>
+<defs>
+<clipPath id="rvlogo-clip">
+<rect width="1719" height="418.563" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+          <div class="tools">
+            <div class="textsize" role="group" aria-label="Text size">
+              <button type="button" id="smaller" aria-label="Smaller text">A</button><button type="button" id="larger" aria-label="Larger text">A</button>
+            </div>
+            <button class="iconbtn" type="button" aria-label="Email me a link" data-email><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l8 6 8-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button>
+            <button class="iconbtn" type="button" aria-label="More options"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+          </div>
+        </header>
+        <div class="scroll" id="scroll">
+          <main class="page" id="page"></main>
+        </div>
+        <div aria-live="polite" id="live"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PASTEL = [['#E8E3FC','#B4A8F3'],['#D9F2E6','#86D3AE'],['#FFE4D6','#F6A985'],['#DDEEFF','#93C2F5'],['#FFF1C9','#F2CC55']];
+const TICK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* Sample data in the shape the app records (src/flow/types.ts). */
+const SEED = () => ({
+  screen: 'review', current: 0, editing: null, adding: false, undo: null, createdOn: null, groupBy: 'period',
+  people: [
+    { id:'p1', label:'You', name:null, rel:null, age:34, gender:'Female', checked:false,
+      periods:[['growing-up','Growing up'],['20s','Your 20s'],['30s','Your 30s'],['right-now','Right now']] },
+    { id:'p2', label:'Sunita', name:'Sunita', rel:'Mother', age:61, gender:'Female', checked:false,
+      periods:[['growing-up','Growing up'],['20s','Her 20s'],['30s','Her 30s'],['40s','Her 40s'],['50s','Her 50s'],['60s','Her 60s'],['right-now','Right now']] },
+    { id:'p3', label:'Son', name:null, rel:'Son', age:6, gender:'Male', checked:false,
+      periods:[['growing-up','Growing up'],['right-now','Right now']] },
+    { id:'p4', label:'Son', name:null, rel:'Son', age:9, gender:'Male', checked:false,
+      periods:[['growing-up','Growing up'],['right-now','Right now']] },
+  ],
+  findings: [
+    { id:'f1', personId:'p1', periodKey:'growing-up', condition:'Tonsils removed', when:'Around age 8', hospitalised:'Yes', stay:'1 night', procedure:'Tonsillectomy', medication:'', status:'Recovered' },
+    { id:'f2', personId:'p1', periodKey:'20s', condition:'Typhoid', when:'2015', hospitalised:'Yes', stay:'4 days', procedure:'', medication:'', status:'Recovered' },
+    { id:'f3', personId:'p1', periodKey:'30s', condition:'Gallbladder removed', when:'Around 2022', hospitalised:'', stay:'', procedure:'Gallbladder surgery', medication:'', status:'Recovered', needs:'Did you stay in hospital for this?' },
+    { id:'f4', personId:'p1', periodKey:'right-now', condition:'Hypothyroidism', when:'Since 2019', hospitalised:'No', stay:'', procedure:'', medication:'Thyroxine, daily', status:'Ongoing' },
+    { id:'f5', personId:'p2', periodKey:'40s', condition:'Hysterectomy', when:'Around 2008', hospitalised:'Yes', stay:'5 days', procedure:'Uterus removed', medication:'', status:'Recovered' },
+    { id:'f6', personId:'p2', periodKey:'50s', condition:'Type 2 diabetes', when:'Since 2014', hospitalised:'No', stay:'', procedure:'', medication:'Metformin, twice a day', status:'Ongoing' },
+    { id:'f7', personId:'p2', periodKey:'60s', condition:'Cataract surgery', when:'2020', hospitalised:'', stay:'', procedure:'Both eyes', medication:'', status:'Recovered', needs:'Did she stay in hospital for this?' },
+    { id:'f8', personId:'p2', periodKey:'right-now', condition:'High blood pressure', when:'Since 2018', hospitalised:'No', stay:'', procedure:'', medication:'Amlodipine, daily', status:'Ongoing' },
+    { id:'f9', personId:'p2', periodKey:'right-now', condition:'Thyroid test', when:'October 2026', hospitalised:'No', stay:'', procedure:'', medication:'', status:'Result awaited' },
+    { id:'f10', personId:'p3', periodKey:'growing-up', condition:'Asthma', when:'Since 2023', hospitalised:'No', stay:'', procedure:'', medication:'Inhaler when needed', status:'Ongoing' },
+  ],
+  nextId: 11, namingFor: null,
+});
+let st = SEED();
+
+const today = () => new Date().toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+const plus30 = () => { const d = new Date(); d.setDate(d.getDate() + 30); return d.toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' }); };
+/* Names are optional. Mirrors displayName() in src/flow/engine.ts:
+   you are "You"; an unnamed person goes by their relationship, with their age added
+   when two unnamed people share one ("Son, 6"). */
+const sharesRel = p => st.people.some(q => q !== p && !q.name && q.rel && q.rel === p.rel);
+// The heading is the relationship only; the age always sits on the line below it.
+const relLabel = p => p.rel;
+const nameOf = p => !p.rel ? 'You' : p.name || relLabel(p);
+const docName = p => p.name || (!p.rel ? 'Self' : relLabel(p));
+const possOf = p => !p.rel ? 'your' : p.name ? `${p.name}'s`
+  : p.rel === 'Someone else' ? "this person's"
+  : sharesRel(p) ? `your ${p.age}-year-old ${p.rel.toLowerCase()}'s` : `your ${p.rel.toLowerCase()}'s`;
+const PERSON = '<svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+const initial = p => p.name ? esc(p.name[0].toUpperCase()) : PERSON;
+const genderShown = p => !['Mother','Father','Son','Daughter'].includes(p.rel);   // the relationship already says it
+// Same format as chat.shortAge() in src/copy/en.ts.
+const yr = n => n < 1 ? 'under 1yr' : `${n}yr`;
+const docMeta = p => [p.name ? (p.rel || 'Self') : null, yr(p.age), genderShown(p) ? p.gender : null].filter(Boolean);
+const subLine = p => [p.rel && p.name ? p.rel : (!p.rel && p.name ? p.name : null), yr(p.age), genderShown(p) ? p.gender : null].filter(Boolean).map(esc).join(' · ');
+const subjectWord = p => !p.rel ? 'you' : ({Mother:'she',Daughter:'she',Father:'he',Son:'he'})[p.rel] || 'they';
+const itemsOf = (p, key) => st.findings.filter(f => f.personId === p.id && (!key || f.periodKey === key));
+const open = p => itemsOf(p).filter(f => f.needs);
+const allChecked = () => st.people.every(p => p.checked);
+
+function facts(f){
+  const bits = [f.when];
+  if (f.procedure) bits.push(f.procedure);
+  if (f.hospitalised === 'Yes') bits.push(f.stay ? `${f.stay} in hospital` : 'Stayed in hospital');
+  else if (f.hospitalised === 'Not sure') bits.push('Hospital stay: not sure');
+  if (f.medication) bits.push(f.medication);
+  return bits.filter(Boolean).map(esc).join(' · ');
+}
+
+/* ---------- review screen ---------- */
+function renderReview(){
+  const p = st.people[st.current], [bg, dot] = PASTEL[st.current % PASTEL.length];
+  const steps = st.people.map((q, i) => {
+    const [b] = PASTEL[i % PASTEL.length];
+    return `<li><button type="button" class="step" data-step="${i}" ${i === st.current ? 'aria-current="step"' : ''}>
+      <span class="av" style="background:${b}">${initial(q)}</span><span class="nm">${esc(nameOf(q))}${!q.name && q.rel && sharesRel(q) ? ` <span class="pa">${yr(q.age)}</span>` : ''}</span>${q.checked ? `<span class="tick" aria-label="checked">${TICK}</span>` : ''}</button></li>`;
+  }).join('');
+  const periods = p.periods.map(([key, label]) => {
+    const items = itemsOf(p, key);
+    return `<section class="period" style="--dot:${dot}"><h3 class="plabel">${esc(label)}</h3>
+      ${items.length ? items.map(itemHtml).join('') : '<p class="none">Nothing to declare</p>'}</section>`;
+  }).join('');
+  const left = open(p).length;
+  const isLast = st.people.filter(q => !q.checked).length === 1 && !p.checked;
+  const confirm = allChecked()
+    ? `<div class="confirm allset"><h2>Everyone's history is checked</h2>
+         <p>Your declaration will be created from these lines and dated ${today()}.</p>
+         <button type="button" class="btn lg" id="create">Create declaration</button></div>`
+    : p.checked
+      ? `<div class="confirm"><p>${TICK.replace('<svg','<svg style="color:var(--ok);vertical-align:-3px"')} You've checked ${possOf(p)} history. You can still change anything above.</p>
+           <button type="button" class="btn" id="next">Next: ${esc(nameOf(st.people.find(q => !q.checked)))}</button></div>`
+      : `<div class="confirm"><p>Read every line above. Fix anything that's wrong, and add anything that was missed.</p>
+           ${left ? `<p class="why">Answer ${left === 1 ? 'the 1 question' : `the ${left} questions`} above first.</p>` : ''}
+           <button type="button" class="btn lg" id="check" ${left ? 'aria-disabled="true"' : ''}>I've checked ${esc(possOf(p).replace(/^your\b/, 'my'))} history</button></div>`;
+  $('#page').innerHTML = `
+    <button type="button" class="text back" id="tochat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back to chat</button>
+    <h1 class="title">Review your declaration</h1>
+    <p class="lede">One person at a time. This is what will go on the forms, so make sure it's right.</p>
+    <ol class="steps" aria-label="People">${steps}</ol>
+    <div class="who"><span class="av" style="background:${bg}">${initial(p)}</span>
+      <div><h2>${esc(nameOf(p))}</h2><p>${subLine(p)}${!p.name && st.namingFor !== p.id ? `${subLine(p) ? ' · ' : ''}<button type="button" class="text inl${subLine(p) ? '' : ' solo'}" id="addname">Add a name</button>` : ''}</p></div></div>
+    ${st.namingFor === p.id ? `<form class="nameform" id="nameform" novalidate><div class="field"><label for="fname">${!p.rel ? 'Your name' : 'Their name'}</label>
+      <input id="fname" autocomplete="off"></div><p class="hint">Optional. Proposal forms ask for names, so you may want it on your copy.</p>
+      <div class="row"><button class="btn" type="submit">Save</button><button class="text" type="button" id="cancelname">Cancel</button></div></form>` : ''}
+    ${periods}
+    ${st.adding ? addFormHtml(p) : `<button type="button" class="add" id="addbtn">+ Add something that was missed</button>`}
+    ${confirm}`;
+}
+
+function itemHtml(f){
+  if (st.editing === f.id) return `<article class="item" id="${f.id}">${formHtml(f)}</article>`;
+  const p = st.people.find(q => q.id === f.personId);
+  return `<article class="item${f.needs ? ' attn' : ''}" id="${f.id}">
+    ${f.needs ? '<span class="tag">Needs one detail</span>' : ''}
+    <div class="item-row"><div><h3>${esc(f.condition)} ${f.status ? `<span class="status">${esc(f.status)}</span>` : ''}</h3>
+      <p class="facts">${facts(f)}</p></div>
+      <div class="acts"><button type="button" class="text" data-edit="${f.id}" aria-label="Edit ${esc(f.condition)}">Edit</button></div></div>
+    ${f.needs ? `<div class="ask"><p>${esc(f.needs)}</p><div class="chips">
+        <button type="button" class="chip" data-resolve="${f.id}" data-v="No">No</button>
+        <button type="button" class="chip" data-resolve="${f.id}" data-v="Yes">Yes</button>
+        <button type="button" class="chip" data-resolve="${f.id}" data-v="Not sure">Not sure</button></div></div>` : ''}
+  </article>`;
+}
+
+function fields(f, withPeriod, p){
+  const hs = ['No','Yes','Not sure'].map(v => `<button type="button" class="chip" data-hs="${v}" aria-pressed="${f.hospitalised === v}">${v}</button>`).join('');
+  const per = withPeriod ? `<div class="field"><label for="fperiod">When in life</label><select id="fperiod">${p.periods.map(([k,l]) => `<option value="${k}" ${k === f.periodKey ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>` : '';
+  return `<div class="field"><label for="fcond">Condition, illness or treatment</label><input id="fcond" value="${esc(f.condition)}" autocomplete="off"><p class="err" id="ferr" hidden>Add what it was, like "Typhoid".</p></div>
+    <div class="two">${per}<div class="field"><label for="fwhen">Roughly when</label><input id="fwhen" value="${esc(f.when)}" placeholder="Like 2015, or around age 8" autocomplete="off"></div>
+      ${withPeriod ? '' : `<div class="field"><label for="fstatus">Now</label><select id="fstatus">${['Recovered','Ongoing','Result awaited','Not sure'].map(v => `<option ${v === f.status ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`}</div>
+    ${withPeriod ? `<div class="field"><label for="fstatus">Now</label><select id="fstatus">${['Recovered','Ongoing','Result awaited','Not sure'].map(v => `<option ${v === f.status ? 'selected' : ''}>${v}</option>`).join('')}</select></div>` : ''}
+    <div class="field"><span class="lbl" id="hslbl">Stayed in hospital?</span><div class="chips" role="group" aria-labelledby="hslbl">${hs}</div></div>
+    <div class="field" id="stayf" ${f.hospitalised === 'Yes' ? '' : 'hidden'}><label for="fstay">How long, roughly</label><input id="fstay" value="${esc(f.stay || '')}" placeholder="Like 2 nights" autocomplete="off"></div>
+    <div class="two"><div class="field"><label for="fproc">Operation or procedure</label><input id="fproc" value="${esc(f.procedure || '')}" placeholder="If any" autocomplete="off"></div>
+      <div class="field"><label for="fmed">Medicines</label><input id="fmed" value="${esc(f.medication || '')}" placeholder="If any" autocomplete="off"></div></div>`;
+}
+function formHtml(f){
+  return `<form class="form" data-form="${f.id}" novalidate>${fields(f, false)}
+    <div class="row"><button class="btn" type="submit">Save</button><button class="text" type="button" data-cancel>Cancel</button>
+      <button class="text del" type="button" data-remove="${f.id}">Remove</button></div></form>`;
+}
+function addFormHtml(p){
+  const blank = { condition:'', when:'', hospitalised:'', stay:'', procedure:'', medication:'', status:'Recovered', periodKey:p.periods[0][0] };
+  return `<div class="addform"><h3>Add for ${!p.rel ? 'yourself' : esc(p.name || possOf(p).replace(/'s$/,'').replace(/^your /,'your '))}</h3><form class="form" data-form="new" novalidate>${fields(blank, true, p)}
+    <div class="row"><button class="btn" type="submit">Add</button><button class="text" type="button" data-cancel>Cancel</button></div></form></div>`;
+}
+
+function readForm(form){
+  const v = id => form.querySelector('#' + id)?.value.trim() ?? '';
+  const hs = form.querySelector('[data-hs][aria-pressed="true"]')?.dataset.hs || '';
+  return { condition:v('fcond'), when:v('fwhen'), status:v('fstatus'), hospitalised:hs, stay: hs === 'Yes' ? v('fstay') : '', procedure:v('fproc'), medication:v('fmed'), periodKey:v('fperiod') };
+}
+
+/* ---------- final declaration ---------- */
+function factsLine(f){
+  const t = [f.when && esc(f.when), f.procedure && esc(f.procedure)];
+  if (f.hospitalised === 'Yes') t.push(f.stay ? `${esc(f.stay)} in hospital` : 'Stayed in hospital');
+  if (f.hospitalised === 'Not sure') t.push('<span class="unsure">Hospital stay not sure, check before submitting</span>');
+  if (f.medication) t.push(esc(f.medication));
+  return t.filter(Boolean).join(' · ');
+}
+function treatment(f){
+  const t = [];
+  if (f.procedure) t.push(esc(f.procedure));
+  if (f.hospitalised === 'Yes') t.push(f.stay ? `${esc(f.stay)} in hospital` : 'Stayed in hospital');
+  if (f.hospitalised === 'Not sure') t.push('<span class="unsure">Hospital stay not sure. Check before submitting.</span>');
+  if (f.medication) t.push(esc(f.medication));
+  return t.join('<br>');
+}
+/* Two ways to group one person's lines. Both are worked out by code from the recorded
+   fields, never by the AI. By type, a line can sit under more than one heading
+   (an operation that needed a hospital stay), because forms ask about each. */
+const TYPES = [
+  ['Ongoing conditions and medicines', f => f.status === 'Ongoing' || (f.medication && f.status !== 'Recovered')],
+  ['Operations and procedures', f => !!f.procedure],
+  ['Hospital stays', f => f.hospitalised === 'Yes' || f.hospitalised === 'Not sure'],
+  ['Tests and results awaited', f => f.status === 'Result awaited'],
+];
+const periodName = l => l.replace(/^(Your|Her|His|Their) /, '').replace(/^(\d0s)$/, '$1');
+function groupsOf(p){
+  if (st.groupBy === 'period')
+    return p.periods.map(([k, l]) => [periodName(l), itemsOf(p, k)]).filter(([, rows]) => rows.length);
+  const all = p.periods.flatMap(([k]) => itemsOf(p, k));
+  const typed = TYPES.map(([l, test]) => [l, all.filter(test)]);
+  const other = all.filter(f => !TYPES.some(([, test]) => test(f)));
+  return [...typed, ['Past illnesses', other]].filter(([, rows]) => rows.length);
+}
+function rowsHtml(rows){
+  return `<ul class="dlist">${rows.map(f => `<li class="ditem"><span class="c">${esc(f.condition)}</span><span class="s">${esc(f.status || '')}</span><span class="f">${factsLine(f)}</span></li>`).join('')}</ul>`;
+}
+function renderFinal(){
+  if (!st.createdOn) st.createdOn = today();
+  const people = st.people.map((p, i) => {
+    const [bg] = PASTEL[i % PASTEL.length];
+    const groups = groupsOf(p);
+    return `<section class="dperson"><h3>${esc(docName(p))}</h3>${docMeta(p).length ? `<p class="pmeta">${docMeta(p).map(esc).join(' · ')}</p>` : ''}
+      ${groups.length ? groups.map(([l, rows]) => `<h4 class="dgroup">${esc(l)}</h4>${rowsHtml(rows)}`).join('') : '<p class="dnone">No health conditions, treatments or hospital stays shared.</p>'}</section>`;
+  }).join('');
+  $('#page').innerHTML = `
+    <button type="button" class="text back" id="toreview"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Edit</button>
+    <div class="final-head">
+      <div><h1 class="title">Your declaration is ready</h1>
+        <p class="lede">Use it to answer the health questions on your insurance proposal form.</p></div>
+      <div class="actions">
+        <button type="button" class="btn" data-act="pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download PDF</button>
+        <button type="button" class="ghost" data-act="print">Print</button>
+        <button type="button" class="ghost" data-act="copy">Copy text</button>
+        <button type="button" class="ghost" data-act="email">Email link</button>
+      </div>
+    </div>
+    <div class="groupby"><span id="gblbl">Group by</span>
+      <div class="seg2" role="group" aria-labelledby="gblbl">
+        <button type="button" data-group="period" aria-pressed="${st.groupBy === 'period'}">Period of life</button>
+        <button type="button" data-group="type" aria-pressed="${st.groupBy === 'type'}">Type</button></div>
+      ${st.groupBy === 'type' ? '<p>A line can appear under more than one heading, because forms ask about each.</p>' : ''}</div>
+    <article class="doc" aria-label="Health declaration">
+      <div class="doc-top"><svg class="logo" viewBox="0 0 1719 419" role="img" aria-label="Tathiq">
+<g clip-path="url(#doclogo-clip)">
+<path d="M99 98.5V42.5L197.5 2V296C197.5 312.79 195.198 334.347 204.5 339.5C218.024 346.992 282 339.5 295.5 339.5C295.5 374.5 277.1 420.5 197.5 418.5C168.133 417.762 144.983 410.416 130 397.5C104.372 375.408 98.7896 340.589 99 320.5V197.5H0V98.5H99Z" fill="#14161A"/>
+<path d="M691.006 197.5V42.5L789.506 2V98.5H869.006V197.5H789.506V296C789.506 312.79 787.204 334.347 796.506 339.5C810.03 346.992 874.006 339.5 887.506 339.5C887.506 374.5 869.106 420.5 789.506 418.5C760.139 417.762 736.988 410.416 722.006 397.5C696.377 375.408 690.795 340.589 691.006 320.5V197.5Z" fill="#14161A"/>
+<path d="M212.5 197V99.5H295.5V153.5C295.5 164.546 286.546 173.5 275.5 173.5H256L212.5 197Z" fill="#FF6800"/>
+<path d="M1328 110V0H1230V63.4872C1230 74.5329 1238.95 83.4872 1250 83.4872H1276.64L1328 110Z" fill="#FF6800"/>
+<path d="M453 90C490.927 90 525.405 106.646 551 133.373V99H648V392H551V360.876C525.405 387.476 490.928 404 453 404C374.023 404 310 332.36 310 247.266C310 162.171 374.023 90 453 90ZM485.045 175C440.147 175 403.75 207.405 403.75 252.14C403.75 296.875 440.147 329 485.045 329C529.942 329 560.75 296.874 560.75 252.14C560.75 207.405 529.942 175 485.045 175Z" fill="#14161A"/>
+<rect x="1230" y="121" width="98" height="274" fill="#14161A"/>
+<path d="M1006 178.786C1018.37 157.366 1046.05 131.481 1095 135C1171.5 140.5 1190 199 1193 238V394.5H1109.5V251C1108.5 238.167 1091.1 206 1057.5 206C1035.47 206 1017.25 220.975 1006 235.281V395H907V0H1006V178.786Z" fill="#14161A"/>
+<path d="M1484.82 17.3883C1519.45 4.9466 1557.18 3.64611 1592.6 13.6731C1628.02 23.7 1659.32 44.5399 1682.01 73.2056C1704.7 101.871 1717.61 136.892 1718.89 173.247C1720.18 209.602 1709.77 245.426 1689.17 275.584C1668.56 305.742 1638.81 328.687 1604.18 341.128L1621.98 389.404C1624.58 396.443 1618.59 403.504 1611.22 401.72C1554.61 388.019 1453.07 344.981 1406.99 285.311C1384.3 256.645 1371.39 221.625 1370.11 185.27C1368.82 148.915 1379.23 113.091 1399.83 82.9325C1420.44 52.7744 1450.19 29.8301 1484.82 17.3883ZM1570.9 100.242C1554.1 95.4862 1536.21 96.1032 1519.78 102.004C1503.36 107.905 1489.25 118.786 1479.48 133.089C1469.71 147.392 1464.77 164.382 1465.38 181.624C1465.99 198.866 1474.06 214.171 1482.87 229.07C1501.49 260.55 1559.35 292.264 1592.85 300.175L1576.39 255.542C1592.82 249.641 1606.93 238.759 1616.7 224.457C1626.47 210.154 1631.41 193.164 1630.8 175.922C1630.19 158.68 1624.06 142.071 1613.3 128.476C1602.54 114.881 1587.7 104.997 1570.9 100.242Z" fill="#FF6800"/>
+</g>
+<defs>
+<clipPath id="doclogo-clip">
+<rect width="1719" height="418.563" fill="white"/>
+</clipPath>
+</defs>
+</svg><h2 class="dtitle">Health declaration</h2>
+        <p class="dmeta">For ${st.people.length} ${st.people.length === 1 ? 'person' : 'people'} · Prepared on ${st.createdOn}</p></div>
+      ${people}
+      <div class="doc-foot">
+        <p><strong>When in doubt, declare it.</strong> Leaving something out of a proposal form is a common reason health claims are rejected.</p>
+        <p>This was prepared from what was shared with Tathiq. Check it against medical records before you submit a form. Tathiq is a disclosure guide, not a medical, legal or insurance advisor.</p>
+      </div>
+    </article>
+    <section class="tips"><h2>Using it on the form</h2><ol>
+      <li>Answer the health questions for every person on the policy, using their lines here.</li>
+      <li>If a question covers a time period, like "in the last 4 years", include everything from that period.</li>
+      <li>If you aren't sure whether something counts, include it, or ask the insurer before you sign.</li></ol></section>
+    <p class="keep">Your answers and this declaration are deleted on ${plus30()}. Download a copy to keep it. <button type="button" class="text">Delete now</button></p>`;
+}
+
+function plainText(){
+  const lines = [`HEALTH DECLARATION`, `Prepared on ${st.createdOn} with Tathiq`, ''];
+  st.people.forEach(p => {
+    lines.push(docName(p) + (docMeta(p).length ? ` (${docMeta(p).join(', ')})` : ''));
+    const groups = groupsOf(p);
+    if (!groups.length) lines.push('- No health conditions, treatments or hospital stays shared.');
+    groups.forEach(([l, rows]) => { lines.push(`  ${l}`); rows.forEach(f => lines.push(`- ${f.condition}: ${f.when}${treatment(f) ? '; ' + treatment(f).replace(/<br>/g,'; ').replace(/<[^>]+>/g,'').replace(/\.$/,'') : ''}; now: ${f.status}`)); });
+    lines.push('');
+  });
+  lines.push('Prepared from what was shared with Tathiq. Check it against medical records before you submit a form.');
+  return lines.join('\n');
+}
+
+/* ---------- render + events ---------- */
+function render(focusSel){
+  if (render.screen !== st.screen){ $('#live').innerHTML = ''; render.screen = st.screen; }
+  st.screen === 'review' ? renderReview() : renderFinal();
+  document.querySelectorAll('[data-screen]').forEach(b => b.setAttribute('aria-pressed', b.dataset.screen === st.screen));
+  if (focusSel) $(focusSel)?.focus();
+}
+function say(msg){ $('#live').innerHTML = `<div class="toast" role="status">${esc(msg)}</div>`; clearTimeout(say.t); say.t = setTimeout(() => $('#live').innerHTML = '', 2400); }
+function toTop(){ $('#scroll').scrollTop = 0; }
+
+$('#page').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const p = st.people[st.current];
+  if (t.dataset.step !== undefined){ st.current = +t.dataset.step; st.editing = null; st.adding = false; render(); toTop(); return; }
+  if (t.dataset.resolve){
+    const f = st.findings.find(x => x.id === t.dataset.resolve);
+    if (t.dataset.v === 'Yes'){ st.editing = f.id; f.hospitalised = 'Yes'; delete f.needs; render('#fstay'); return; }
+    f.hospitalised = t.dataset.v; delete f.needs; render(); return;
+  }
+  if (t.dataset.edit){ st.editing = t.dataset.edit; st.adding = false; render('#fcond'); return; }
+  if (t.dataset.hs){
+    t.parentElement.querySelectorAll('[data-hs]').forEach(b => b.setAttribute('aria-pressed', b === t));
+    t.closest('form').querySelector('#stayf').hidden = t.dataset.hs !== 'Yes'; return;
+  }
+  if (t.hasAttribute('data-cancel')){ st.editing = null; st.adding = false; render(); return; }
+  if (t.dataset.remove){
+    const i = st.findings.findIndex(x => x.id === t.dataset.remove), [gone] = st.findings.splice(i, 1);
+    st.editing = null; render();
+    $('#live').innerHTML = `<div class="undo" role="status">Removed ${esc(gone.condition)}<button type="button" id="undo">Undo</button></div>`;
+    $('#undo').onclick = () => { st.findings.splice(i, 0, gone); $('#live').innerHTML = ''; render(); };
+    clearTimeout(say.t); say.t = setTimeout(() => $('#live').innerHTML = '', 6000); return;
+  }
+  if (t.id === 'addname'){ st.namingFor = p.id; render('#fname'); return; }
+  if (t.id === 'cancelname'){ st.namingFor = null; render(); return; }
+  if (t.id === 'addbtn'){ st.adding = true; st.editing = null; render('#fcond'); return; }
+  if (t.id === 'check'){
+    if (t.getAttribute('aria-disabled') === 'true'){ $('.item.attn')?.scrollIntoView({block:'center', behavior:'smooth'}); $('.item.attn .chip')?.focus({preventScroll:true}); return; }
+    p.checked = true; st.editing = null; st.adding = false;
+    const next = st.people.findIndex(q => !q.checked);
+    if (next >= 0){ st.current = next; render(); toTop(); say(`${possOf(p).replace(/^./, c => c.toUpperCase())} history checked`); }
+    else { render('#create'); $('#create')?.scrollIntoView({block:'center'}); }
+    return;
+  }
+  if (t.id === 'next'){ st.current = st.people.findIndex(q => !q.checked); render(); toTop(); return; }
+  if (t.id === 'create'){ st.screen = 'final'; st.createdOn = today(); render(); toTop(); return; }
+  if (t.id === 'tochat'){ say('Goes back to the conversation'); return; }
+  if (t.id === 'toreview'){ st.screen = 'review'; render(); toTop(); return; }
+  if (t.dataset.group){ st.groupBy = t.dataset.group; const y = $('#scroll').scrollTop; render(); $('#scroll').scrollTop = y; $(`[data-group="${st.groupBy}"]`).focus(); return; }
+  if (t.dataset.act === 'copy'){ navigator.clipboard?.writeText(plainText()).catch(()=>{}); say('Copied. Paste it anywhere.'); return; }
+  if (t.dataset.act === 'print' || t.dataset.act === 'pdf'){ say(t.dataset.act === 'pdf' ? 'In the app this downloads a PDF made by code' : 'Opens the print dialog with just the declaration'); return; }
+  if (t.dataset.act === 'email'){ say('Opens the same Email me a link dialog as the chat'); return; }
+});
+$('#page').addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'nameform'){
+    const v = $('#fname').value.trim(), p = st.people[st.current];
+    if (v) p.name = v; st.namingFor = null; render(); if (v) say('Name added'); return;
+  }
+  const form = e.target, d = readForm(form);
+  if (!d.condition){ form.querySelector('#ferr').hidden = false; form.querySelector('#fcond').focus(); return; }
+  const p = st.people[st.current];
+  if (form.dataset.form === 'new'){
+    const id = 'f' + st.nextId++;
+    st.findings.push({ id, personId:p.id, ...d }); st.adding = false; render(); document.getElementById(id)?.scrollIntoView({block:'center'}); say('Added');
+  } else {
+    const f = st.findings.find(x => x.id === form.dataset.form);
+    Object.assign(f, d, { periodKey: f.periodKey }); delete f.needs; st.editing = null; render(); say('Saved');
+  }
+});
+
+/* viewer controls */
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('#frame').className = 'frame ' + b.dataset.view;
+}));
+document.querySelectorAll('[data-screen]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.screen === 'final' && !st.createdOn) st.createdOn = today();
+  st.screen = b.dataset.screen; render(); toTop();
+}));
+$('#restart').addEventListener('click', () => { st = SEED(); render(); toTop(); });
+let scale = 1; const steps = [.9, 1, 1.15, 1.3];
+$('#smaller').onclick = () => { scale = steps[Math.max(0, steps.indexOf(scale) - 1)]; $('#app').style.setProperty('--scale', scale); };
+$('#larger').onclick = () => { scale = steps[Math.min(3, steps.indexOf(scale) + 1)]; $('#app').style.setProperty('--scale', scale); };
+document.querySelector('[data-email]').onclick = () => say('Opens the same Email me a link dialog as the chat');
+render();
+</script>
+</body>
+</html>

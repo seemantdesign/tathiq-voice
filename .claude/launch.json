@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tathiq-fake-ai",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "AI_PROVIDER=fake EMAIL_PROVIDER=fake FAKE_EMAIL_OUTBOX=test-results/dev-outbox.jsonl npx next dev -p 3100"],
+      "port": 3100
+    }
+  ]
+}

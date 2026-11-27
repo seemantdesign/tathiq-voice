@@ -1,0 +1,869 @@
+import type { Period, Person, Relationship } from "@/flow/types";
+
+// All user-facing text lives here so Hindi can be added later without touching components.
+
+const PRIVACY_HREF = "/privacy";
+const TERMS_HREF = "/terms";
+const START_HREF = "/start";
+// A made-up family's declaration, opened in a new tab.
+const SAMPLE_HREF = "/sample-declaration.pdf";
+// Opens the chat with "Delete my data" already asking to confirm.
+const DELETE_HREF = "/start?delete";
+// For questions that aren't about privacy. It forwards to Seemant's inbox.
+const CONTACT_HREF = "mailto:hello@tathiq.com";
+
+const cta = { label: "Start your declaration", href: START_HREF };
+const sampleLink = {
+  label: "See a sample declaration",
+  href: SAMPLE_HREF,
+};
+
+// Absolute, so they work from any page: the landing page's sections, and the policy.
+const navLinks = [
+  { label: "How it works", href: "/#how" },
+  { label: "Privacy", href: PRIVACY_HREF },
+  { label: "FAQ", href: "/#faq" },
+];
+
+export type DemoPerson = "you" | "mother";
+
+export type DemoExample = {
+  question: string;
+  meta: string;
+  answer: string;
+  rows: {
+    person: DemoPerson;
+    detail: string;
+    when: string;
+    notes: string;
+    needsDetail?: boolean;
+  }[];
+  nudge: string;
+  choices?: [string, string];
+};
+
+const pronouns = (relationship: Relationship | null) => {
+  if (relationship === "Mother" || relationship === "Daughter") {
+    return {
+      subject: "she",
+      possessive: "her",
+      object: "her",
+      be: "is",
+      knows: "knows",
+    };
+  }
+  if (relationship === "Father" || relationship === "Son") {
+    return {
+      subject: "he",
+      possessive: "his",
+      object: "him",
+      be: "is",
+      knows: "knows",
+    };
+  }
+  return {
+    subject: "they",
+    possessive: "their",
+    object: "them",
+    be: "are",
+    knows: "know",
+  };
+};
+
+const periodLabel = (period: Period) => {
+  if (period.kind === "growing-up") {
+    return period.stillChild ? "Childhood so far" : "Growing up (0–19)";
+  }
+  return period.kind === "decade" ? `${period.decade}s` : "Right now";
+};
+
+const possessiveWords = (owner: "your" | "my") => ({
+  self: owner,
+  named: (name: string) => `${name}'s`,
+  someoneElse: "this person's",
+  relative: (relationship: string) =>
+    `${owner} ${relationship.toLowerCase()}'s`,
+  relativeAged: (age: number, relationship: string) =>
+    `${owner} ${age}-year-old ${relationship.toLowerCase()}'s`,
+});
+
+// How Tathiq refers to someone mid-sentence when their name was skipped.
+const refer = (name: string | null, relationship: Relationship) => {
+  if (name) return name;
+  return relationship === "Someone else"
+    ? "this person"
+    : `your ${relationship.toLowerCase()}`;
+};
+
+const periodQuestion = (person: Person, period: Period) => {
+  const self = person.relationship === null;
+  const name = person.relationship
+    ? refer(person.name, person.relationship)
+    : "";
+  const { subject, be } = pronouns(person.relationship);
+  if (period.kind === "growing-up") {
+    return self
+      ? "Let's start with when you were growing up. Anything health-related come to mind, big or small?"
+      : `Let's start with when ${name} was growing up. Anything health-related, big or small?`;
+  }
+  if (period.kind === "right-now") {
+    return self
+      ? "Last one for you: are you taking any medicines right now, having ongoing treatment, or waiting on any test results?"
+      : `Last one for ${name}: ${be} ${subject} taking any medicines right now, having ongoing treatment, or waiting on any test results?`;
+  }
+  const whose = self ? "your" : `${name}'s`;
+  return `What about ${whose} ${period.decade}s? Anything health-related, big or small?`;
+};
+
+export const chatCopy = {
+  meta: { title: "Your health history · Tathiq" },
+  heading: "Your health history",
+  you: "You",
+  start: {
+    hello: "Hello",
+    intro:
+      "Let's write down your health history, one period of life at a time. Rough dates are fine.",
+    later:
+      "Your answers save as you go. If you need to stop, you can email yourself a link and continue from where you left off.",
+  },
+  consent: {
+    // Change the version whenever the notice text changes, so people agree to it again.
+    version: "2026-11-03",
+    notice:
+      "Before we begin, a quick note on privacy. Your answers are saved privately and deleted after 30 days, or sooner if you ask. To understand them, Tathiq uses an AI service that runs outside India. We never share anything with insurers.",
+    policyLink: "Read the privacy policy",
+    agree: "I agree, let's begin",
+    thanksAskAge: "Thank you. To begin, how old are you?",
+    thanks: "Thank you.",
+  },
+  minor: {
+    text: "Tathiq is for adults, so a parent or guardian needs to fill this in. Please ask them to start it with you. They can add you to their declaration.",
+    typedWrong: "I typed my age wrong",
+    askAgain: "No problem. How old are you?",
+  },
+  aware: {
+    question: (name: string | null, relationship: Relationship) => {
+      const { subject, possessive, be } = pronouns(relationship);
+      return `Does ${refer(name, relationship)} know you're recording ${possessive} health history, and ${be} ${subject} okay with it?`;
+    },
+    yes: (relationship: Relationship) => {
+      const { subject, knows } = pronouns(relationship);
+      return `Yes, ${subject} ${knows}`;
+    },
+    notYet: "Not yet",
+    checkFirst: (relationship: Relationship) => {
+      const { possessive, object } = pronouns(relationship);
+      return `It's ${possessive} health information, so please check with ${object} first. Everything so far is saved, so you can come back after.`;
+    },
+    checked: "I've checked, continue",
+    chooseOne: "Please tap one of the options below.",
+    skip: (name: string | null, relationship: Relationship) =>
+      `Skip ${refer(name, relationship)} for now`,
+    skipWord: "skip",
+    skipped: "Skipped. Their details weren't saved.",
+  },
+  ageInvalid: "Just your age in years is fine, like 34.",
+  askGender: "Thanks. And your gender?",
+  genders: ["Female", "Male", "Other"],
+  genderInvalid: "Please choose Female, Male or Other.",
+  askName: "What should we call you? You can skip this.",
+  skip: "Skip",
+  // Beside "Don't add them" when naming someone else, so it's clear only the name is skipped.
+  skipName: "Skip name",
+  skipReply: "No problem.",
+  niceToMeet: (name: string) => `Nice to meet you, ${name}.`,
+  periodLabel,
+  periodQuestion,
+  dividerLabel: (name: string, period: string) => `${name} · ${period}`,
+  shortAge: (years: number) => (years < 1 ? "under 1yr" : `${years}yr`),
+  nothingComesToMind: "Nothing comes to mind",
+  nothingElse: "Nothing else",
+  savedChip: (condition: string, when: string) =>
+    `Saved · ${condition}${when ? `, ${when.replace(/^(Around|About|Since|Before|After)\b/, (word) => word.toLowerCase())}` : ""}`,
+  historyCovered: (person: Person) =>
+    `That covers ${person.relationship === null ? "your" : `${refer(person.name, person.relationship)}'s`} history, and it's saved.`,
+  askSomeoneElse: "Do you want to declare for someone else too?",
+  yes: "Yes",
+  no: "No",
+  askRelationship: "Who are they to you?",
+  // Offered at every step of adding someone, so a change of mind is never a dead end.
+  dontAdd: "Don't add them",
+  relationships: [
+    "Mother",
+    "Father",
+    "Spouse",
+    "Son",
+    "Daughter",
+    "Someone else",
+  ] satisfies Relationship[] as Relationship[],
+  askOtherName: (relationship: Relationship) =>
+    `What's ${pronouns(relationship).possessive} name? You can skip this.`,
+  askOtherAge: (relationship: Relationship) => {
+    const { subject, be } = pronouns(relationship);
+    return `How old ${be} ${subject}?`;
+  },
+  otherAgeInvalid: "Just the age in years is fine.",
+  askOtherGender: (name: string | null, relationship: Relationship) =>
+    `And ${refer(name, relationship)}'s gender?`,
+  letsGoThrough: (name: string | null, relationship: Relationship) =>
+    `Thanks. Let's go through ${refer(name, relationship)}'s history now.`,
+  readyToReview:
+    "Your history is ready to review. You'll check every line before anything is final.",
+  review: {
+    button: "Review your declaration",
+    // For when "No" to someone else was tapped by mistake, or someone was remembered later.
+    addSomeone: "Add someone else",
+  },
+  placeholders: {
+    consent: "Tap “I agree” to begin",
+    minor: "Ask a parent or guardian to continue",
+    age: "Your age",
+    name: "Your name, or tap Skip",
+    otherName: "Their name, or tap Skip",
+    otherAge: "Their age",
+    answer: "Type your answer",
+  },
+  composer: {
+    label: "Your answer",
+    send: "Send",
+    tooLong: (max: number) =>
+      `That's a little long for one message. Please send it in parts, up to ${max} characters each.`,
+    privacy: "Private · never shared with insurers",
+    note: "You'll review every line before anything is final.",
+  },
+  deleteMyData: "Delete my data",
+  startOver: "Start over",
+  // Opens an email, so there's no tracking and nothing new to trust. Never health details.
+  // A Google Form, so it opens in a new tab and the declaration stays where it was.
+  feedback: {
+    label: "Send feedback",
+    href: "https://forms.gle/o7vyX7ynSYKxbezw6",
+    newTab: "(opens in a new tab)",
+    ask: "How did it go?",
+    askLink: "Tell us in 3 minutes",
+    prompt: {
+      title: "Got a minute?",
+      text: "If anything was confusing or not quite right, a 3-minute form helps us fix it. Your answers so far are saved, so you can carry on afterwards.",
+      go: "Give feedback",
+      notNow: "Not now",
+    },
+  },
+  header: {
+    declaration: "Your declaration",
+    emailLink: "Email me a link",
+    more: "More options",
+    textSize: "Text size",
+    smaller: "Smaller text",
+    larger: "Larger text",
+    textSizeGlyph: "A",
+  },
+  thinking: {
+    label: "Thinking",
+    still: "Still thinking",
+    announce: "Tathiq is thinking",
+    tryAgain: "Try again",
+    noReply: "Couldn't get a reply. Your answer is saved.",
+    notSent: "Not sent",
+  },
+  welcome: {
+    title: "Welcome back",
+    summary: (people: number, daysAgo: number) => {
+      const saved =
+        daysAgo === 0
+          ? "today"
+          : `${daysAgo} day${daysAgo === 1 ? "" : "s"} ago`;
+      return people > 0
+        ? `You were declaring for ${people} ${people === 1 ? "person" : "people"}, last saved ${saved}.`
+        : `You started a declaration, last saved ${saved}.`;
+    },
+    hidden:
+      "Your answers stay hidden until you continue, in case someone else uses this device.",
+    continue: "Continue where I left off",
+    startNew: "Start a new one",
+    delete: "Delete it",
+    divider: (name: string | null) =>
+      name ? `Welcome back, ${name}` : "Welcome back",
+  },
+  problems: {
+    conflict: "This declaration was updated in another tab.",
+    reload: "Reload",
+    cookiesBlocked:
+      "Your browser is blocking saving. Use Email me a link so you don't lose your answers.",
+    limit:
+      "You've reached the message limit for now. Everything recorded so far is safe. Please try again in about an hour.",
+    gone: "This declaration is no longer saved here. It may have been deleted or expired.",
+    notSaved: "Couldn't save that. Please try again.",
+    nothingSaved:
+      "Nothing is saved in this browser, so there's nothing to delete.",
+    checkFailed:
+      "Couldn't check what's saved in this browser, so nothing was deleted. Please reload to try again.",
+    dismiss: "Dismiss",
+  },
+  latest: "Latest",
+  offline: "You're offline. Your answers so far are saved.",
+  emailCard: {
+    text: "Need to do something else? Email yourself a private link and continue from here, on this or any device.",
+    button: "Email me a link",
+    sent: (email: string) =>
+      `A link was sent to ${email}. You can stop any time and continue from it.`,
+    sendAgain: "Send again",
+  },
+  emailDialog: {
+    title: "Email me a link",
+    intro:
+      "In this browser, just come back to this page and you'll continue where you left off. The link is for another phone or computer.",
+    label: "Email",
+    placeholder: "you@example.com",
+    invalid: "Enter an email like name@example.com",
+    onlyLink:
+      "The email has only the link. No health details. It works for 30 days.",
+    code: "On a new device, we'll also email you a 6-digit code to confirm it's you.",
+    noLink: "Without the link, we can't find your answers on another device.",
+    privacyLink: "Privacy policy",
+    cancel: "Not now",
+    send: "Send link",
+    sent: (email: string) => `Sent to ${email}`,
+    change: "Change",
+    done: "Done",
+    sendFailed: "Couldn't send the email. Please try again.",
+    tooMany: "Too many emails sent. Please try again in an hour.",
+  },
+  linkSentDivider: (email: string) =>
+    `Link sent to ${email}. It works for 30 days.`,
+  confirm: {
+    cancel: "Cancel",
+    startOverTitle: "Start over?",
+    startOverText:
+      "This starts a new declaration. The current one stays until it expires, and you can reach it from its emailed link.",
+    startOverConfirm: "Start over",
+    deleteTitle: "Delete your data?",
+    deleteText:
+      "This deletes your answers and any links straight away. It can't be undone.",
+    deleteConfirm: "Delete",
+  },
+  panel: {
+    title: "Your declaration",
+    close: "Close declaration",
+    people: "People",
+    status: (done: number, total: number, items: number, flags: number) =>
+      `${done} of ${total} periods done · ${items} item${items === 1 ? "" : "s"} recorded${flags ? ` · ${flags} need${flags === 1 ? "s" : ""} a detail` : ""}`,
+    states: { done: "✓ Done", now: "Now", upcoming: "Upcoming" },
+    nothing: "Nothing to declare",
+    needsDetail: "Needs one detail",
+    edit: "Edit",
+    remove: "Remove",
+    itemLabel: (action: string, condition: string) => `${action} ${condition}`,
+    removed: (condition: string) => `Removed ${condition}`,
+    undo: "Undo",
+    footer: "Builds itself from your answers. You can edit any line.",
+    form: {
+      condition: "Condition",
+      when: "When",
+      notes: "Notes",
+      save: "Save",
+      cancel: "Cancel",
+    },
+  },
+};
+
+export const resumeCopy = {
+  emails: {
+    // At the bottom of every email: why it came, and where the privacy policy is.
+    footer: {
+      text: "You're getting this because a Tathiq link was asked for with this email address. Our emails never contain anyone's health details.",
+      privacy: "Privacy policy",
+    },
+    link: {
+      subject: "Your private Tathiq link",
+      eyebrow: "Your private link",
+      heading: "Continue your declaration",
+      text: (url: string, until: string) =>
+        `Here's your private link to continue your Tathiq declaration:\n\n${url}\n\nIt works until ${until}. On a new phone or computer, we'll also email you a 6-digit code to confirm it's you.\n\nIf you didn't ask for this, you can ignore this email.`,
+      cta: "Continue your declaration",
+    },
+    code: {
+      subject: "Your Tathiq code",
+      eyebrow: "Confirm it's you",
+      heading: "Your 6-digit code",
+      text: (code: string) =>
+        `Your Tathiq code is:\n\n${code}\n\nIt works for 10 minutes.\n\nIf you didn't ask for it, you can ignore this email.`,
+    },
+    reminder: {
+      subject: "Your Tathiq declaration will be deleted in 5 days",
+      eyebrow: "Deleted in 5 days",
+      heading: "Your declaration is waiting",
+      text: (url: string, until: string) =>
+        `Your saved Tathiq declaration will be deleted in 5 days. Continue or download it before ${until}:\n\n${url}\n\nAfter that, it's deleted as promised.`,
+      cta: "Continue your declaration",
+    },
+  },
+  page: {
+    title: "Continue your declaration",
+    code: (masked: string) => `Enter the code we sent to ${masked}`,
+    sending: "Sending a code…",
+    continue: "Continue",
+    sendNew: "Send a new code",
+    sentNew: "A new code is on its way.",
+    wrong: "That code isn't right. Please try again.",
+    expiredCode: "That code has expired. Please send a new one.",
+    locked: "Too many tries. Please wait 15 minutes, then try again.",
+    sendFailed: "Couldn't send the code. Please try again.",
+    tooMany: "Too many codes sent. Please try again in an hour.",
+    expired: "This link has expired, and the answers were deleted as promised.",
+    deleted: "This declaration was deleted.",
+    replaced:
+      "This link was replaced by a newer one. Please use the link in your latest email.",
+    invalid: "This link doesn't work. Please check you copied all of it.",
+    disabled:
+      "For safety, this link no longer works after too many wrong codes. Ask for a new link from the browser you started in.",
+    replacesOther:
+      "Another declaration is open in this browser. Continuing here closes it in this browser, but it stays saved until it expires and can be opened again from its own emailed link.",
+    startNew: "Start a new declaration",
+  },
+};
+
+const capitalise = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
+
+// Words shared by the review screen, the declaration, the PDF and the copied text.
+export const findingWords = {
+  statuses: {
+    recovered: "Recovered",
+    ongoing: "Ongoing",
+    awaited: "Result awaited",
+    unsure: "Not sure",
+  },
+  hospitalChoices: { no: "No", yes: "Yes", unsure: "Not sure" },
+  stayed: "Stayed in hospital",
+  stayedFor: (length: string) => `${length} in hospital`,
+  // On the review screen, where the person can still fix it.
+  stayUnsure: "Hospital stay: not sure",
+  whenUnsure: "When: not sure",
+  // In the declaration, where it has to stand out before a form is filled in.
+  stayUnsureWarning: "Hospital stay not sure, check before submitting",
+  whenUnsureWarning: "Date not sure, check before submitting",
+  // In copied text, where each detail is separated by a semicolon.
+  stayUnsureText: "Hospital stay not sure. Check before submitting",
+  whenUnsureText: "Date not sure. Check before submitting",
+};
+
+export const reviewCopy = {
+  back: "Back to chat",
+  title: "Review your declaration",
+  lede: "One person at a time. This is what will go on the forms, so make sure it's right.",
+  people: "People",
+  checked: "checked",
+  self: "Self",
+  periods: {
+    growingUp: "Growing up",
+    rightNow: "Right now",
+    // "Your 20s", "Her 60s"
+    decade: (possessive: string, decade: number) =>
+      `${capitalise(possessive)} ${decade}s`,
+  },
+  nothing: "Nothing to declare",
+  needsDetail: "Needs one detail",
+  edit: "Edit",
+  editLabel: (condition: string) => `Edit ${condition}`,
+  questions: {
+    hospital: (subject: string) => `Did ${subject} stay in hospital for this?`,
+    when: "Roughly when was this?",
+    addWhen: "Add when",
+    // Question for design: the AI flagged a missing detail that isn't a date or a stay.
+    other: "Is anything missing from this line?",
+    complete: "No, it's complete",
+    unsure: "Not sure",
+  },
+  form: {
+    condition: "Condition, illness or treatment",
+    conditionMissing: 'Add what it was, like "Typhoid".',
+    whenInLife: "When in life",
+    when: "Roughly when",
+    whenHint: "Like 2015, or around age 8",
+    now: "Now",
+    notSaid: "Not said",
+    hospital: "Stayed in hospital?",
+    stayLength: "How long, roughly",
+    stayHint: "Like 2 nights",
+    procedure: "Operation or procedure",
+    medication: "Medicines",
+    ifAny: "If any",
+    notes: "Notes",
+    save: "Save",
+    add: "Add",
+    cancel: "Cancel",
+    remove: "Remove",
+  },
+  addButton: "+ Add something that was missed",
+  addFor: (who: string) => `Add for ${who}`,
+  yourself: "yourself",
+  removed: (condition: string) => `Removed ${condition}`,
+  undo: "Undo",
+  saved: "Saved",
+  added: "Added",
+  addName: "Add a name",
+  yourName: "Your name",
+  theirName: "Their name",
+  nameHint:
+    "Optional. Proposal forms ask for names, so you may want it on your copy.",
+  nameAdded: "Name added",
+  confirm:
+    "Read every line above. Fix anything that's wrong, and add anything that was missed.",
+  answerFirst: (count: number) =>
+    count === 1
+      ? "Answer the 1 question above first."
+      : `Answer the ${count} questions above first.`,
+  checkButton: (whose: string) => `I've checked ${whose} history`,
+  checkedNote: (whose: string) => `${capitalise(whose)} history checked`,
+  alreadyChecked: (whose: string) =>
+    `You've checked ${whose} history. You can still change anything above.`,
+  next: (name: string) => `Next: ${name}`,
+  allSet: "Everyone's history is checked",
+  allSetText: (date: string) =>
+    `Your declaration will be created from these lines and dated ${date}.`,
+  create: "Create declaration",
+  // When Tathiq speaks: "your", "Sunita's", "your mother's", "your 6-year-old son's",
+  // "this person's". When the person speaks (the check button): "my", "my mother's"…
+  possessive: {
+    yours: possessiveWords("your"),
+    mine: possessiveWords("my"),
+  },
+  subject: (relationship: Relationship | null) =>
+    relationship === null ? "you" : pronouns(relationship).subject,
+  possessivePronoun: (relationship: Relationship | null) =>
+    relationship === null ? "your" : pronouns(relationship).possessive,
+  // For "Add for …": "your mother", "this person".
+  objectName: (relationship: string) =>
+    relationship === "Someone else"
+      ? "this person"
+      : `your ${relationship.toLowerCase()}`,
+};
+
+export const declarationCopy = {
+  back: "Edit",
+  title: "Your declaration is ready",
+  lede: "Use it to answer the health questions on your insurance proposal form.",
+  pdf: "Download PDF",
+  print: "Print",
+  copy: "Copy text",
+  email: "Email link",
+  groupBy: "Group by",
+  byPeriod: "Period of life",
+  byType: "Type",
+  typeNote:
+    "A line can appear under more than one heading, because forms ask about each.",
+  types: {
+    ongoing: "Ongoing conditions and medicines",
+    operations: "Operations and procedures",
+    hospital: "Hospital stays",
+    awaited: "Tests and results awaited",
+    past: "Past illnesses",
+  },
+  docTitle: "Health declaration",
+  docMeta: (people: number, date: string) =>
+    `For ${people} ${people === 1 ? "person" : "people"} · Prepared on ${date}`,
+  nothing: "No health conditions, treatments or hospital stays shared.",
+  footStrong: "When in doubt, declare it.",
+  footRest:
+    "Leaving something out of a proposal form is a common reason health claims are rejected.",
+  footNote:
+    "This was prepared from what was shared with Tathiq. Check it against medical records before you submit a form. Tathiq is a disclosure guide, not a medical, legal or insurance advisor.",
+  tipsTitle: "Using it on the form",
+  tips: [
+    "Answer the health questions for every person on the policy, using their lines here.",
+    'If a question covers a time period, like "in the last 4 years", include everything from that period.',
+    "If you aren't sure whether something counts, include it, or ask the insurer before you sign.",
+  ],
+  keep: (date: string) =>
+    `Your answers and this declaration are deleted on ${date}. Download a copy to keep it.`,
+  deleteNow: "Delete now",
+  copied: "Copied. Paste it anywhere.",
+  copyFailed: "Couldn't copy. Please try again.",
+  pdfFailed: "The PDF couldn't be made. Please try again.",
+  pdfFileName: (isoDate: string) => `tathiq-declaration-${isoDate}.pdf`,
+  text: {
+    heading: "HEALTH DECLARATION",
+    prepared: (date: string) => `Prepared on ${date} with Tathiq`,
+    now: (status: string) => `now: ${status}`,
+    end: "Prepared from what was shared with Tathiq. Check it against medical records before you submit a form.",
+  },
+};
+
+export const errorCopy = {
+  home: { label: "Back to home", href: "/" },
+  notFound: {
+    title: "Page not found · Tathiq",
+    eyebrow: "Error 404 · Page not found",
+    heading: "This page isn't on record.",
+    text: "The link may be old or mistyped. Your answers are safe, nothing here changes them.",
+    continue: { label: "Continue your declaration", href: START_HREF },
+  },
+  failed: {
+    eyebrow: "Something went wrong",
+    heading: "Something went wrong on our side.",
+    text: "Your answers save as you go, so nothing is lost. Please try again.",
+    retry: "Try again",
+  },
+};
+
+export const copy = {
+  chat: chatCopy,
+  resume: resumeCopy,
+  review: reviewCopy,
+  declaration: declarationCopy,
+  finding: findingWords,
+  errors: errorCopy,
+  links: { privacy: PRIVACY_HREF, opensInNewTab: "(opens in a new tab)" },
+  meta: {
+    title: "Tathiq",
+    description:
+      "Write down your complete health history before you buy insurance, so nothing is missed when you declare.",
+  },
+  logo: { name: "Tathiq", homeLabel: "Tathiq home", homeHref: "/" },
+  cta,
+  sampleLink,
+  header: {
+    navLabel: "Main",
+    mobileNavLabel: "Main menu",
+    links: navLinks,
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+  },
+  hero: {
+    label: "Why Tathiq",
+    title: "A forgotten detail shouldn't cost you a claim.",
+    statement:
+      "Tathiq helps you write down your complete health history before you buy insurance, so nothing is missed when you declare.",
+    note: "No sign-up · Never shared with insurers",
+  },
+  how: {
+    label: "How we work",
+    rows: [
+      {
+        title: "Decade by decade",
+        text: "We go through your life one period at a time, so nothing gets rushed or skipped.",
+      },
+      {
+        title: "No sign-up",
+        text: "Start straight away. Save a private link if you want to come back later.",
+      },
+      {
+        id: "privacy",
+        title: "Only yours",
+        text: "We never send your answers to insurers or agents. Your declaration goes wherever you take it.",
+      },
+      {
+        title: "30 days",
+        text: "Then everything is deleted automatically. Or delete it yourself, any time.",
+      },
+    ],
+  },
+  rules: {
+    titleStart: "Rewriting the rules of",
+    words: [
+      "disclosure",
+      "proposal forms",
+      "health declarations",
+      "remembering",
+    ],
+    formFragment: {
+      title: "Proposal form · Section 4",
+      questions: [
+        "4.1 Have you ever been hospitalised?",
+        "4.2 Any surgery in the last 10 years?",
+        "4.3 Taking medicine regularly?",
+      ],
+      answer: "☐ Yes ☐ No",
+    },
+    declarationFragment: {
+      title: "Declaration by the proposer",
+      text: "I declare that the information given is true and complete, and that I have not withheld any material fact…",
+      signature: "Signature ____________",
+    },
+    problem: [
+      "An insurance proposal form asks you to recall decades of health history in a few minutes, often with an agent waiting to submit it.",
+      "Most people aren't hiding anything. They forget a childhood surgery, an old prescription, a test from years ago. When a claim comes, that missing detail can become the reason it's questioned or rejected.",
+      "Families have been left to carry that risk on their own.",
+    ],
+    lede: "We built Tathiq because remembering shouldn't be the hard part.",
+    solution:
+      "Tathiq walks you through your health history one period of life at a time, asks the questions that are easy to forget, and turns your answers into a clear declaration you can take to any insurer.",
+  },
+  demo: {
+    title: "Answer the way you'd tell a friend.",
+    titleSecond: "Get a declaration an insurer can read.",
+    text: "Out of order, half-remembered, roughly dated. Tathiq sorts it into clear records and asks only about what's missing.",
+    examplesLabel: "Example answers",
+    trySaying: "Try saying",
+    chatName: "Tathiq",
+    privateShort: "Private",
+    privateLong: " · not shared with insurers",
+    tableHeadings: {
+      person: "Person",
+      detail: "Detail",
+      when: "When",
+      notes: "Notes",
+    },
+    needsDetail: "Needs one detail",
+    people: { you: "You", mother: "Mother" } satisfies Record<
+      DemoPerson,
+      string
+    >,
+    examples: [
+      {
+        question:
+          "Had my gallbladder out sometime in my 30s, and BP tablets since 2019",
+        meta: "Recorded for you · 30s and right now",
+        answer: "Got both. One thing to check about the gallbladder surgery:",
+        rows: [
+          {
+            person: "you",
+            detail: "Gallbladder removed",
+            when: "30s",
+            notes: "Surgery",
+            needsDetail: true,
+          },
+          {
+            person: "you",
+            detail: "High blood pressure",
+            when: "Since 2019",
+            notes: "Tablets · ongoing",
+          },
+        ],
+        nudge:
+          "Did you stay in hospital for the gallbladder surgery? Even one night counts.",
+        choices: ["Not sure", "Yes, 2 nights"],
+      },
+      {
+        question: "Mom had cataract surgery, both eyes I think, around 2020",
+        meta: "Recorded for your mother · 60s",
+        answer:
+          "Noted for your mother. Let's make sure it's written down correctly:",
+        rows: [
+          {
+            person: "mother",
+            detail: "Cataract surgery",
+            when: "Around 2020",
+            notes: "Both eyes",
+            needsDetail: true,
+          },
+        ],
+        nudge: "Was that one surgery for both eyes, or two separate ones?",
+        choices: ["Not sure", "Two separate"],
+      },
+      {
+        question: "Do I really need to mention my thyroid? It's under control",
+        meta: "Recorded for you · right now",
+        answer:
+          "Yes, include it. Being under control is good news, and your declaration will say so.",
+        rows: [
+          {
+            person: "you",
+            detail: "Thyroid condition",
+            when: "Ongoing",
+            notes: "Under control",
+          },
+        ],
+        nudge:
+          "When in doubt, declare it. Small things left out cause the biggest problems later.",
+      },
+      {
+        question: "Which insurer should I go with?",
+        meta: "Nothing recorded",
+        answer:
+          "I can't recommend insurers or plans. What I can do is make sure whichever one you choose has your complete history.",
+        rows: [],
+        nudge: "Shall we carry on with your 30s?",
+        choices: ["Not now", "Carry on"],
+      },
+    ] satisfies DemoExample[],
+    points: [
+      {
+        title: "Understands how people talk",
+        text: "Dates out of order, rough years, two things in one sentence. It sorts them for you.",
+      },
+      {
+        title: "Never fills the gaps",
+        text: "If something is unclear, it asks. It won't guess, and it won't give medical advice.",
+      },
+      {
+        title: "You check every line",
+        text: "Nothing goes into your declaration until you've reviewed it.",
+      },
+    ],
+  },
+  faq: {
+    title: "Frequently asked questions.",
+    intro:
+      "Answers to common questions. Anything else, Tathiq can answer while you fill in your declaration.",
+    items: [
+      {
+        question: "What if I don't remember exact dates?",
+        answer:
+          'Roughly is fine. "Around 2018" or "when I was about ten" is enough. Tathiq records it the way you say it.',
+      },
+      {
+        question: "Can I add my family?",
+        answer:
+          "Yes. Start with yourself. Along the way, Tathiq asks whether anyone else will be on the policy, and you can add them then.",
+      },
+      {
+        question: "Should I declare something small?",
+        answer:
+          "Yes. When in doubt, declare it. Small things left out cause the biggest problems at claim time.",
+      },
+      {
+        question: "Is this medical or insurance advice?",
+        answer:
+          "No. Tathiq helps you record your history accurately. It doesn't diagnose, and it doesn't recommend insurers or plans.",
+      },
+      {
+        question: "What happens to my answers?",
+        answer:
+          "They're stored privately and never shared with insurers or agents. Everything is deleted after 30 days, or sooner if you delete it yourself.",
+      },
+    ],
+    ask: {
+      question: "Still have a question?",
+      action: "Write to us",
+      href: CONTACT_HREF,
+    },
+  },
+  closing: {
+    title: "Get your history right before you buy.",
+    note: "No sign-up · Deleted after 30 days",
+  },
+  footer: {
+    tagline: "Get your health history right before you buy insurance.",
+    navLabel: "Footer",
+    columns: [
+      {
+        title: "Product",
+        links: [
+          { label: "How it works", href: "/#how" },
+          {
+            label: "Sample declaration",
+            href: SAMPLE_HREF,
+            newTab: true,
+          },
+          { label: "FAQ", href: "/#faq" },
+        ],
+      },
+      {
+        title: "Privacy",
+        links: [
+          { label: "How we handle data", href: PRIVACY_HREF },
+          { label: "Delete my data", href: DELETE_HREF },
+          { label: "Privacy policy", href: PRIVACY_HREF },
+        ],
+      },
+    ],
+    copyright: "© 2026 Tathiq",
+    legal: [
+      { label: "Privacy", href: PRIVACY_HREF },
+      { label: "Terms", href: TERMS_HREF },
+    ],
+    disclaimer:
+      "A disclosure guide, not a medical, legal, or insurance advisor.",
+  },
+};

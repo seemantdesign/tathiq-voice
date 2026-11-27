@@ -1,0 +1,34 @@
+.lattice {
+  display: grid;
+  grid-template-columns: repeat(3, var(--loose-dot));
+  gap: var(--loose-gap);
+  touch-action: none;
+}
+
+.dot,
+.held {
+  width: var(--loose-dot);
+  height: var(--loose-dot);
+  border-radius: var(--radius-full);
+  cursor: grab;
+  transform: translate(
+    calc(var(--x) * var(--loose-dot)),
+    calc(var(--y) * var(--loose-dot))
+  );
+}
+
+/* A soft ease, never a bounce. */
+.dot {
+  transition: transform var(--duration-settle) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.held {
+  cursor: grabbing;
+}
+
+/* Without motion the dots are simply in place, and a dragged dot jumps back. */
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    transition: none;
+  }
+}

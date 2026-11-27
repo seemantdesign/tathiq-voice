@@ -1,0 +1,287 @@
+.demo {
+  display: grid;
+  gap: var(--space-10);
+  margin-top: var(--space-40);
+  padding: var(--space-10);
+  border-radius: var(--radius-24);
+  background: var(--surface-sunken);
+}
+
+.prompts {
+  padding: var(--space-14) var(--space-8) var(--space-8);
+}
+
+.trySaying {
+  padding: 0 var(--space-12) var(--space-8);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-14);
+}
+
+.prompt {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--space-12);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-14);
+  background: transparent;
+  color: var(--color-text-subtle);
+  font: inherit;
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-23);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-colour) ease,
+    color var(--duration-colour) ease,
+    border-color var(--duration-colour) ease,
+    transform var(--duration-press) ease;
+}
+
+.prompt:focus-visible {
+  outline-offset: var(--focus-offset-tight);
+}
+
+.promptArrow {
+  opacity: 0;
+}
+
+.prompt[aria-pressed="true"] {
+  border-color: var(--color-border);
+  background: var(--surface);
+  color: var(--color-text);
+}
+
+.prompt[aria-pressed="true"] .promptArrow {
+  opacity: 1;
+}
+
+.prompt[aria-pressed="false"]:hover {
+  background: var(--surface-prompt-hover);
+  color: var(--color-text);
+}
+
+.prompt:active {
+  transform: scale(var(--press-scale-subtle));
+}
+
+.chat {
+  min-width: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-18);
+  background: var(--surface);
+}
+
+.chatTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-14) var(--space-18);
+  border-bottom: var(--border-width) solid var(--color-border);
+  font-size: var(--font-size-15);
+}
+
+.chatName {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  font-weight: var(--weight-semibold);
+}
+
+.chatName i {
+  display: block;
+  width: var(--dot-10);
+  height: var(--dot-10);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.chatPrivate {
+  color: var(--color-text-subtle);
+}
+
+.chatPrivateLong {
+  display: none;
+}
+
+.chatBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-18);
+  transition: opacity var(--duration-swap);
+}
+
+.swapping {
+  opacity: 0;
+}
+
+.userMessage {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: var(--space-10) var(--space-14);
+  border-radius: var(--radius-16) var(--radius-16) var(--radius-4)
+    var(--radius-16);
+  background: var(--surface-bubble-you);
+  color: var(--color-text);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-24);
+}
+
+.meta {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-14);
+}
+
+.reply {
+  margin: 0;
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-25);
+}
+
+.table {
+  width: 100%;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-12);
+  border-collapse: collapse;
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-21);
+}
+
+.table th {
+  padding: var(--space-10) var(--space-12);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--surface-subtle);
+  color: var(--color-text-subtle);
+  font-weight: var(--weight-regular);
+  text-align: left;
+}
+
+.table td {
+  padding: var(--space-11) var(--space-12);
+  border-bottom: var(--border-width) solid var(--color-border);
+  vertical-align: top;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.flagged {
+  background: var(--surface-flagged);
+}
+
+.person {
+  display: inline-flex;
+  gap: var(--space-6);
+  align-items: center;
+  white-space: nowrap;
+}
+
+.person i {
+  display: block;
+  width: var(--dot-10);
+  height: var(--dot-10);
+  border-radius: 50%;
+}
+
+.person[data-person="you"] i {
+  background: var(--aura-lilac);
+}
+
+.person[data-person="mother"] i {
+  background: var(--aura-mint);
+}
+
+.tag {
+  display: table;
+  margin-top: var(--space-3);
+  padding: var(--space-1) var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--tag-surface);
+  color: var(--tag-text);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-18);
+}
+
+.table .wideOnly {
+  display: none;
+}
+
+.whenNarrow {
+  display: block;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-13);
+}
+
+.nudge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--surface-nudge);
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-22);
+}
+
+.choices {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.choice,
+.choicePrimary {
+  padding: var(--space-6) var(--space-12);
+  border-radius: var(--radius-8);
+  font-size: var(--font-size-14);
+}
+
+.choice {
+  border: var(--border-width) solid var(--color-border);
+  background: var(--surface);
+}
+
+.choicePrimary {
+  background: var(--button-primary);
+  color: var(--color-text-inverse);
+}
+
+@media (min-width: 820px) {
+  .demo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  }
+
+  .chatPrivateLong {
+    display: inline;
+  }
+
+  .chatBody {
+    padding: var(--space-22) var(--space-24);
+  }
+
+  .table .wideOnly {
+    display: table-cell;
+  }
+
+  .whenNarrow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt,
+  .chatBody {
+    transition: none;
+  }
+
+  .prompt:active {
+    transform: none;
+  }
+}

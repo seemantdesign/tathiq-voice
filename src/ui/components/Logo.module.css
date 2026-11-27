@@ -1,0 +1,24 @@
+.logo {
+  display: block;
+  width: auto;
+}
+
+.header {
+  height: var(--logo-height-header);
+}
+
+.footer {
+  height: var(--logo-height-footer);
+}
+
+.document {
+  height: var(--logo-height-document);
+}
+
+.letter {
+  fill: var(--color-text);
+}
+
+.accent {
+  fill: var(--accent);
+}

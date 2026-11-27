@@ -1,0 +1,437 @@
+# Design changelog
+
+Newest first. Each entry: what was decided, which files changed, and what it means for the build.
+
+---
+
+## 2026-11-13 (build) — Feedback form: menu, declaration and a one-time ask
+
+**Decided (Seemant, in chat):** people who arrive by word of mouth need a way to the feedback form (https://forms.gle/o7vyX7ynSYKxbezw6). Styled with existing tokens and components; visual pending.
+- **Send feedback** in the ⋯ menu now opens the Google Form in a new tab, instead of an email.
+- **Under the declaration:** "How did it go?" with a grey **Tell us in 3 minutes** button, above the line about deletion.
+- **A one-time ask, part-way through:** a dialog, "Got a minute?", with **Not now** and **Give feedback**. It opens after 3 minutes with no typing, tapping or scrolling (not counting time waiting for Tathiq's reply), or on a computer when the pointer leaves the top of the window, as if to close the tab. Only while a conversation has started and no declaration exists yet, never over another dialog, and at most once per browser. Opening the form from anywhere also stops it.
+- **Closing the tab itself can't show it.** Browsers only allow their own generic "Leave site?" box when a page closes, with no custom text or links, and on phones there's no warning at all. Using that box would also feel like a trap, so it isn't used.
+- **Privacy policy (now Version 1.1):** a line under "Who else handles your data" saying feedback goes through Google Forms, separate from the declaration, and is deleted when testing ends; and under "Cookies and storage", that whether we've asked is kept in this browser only. The in-chat privacy note is unchanged, so nobody is asked to agree again.
+
+Questions for design:
+- `design/PRIVACY_POLICY.md` needs the same two lines, so the spec matches the live policy.
+- Is 3 minutes the right pause? Shorter catches more people leaving, but may interrupt someone remembering.
+
+---
+
+## 2026-11-12 (build) — Changing your mind while adding someone, and one Welcome back
+
+**Decided (Seemant, in chat):** found in his own test. After "add my wife", typing "no need we are done" at "How old are they?" only repeated "Just the age in years is fine.", with no way out.
+- **Don't add them:** a chip at every step of adding someone (who they are, name, age, gender), after that step's own chips. Typed phrases work too, such as "no", "cancel", "not now", "we're done" or "I don't want to". An answer the step can read always wins, so "No, she's 61" is still an age.
+- **What it does:** removes everything said about that person, as "Skip … for now" already did, shows "Skipped. Their details weren't saved.", then the Review button, the same as answering "No" to someone else. The "do they know?" steps keep their own chips, but typing "I don't want to add her" works there too.
+- **Welcome back once:** coming back twice without answering showed two Welcome back lines in a row. The earlier one now moves away with the question, so there's only ever one.
+
+- **Skip name (decided by Seemant):** when naming someone else, the chip reads "Skip name", so it's clear next to "Don't add them" that only the name is skipped. Typing "Skip" still works. Your own name step keeps "Skip", since there's no "Don't add them" beside it.
+
+---
+
+## 2026-11-09 (build) — Send feedback, and a tester guide
+
+**Decided (Seemant, in chat):** ahead of a private test with 5–10 people.
+- **Send feedback** is in the chat's ⋯ menu, between Start over and Delete my data, so it's there on the chat, review and declaration screens. It opens an email to hello@tathiq.com with the subject "Tathiq feedback", and the prefilled text asks people not to include health details. No tracking and no new service.
+- **`docs/TESTER_GUIDE.md`:** a message to paste into WhatsApp or email for testers, plus a short checklist for Seemant.
+
+Question for design: a visible feedback link outside the menu (for example under the declaration) would get more replies. Wanted for the test?
+
+---
+
+## 2026-11-09 (build) — Adding someone after "No"
+
+**Decided (Seemant, in chat):** a mis-tapped "No" to "Do you want to declare for someone else too?" must not be a dead end. Both ways in were chosen:
+- **A button:** next to **Review your declaration** there's now **Add someone else** (the grey button style). It asks "Who are they to you?" and runs the usual steps: name, age, the "do they know" check, gender for a spouse or someone else, then their history. The Review button comes back when their history ends.
+- **Typing it:** "I forgot to add my wife" works too, after a history has ended or at the "someone else?" question. The AI only flags who to add; the app asks the questions. If the relationship was said, "Who are they to you?" is skipped. Anything said about the new person's health isn't recorded yet; Tathiq says it can be shared in their history. Mid-history, Tathiq says it will ask about others once this history is done.
+- **After a declaration was created:** adding someone clears it. The new person has to be checked, and the declaration is created again with a new date.
+
+Question for design: Tathiq replies "Of course, let's add her." and the app then asks "What's their name?", because a spouse's gender is asked later. Fine, or should the app ask gender first for a spouse?
+
+---
+
+## 2026-11-09 (build) — Terms of use, and search indexing
+
+**Decided (Seemant, in chat):** the Terms of use draft is approved as written ("do all of these"), effective 9 November 2026.
+
+**Built:** `/terms` from `TERMS_OF_USE.md`, with the same layout as `/privacy` (label, light heading, short-version card, sticky contents on desktop). "Terms" is back in the footer's bottom bar, and "privacy policy" in the terms links to `/privacy`.
+- **Search engines:** only the live site (Vercel production) can be indexed. Previews stay "noindex", so they never show up in search.
+
+---
+
+## 2026-11-09 (build) — Fixes from a fresh-eyes review
+
+- **Footer "Delete my data" never does nothing.** With nothing saved: "Nothing is saved in this browser, so there's nothing to delete." If the check fails: "Couldn't check what's saved in this browser, so nothing was deleted. Please reload to try again." with **Reload**, which asks again.
+- **PDF:** words typed with zero-width joiners (common in Bangla) are shaped as one word, lines break only at spaces even when a word mixes scripts, and HarfBuzz fonts load once per server instead of on every PDF.
+- **Privacy page:** the "On this page" list scrolls by itself when it's taller than the screen (large text), marks "The short version" before any scrolling, and marks a section as soon as it's clicked.
+
+**New for review:** `design/TERMS_OF_USE.md`, a draft of the Terms of use. Nothing is built from it yet.
+
+---
+
+## 2026-11-08 (build) — No more dead links
+
+**Decided (Seemant, in chat)**
+- **Footer "Delete my data"** opens the chat with the usual "Delete your data?" confirmation already showing, when this browser has something saved. With nothing saved, the chat simply opens.
+- **FAQ "Write to us"** emails hello@tathiq.com (forwarded to Seemant by the ImprovMX catch-all).
+- **Hidden until they exist:** FAQ "See all questions" and the footer's "Terms". Terms came back with `/terms` on 2026-11-09.
+- No landing link points at "#" any more, and a test checks it.
+
+---
+
+## 2026-11-08 (build) — Plain chat states matched to the review screen
+
+**Decided (Seemant, in chat):** the states built plainly on 2026-11-03 follow the review screen's patterns, with no separate design round. Seemant checks the result.
+- **Panel edit form:** the review form's white card, 14px labels, full-height fields with the dark focus border, and **Save · Cancel** on the left (was Cancel · Save on the right).
+- **Undo in the panel:** the review screen's dark bar, "Removed … " with a light **Undo** button (was a white bar with an underlined link).
+- **"Sent to …" in Email me a link:** the green tick from "You've checked … history".
+- **Unchanged, already matching:** the confirm dialogs (same card, title and buttons as the review screen's), the offline and problem banners (the "Needs one detail" tag colours), and the "Not sent · Try again" and "No reply" rows (the review screen's chips).
+
+---
+
+## 2026-11-08 (build) — Landing reference, PDF scripts
+
+- **`landing-reference.html` updated to match the build** (decided 2026-11-03): the hero no longer fades in, anything already on screen stays put, and the demo's second heading line uses `--color-text-subtle`.
+- **PDF: Tamil, Odia, Gurmukhi and Malayalam now print correctly,** using Anek's version for each script (same family as the headings). A font is added only to PDFs that have text in that script, so other PDFs stay about 400 KB.
+- **Bangla, Gujarati, Telugu and Kannada** (Seemant chose to add HarfBuzz): the PDF library can't join their letters with any font, so HarfBuzz, the shaping engine browsers use, shapes them and they're drawn as outlines in Anek's version for each script. They look right, but those words can't be selected or searched in the PDF. HarfBuzz loads only when a declaration has text in these scripts.
+- **Still not covered: Urdu.** It reads right to left, which the PDF layout can't do. The screen and copied text are fine.
+
+---
+
+## 2026-11-08 (build) — Sample declaration, footer
+
+**Decided (Seemant, in chat):** "Sample declaration" opens a sample PDF with several people, in a new tab. The footer's **Company** column (About, Contact, Terms) is removed; the footer now has two columns. "Terms" in the footer's bottom bar still goes nowhere.
+
+**Built:** `/sample-declaration.pdf`, made with the same code as a real declaration, from a made-up family in `src/copy/sample.ts`: Ananya (38), her spouse Rohan (41), her mother (64, unnamed) and her son Kabir (9). It shows hospital stays, operations, medicines, a result awaited, and one "Date not sure, check before submitting" warning. An orange line under the title says it's a sample. Made once at build time. The landing page's "See a sample declaration" links (demo section and closing card) open it too.
+
+---
+
+## 2026-11-08 (build) — Privacy in the header, ImprovMX in the policy
+
+**Decided (Seemant, in chat):** ImprovMX (a US company, mail servers in the EU and US) now forwards privacy@tathiq.com to Gmail. It never sees declaration data, so it isn't in the companies table; instead **Contact us** says messages pass through it to Gmail and asks people not to include health details.
+
+**Decided (Seemant, in chat):** **Privacy** in the header opens the privacy policy page. The landing spec's `#privacy` anchor doesn't exist on the page, so the link did nothing. How it works and FAQ still scroll to their sections, and now work from any page.
+
+---
+
+## 2026-11-08 (build) — Privacy policy page
+
+**Decided (Seemant, in chat):** Tathiq is run by **Seemant Shekhar, Bengaluru, India** (no company yet). The AI's copy is described as 30 days, or up to 2 years if Anthropic's safety systems flag it. The backups line is dropped (Supabase free plan, no restorable backups). "and is logged" is dropped from access, since access logging isn't set up. Effective date 8 November 2026. All placeholders in `PRIVACY_POLICY.md` are filled in to match.
+
+**Built:** `/privacy` from `PRIVACY_POLICY.md` and `privacy-reference.html`, replacing the plain draft. Landing header and footer; "Privacy" label, light heading (44px, 56px on desktop), version line, the white short-version card with orange dots, then the full policy. Desktop has the sticky "On this page" list that marks the section being read; phones have text only. The companies table scrolls sideways inside its card on a phone. The heading's fade-in is the only motion, and is off with reduced motion. The email address is a mail link.
+- Copy is in `src/copy/privacy.ts`. A check before every build fails if `[[` appears in any copy file.
+- From this page, the header's links go back to the landing page's sections, and **Privacy** is marked as the current page. The footer's How it works and FAQ links now work from any page.
+- The consent version isn't changed: the note in the chat reads the same, and nobody is using the live site yet.
+
+---
+
+## 2026-11-08 (latest) — Answers to the review questions, grievance contact
+
+**Decided (Seemant, in chat)**
+- The four review questions in the 2026-11-08 build entry are all approved as built: the date question ("Roughly when was this?", **Add when · Not sure**, shown in orange as "Date not sure, check before submitting"), "Is anything missing from this line?" (**No, it's complete · Edit**), the **Notes** field, and the **Not said** status.
+- **Grievance officer:** Seemant Shekhar, privacy@tathiq.com. Filled in `PRIVACY_POLICY.md`, `privacy-reference.html` and the built page.
+
+**For the build:** privacy@tathiq.com must receive email before launch (forwarding on the domain); Resend only sends.
+
+---
+
+## 2026-11-08 (later) — Error pages, check button, Claude, email footer
+
+**Decided (Seemant, in chat)**
+- **Check button wording:** the button is the person speaking, so it says "I've checked my history", "I've checked my spouse's history", "I've checked Sunita's history". Tathiq's own lines keep "your" ("You've checked your spouse's history…"). `REVIEW_AND_DECLARATION_SPEC.md` and `review-reference.html` updated.
+- **AI provider: Claude.** There's no paid Gemini plan, and the free tier may use data, so Gemini is dropped. The Gemini code and settings are removed; the AI still sits behind one small interface.
+- **Email footer** on all three emails, in small grey text under the card: "You're getting this because a Tathiq link was asked for with this email address. Our emails never contain anyone's health details." and a **Privacy policy** link. It always points at the live site, because preview pages need a Vercel login. The plain-text version ends with the same lines.
+
+**Built: error pages** (`src/app/not-found.tsx`, `src/app/error.tsx`), in the style of a playful 404 but calm:
+- Layout: logo at the top; on the left a small grey label, a light Anek heading, one line of text, then the buttons. On the right, the "loose lattice": the chat's 3×3 thinking dots in the person colours with the accent in the centre. On a phone the dots sit above the words.
+- The dots start slightly scattered and gather into place. Any dot can be dragged; let go and it eases back, with no bounce. With reduced motion they start in place and jump back. Decorative only, hidden from screen readers.
+- 404: "Error 404 · Page not found" / "This page isn't on record." / "The link may be old or mistyped. Your answers are safe, nothing here changes them." **Continue your declaration · Back to home.**
+- Something went wrong: "Something went wrong" / "Something went wrong on our side." / "Your answers save as you go, so nothing is lost. Please try again." **Try again · Back to home.**
+
+---
+
+## 2026-11-08 (build) — Review and declaration
+
+**Built:** both screens from `REVIEW_AND_DECLARATION_SPEC.md`, opened at `/start?view=review` and `/start?view=declaration`, so the back button and a reload work (a reload goes through Welcome back first). Every change saves straight away. Editing, adding or removing a line un-checks that person, including a line added later in the chat. Any change, including a name, means the declaration is created again with a new date. The PDF is made on the server from the saved lines (A4, Anek and Mukta embedded, about 400 KB, Hindi names work). Print shows only the document.
+
+**Differences from the spec, with questions for design:**
+- The spec only shows a missing hospital stay. The AI doesn't say which detail is missing, so code picks the question from what's empty: a missing date first, then a hospital stay, then anything else.
+  - Question for design: the date question uses "Roughly when was this?" with **Add when · Not sure**. "Not sure" goes into the declaration in orange as "Date not sure, check before submitting".
+  - Question for design: for anything else, "Is anything missing from this line?" with **No, it's complete · Edit**.
+- Question for design: the edit and add forms have a **Notes** field after Medicines. The chat records short notes ("Both eyes", "Tablets"), and without the field they couldn't be seen or fixed. Notes also go at the end of the details line.
+- Question for design: **Now** has a "Not said" option, for lines where no status was given, so code never picks one for the person.
+- Mukta covers Latin and Devanagari only. A name or line in another script (Tamil, Bengali) may show as empty boxes in the PDF. The screen and the copied text are fine.
+
+---
+
+## 2026-11-07 (build) — Email design
+
+**Decided (Seemant, in chat):** the copy questions in "Email me a link" below are approved as written. The emails follow a reference layout: logo on white, a band with a small label and a heading, then the text and one button.
+- Band: accent tint `#FFDCC4` with dark text (white on `#FF6800` fails contrast).
+- Labels and headings: link "Your private link" / "Continue your declaration"; code "Confirm it's you" / "Your 6-digit code"; reminder "Deleted in 5 days" / "Your declaration is waiting".
+
+**Built:** `src/server/email/render.ts`. Dark button as in the app. The logo is a small PNG sent inside the email, because many email apps don't show SVG and preview addresses need a Vercel login. Anek Latin and Mukta are used where the reader has them; otherwise the system font. No web fonts are loaded, so opening an email tells Google nothing.
+- The code sits in one box rather than a box per digit, so it copies and autofills as one number.
+
+Question for design: a short footer (why they got the email, and a link to the privacy page) would also help keep emails out of spam. It needs wording. *(Answered 2026-11-08: added, see above.)*
+
+---
+
+## 2026-11-07 (build) — Review and declaration approved
+
+**Decided**
+- `REVIEW_AND_DECLARATION_SPEC.md` and `review-reference.html` are approved for build.
+- "Not sure" allowed; tips kept (spec section 5).
+- **Group by: Period of life · Type**, the user's choice above the declaration (default Period of life). By type: ongoing conditions and medicines, operations and procedures, hospital stays, tests awaited, past illnesses; a line can sit under more than one. Code decides the groups from the recorded fields. PDF, print and Copy text follow the choice.
+- **Names and ages on these two screens:** heading = name, or relationship when unnamed; age always on the line below as "61yr" (`chat.shortAge`); gender only for you, a spouse or "Someone else". Pills add a grey age only for two unnamed people with the same relationship. Chat dividers keep "Son, 6yr".
+- **"Add a name"** link in review for anyone unnamed; never required.
+- **Declaration made calmer:** no tables, dividers or repeated column names. Each person is a heading with a grey line below; each item is the condition in bold with its status on the right and one grey details line, the same as the review. The footer sits in a soft grey box.
+
+**For the build:** replace the "review is coming soon" placeholder. Plan first, wait for Seemant's OK.
+
+---
+
+## 2026-11-07 — Review screen and final declaration (draft)
+
+**Decided (draft for review)**
+- **Review** goes one person at a time: people pills with ticks, every period shown (including "Nothing to declare"), inline Edit, Remove with Undo, "Add something that was missed", and "I've checked [name]'s history" per person. It's blocked until that person's "Needs one detail" questions are answered ("Not sure" allowed).
+- **Create declaration** appears only when everyone is checked, and dates it today (code, not AI).
+- **Final screen:** a document card (Condition · When · Treatment · Now per person), Download PDF / Print / Copy text / Email link, a short "Using it on the form" card, and the 30-day deletion date with Delete now.
+
+**Files:** new `REVIEW_AND_DECLARATION_SPEC.md` and `review-reference.html`; `DISCLOSURE_CHAT_SPEC.md` section 10 now points there; `README.md`.
+
+**For the build:** nothing yet. Wait for Seemant's approval and answers to the spec's open questions.
+
+---
+
+## 2026-11-03 (later) — Privacy policy page
+
+**Decided**
+- New `/privacy` page in the landing page's style: header and footer from the landing page, a "Privacy" label, a light 56px heading, the version and date, a white "short version" card with orange dots, then the full policy.
+- **Desktop:** a sticky "On this page" list on the left (220px) that highlights the section being read, with the text on the right (max 680px). **Phone:** text only, no list.
+- The processors table scrolls sideways inside its card on phones. The page never scrolls sideways.
+- No motion except the heading's fade-in.
+- **Placeholders** to fill before launch, shown in orange in the reference: company legal name and address, effective date, AI provider and country, email service, Vercel region, the provider's retention days, backup days, grievance contact name and email.
+- The copy makes no claim to be "compliant" with any law (legal review deferred).
+
+**Files:** new `PRIVACY_POLICY.md` (copy) and `privacy-reference.html` (look), `PRIVACY_AND_CONSENT.md`, `README.md`.
+
+**For the build:** draft for review. When approved, put the copy in `src/copy` (not hard-coded in the page), render it statically, and link it from the consent message, the email dialog and the footer. Don't ship it with placeholders left in. Add a build check that fails if `[[` appears in the copy.
+- If analytics or any other tool is ever added, this policy must be updated first.
+
+---
+
+## 2026-11-07 (build) — Email me a link
+
+**Built:** phase 4 from `RESUME_AND_SESSIONS.md`. Real emails through Resend from `links@tathiq.com` (domain verified, Tokyo region). Resume links, the 6-digit code on a new device, one key per device, the day-25 reminder (a daily job at 10:00 IST), and pages for expired, deleted and replaced links. The privacy page now names Resend.
+
+Question for design: these have no copy in the spec, so the build uses plain wording in `src/copy/en.ts`. Please check it:
+- **An older link after a new one is sent:** "This link was replaced by a newer one. Please use the link in your latest email."
+- **After 15 wrong codes in all, the link stops working for good** (a safety cap on top of the spec's 15-minute lock): "For safety, this link no longer works after too many wrong codes. Ask for a new link from the browser you started in."
+- **Opening a link in a browser that has a different declaration:** "Another declaration is open in this browser. Continuing here closes it in this browser, but it stays saved until it expires and can be opened again from its own emailed link."
+- **Email limits:** at most 6 emails an hour to one address, and 20 from one network, so nobody can use Tathiq to flood someone's inbox. "Too many emails sent. Please try again in an hour."
+- **The emails themselves** (link, code, reminder) are plain text with a simple link, and have no visual design yet.
+
+---
+
+## 2026-11-03 — Consent, adults only, and the family check
+
+**Decided**
+- **Consent comes first.** Tathiq's first message is a short privacy notice (AI service outside India, 30-day deletion, never shared with insurers, privacy policy link) with **I agree, let's begin**. Composer disabled until then. Consent time and notice version are saved. Nothing goes to the AI before it.
+- **Adults only.** Under 18 stops politely, with "I typed my age wrong".
+- **Another adult (18+):** "Does [name] know you're recording [her] health history?" before their history. Not yet → check with them first, email-link card, or skip them.
+- **The AI never gets names or email.** Paid AI tiers only (no free Gemini tier, even for evals).
+- **Privacy policy page** needed before launch. Contents listed in `PRIVACY_AND_CONSENT.md`.
+- **Legal review deferred** (cost). Listed as an open risk.
+- **Skipped person:** their messages are removed from the log and the screen, replaced by "Skipped. Their details weren't saved." (answer to Claude Code's question).
+- **Under 18:** the typed age is never saved; the bubble stays on screen for this page only (answer to Claude Code's question).
+
+**Files:** new `PRIVACY_AND_CONSENT.md`, `chat-reference.html`, `DISCLOSURE_CHAT_SPEC.md` (header, sections 1 and 3), `README.md`, `../CLAUDE.md`.
+
+**For the build:** the chat is already built through phase 3. Add these to the flow engine (with tests), the copy file, the session and person tables (`consent_at`, `consent_version`, `aware_confirmed_at`), and the AI prompt builder (labels instead of names). Add the `/privacy` page as plain text for Seemant to review.
+
+Build notes (Seemant decided on 2026-11-03):
+- **Skipping a person** keeps the whole exchange, from "Who are they to you?" up to the skip, **on screen for that page only**, so people can see why. None of it is saved. After a reload or resume, the centred divider "Skipped. Their details weren't saved." stands in for it, then the usual "Do you want to declare for someone else too?". (Changed on 2026-11-03 from removing it from the screen too, which took context away.)
+- **An under-18 age** is never saved. The typed age stays on that page only, and is gone after a reload or resume.
+- **"I've checked, continue"** records `aware_confirmed_at`, including after a resume. "Not yet" isn't stored.
+
+- **Names for other people can be skipped too** (decided 2026-11-03). "What's her name? You can skip this." with a **Skip** chip. Sentences then say "your mother" ("this person" for Someone else), and titles say "Mother". Two unnamed people with the same relationship are told apart by age, such as "Son, 8" and "Son, 5".
+
+Answered (Seemant, 2026-11-03): when a second unnamed son is added, earlier dividers still say "Son" and only the new one says "Son, 5", because dividers are written into the conversation as it happens. The panel tabs update to "Son, 8" and "Son, 5". Is that okay? **Answer:** Both should show their ages everywhere, such as "Son, 5yr". Built: earlier dividers now update too.
+
+Answered (Seemant, 2026-11-03): the AI is never sent names. The answer being sent goes as typed, as the spec says. Names in earlier messages are also swapped for labels such as "Mother, 61", because one of them is the answer to "What's her name?". Is that fine? **Answer:** Fine.
+
+Answered (Seemant, 2026-11-03): `/privacy` also lists Vercel, which hosts the site and runs its server code in Mumbai. That's not in the doc's list of processors. Grievance contact, email and the email service are marked [to confirm]. The landing footer's "Privacy policy", "How we handle data" and "Privacy" links now go to `/privacy`. **Answer:** Fine. Leave the [to confirm] items as they are for now.
+
+---
+
+## 2026-11-02 (build) — Chat approved for build
+
+**Decided**
+- Seemant approved the chat design. `DISCLOSURE_CHAT_SPEC.md` and `chat-reference.html` are ready to build.
+- **Not yet designed (don't build the visuals):** the review screen and the final declaration (spec section 10). Build up to the "Review your declaration" button.
+- Resume without login follows `RESUME_AND_SESSIONS.md`. `../CLAUDE.md` "No login" now points to it.
+
+**For the build:** start the disclosure chat. Plan first, wait for Seemant's OK.
+
+Build note: Seemant decided on 2026-11-02 that adding happens only in the chat, at any time, including after a history ends or the Review button appears. Tathiq saves the detail, then returns to the question it was on. The panel is for review, edit, remove and summary, with no Add button. A changed date in the panel's Edit form moves the line to the matching period.
+
+Answered (Seemant, 2026-11-03): the spec lists the declaration icon before text size in the header, but the reference has text size first. The build follows the reference. Which should it be? **Answer:** Text size first, as in the reference and the build.
+
+Answered (Seemant, 2026-11-03): the Email me a link dialog follows the spec's title and wording, not the reference's "Continue later". The Welcome back screen will follow the spec's wording too. **Answer:** Yes.
+
+Answered (Seemant, 2026-11-03): muted text `#6B7079` is only 4.25:1 on the panel's `#EDEDEE`, below AA. In the panel, the build uses subtle `#5A5F6B` for "Upcoming" and "Nothing to declare". Is that fine? **Answer:** Yes.
+
+Answered (Seemant, 2026-11-03): the composer and form fields show a quiet dark ring on focus instead of the 3px orange one, because focus returns to the composer after every turn. The reference had no ring at all. Is the look right? **Answer:** Yes.
+
+Answered (Seemant, 2026-11-03): these have no visual in the reference and are built plainly with existing tokens: the Edit form, Undo, the "Sent to…" state, confirm dialogs, offline banner, and error states. Ages under 1 are accepted ("8 months"), which the spec's 1–119 rule didn't allow. **Answer:** Not for now.
+
+---
+
+## 2026-11-02 (later) — Declaration icon, email link in the chat, 6-digit code, reminder
+
+**Decided**
+- **Declaration button is icon only** at every width. The item count is removed (it wasn't clear what the number meant).
+- **Start screen** tells people they can email themselves a link and continue later.
+- **At the end of each person's history,** the chat shows an "Email me a link" card before asking about someone else.
+- **6-digit code** emailed when a resume link is opened on a new device.
+- **Day-25 reminder email** before the 30-day deletion.
+
+- **The first question is a chat message.** "To begin, how old are you?" sits in the conversation above the composer from the start, not inside the greeting.
+
+**Files:** `chat-reference.html`, `DISCLOSURE_CHAT_SPEC.md` (sections 2, 3, 4), `RESUME_AND_SESSIONS.md` (now Direction agreed).
+
+---
+
+## 2026-11-02 — Chat: bottom-anchored, collapsed panel, resume without login
+
+**Decided**
+- **Scrolling is bottom-anchored** (like React Bits Pro "AI Chat 7"): messages sit at the bottom and move up. This **replaces** the ChatGPT-style "your message moves to the top" pattern from 2026-11-01. Stick to the bottom only when the person is near it; "↓ Latest" pill otherwise.
+- **Declaration panel is collapsed by default.** Opened from a **"Your declaration · n"** pill in the header. Column at ≥960px, drawer 820–959px, bottom sheet below 820px. The declaration bar above the composer is removed.
+- **⋯ menu closes on any outside tap**, Escape, or after choosing.
+- **"Save for later" is renamed "Email me a link".** Answers save automatically; the same browser resumes on its own. The link is for other devices or a browser that forgot.
+- **Welcome back screen** hides the answers on a shared device until "Continue where I left off".
+- **Session key is a server-set HttpOnly cookie,** not localStorage (Safari deletes script storage after 7 days, which would break the 30-day promise).
+- The React Bits Pro block itself was **not installed**: the repo has no shadcn or Tailwind setup and no licence key, and it would add a UI kit against the "lean" rule. Its patterns are reproduced in our own components.
+
+**Files:** `chat-reference.html`, `DISCLOSURE_CHAT_SPEC.md` (sections 2, 4, 6, 7, 11), new `RESUME_AND_SESSIONS.md`, `README.md`.
+
+**For the build:** chat is still a draft for review. `RESUME_AND_SESSIONS.md` can be used to design the Supabase tables and cookie handling, but wait for the open decisions at its end.
+
+---
+
+## 2026-11-01 (night, later) — Chat redesign: intake in the chat, AI-chat scrolling, no mascot
+
+**Decided**
+- **No intake form.** Age, gender and an optional name are asked **in the chat**, with chips for gender and Skip. Code validates the answers.
+- **Start screen follows Seemant's reference:**
+  - centred orange Q mark, "Hello", one line, and the first question ("To begin, how old are you?")
+  - the composer at the bottom
+  - the declaration panel hidden until the chat starts
+- **Declaring for someone else:** after your last period, Tathiq asks "Do you want to declare for someone else too?" (**No / Yes**).
+  - Yes asks relationship (chips), name, age, and gender (only for Spouse or Someone else) in the chat, then runs their periods.
+  - The question repeats after each person.
+- **Scrolling follows ChatGPT and Claude:**
+  - your sent message moves to the top of the view, and the reply appears below it in reserved space
+  - no auto-scroll after that
+  - a "↓ Latest" pill appears when you scroll away
+- **Mascot dropped.** It felt childish. Tathiq's messages have no avatar. See `MASCOT.md`.
+- **Header has no bottom border.**
+- **Declaration panel is a quiet grey card** (`#EDEDEE`) with white item cards, instead of a bright white panel with a border line.
+- **Composer gets a privacy strip on top** ("Private · never shared with insurers" + "Delete my data"), in the slot the reference used for "Upgrade".
+- **Your bubbles:** `#E6E6E8`.
+
+**Files:** `chat-reference.html` (rebuilt), `DISCLOSURE_CHAT_SPEC.md` (rewritten), `MASCOT.md` (marked dropped), `README.md`, `../CLAUDE.md` (intake wording).
+
+**For the build:** nothing yet. It's still a draft for review.
+
+---
+
+## 2026-11-01 (night) — One background for every page: `#F5F5F5`
+
+**Decided**
+- **Every page uses `#F5F5F5` as its background:** the landing page, the chat, and anything after. This replaces the warm `#FBFBF9` and the chat's `#FAFAFA`.
+- Grey surfaces that sat on the old background were darkened so they still stand out.
+- **"You" bubbles are soft grey everywhere,** including the landing demo: `#E9E9EB` with ink text, not black.
+
+**Files:** `landing-reference.html`, `chat-reference.html`, `LANDING_SPEC.md`, `DISCLOSURE_CHAT_SPEC.md`.
+
+**For the build (landing page, now):** in `src/ui/tokens.css`:
+
+| Token | Old | New |
+|---|---|---|
+| `--surface-page` | `#fbfbf9` | `#f5f5f5` |
+| `--surface-menu`, `--glass-wash-top`, `--glass-wash-bottom`, `--glass-fallback-top` | `rgba(251, 251, 249, …)` | `rgba(245, 245, 245, …)`, same alphas |
+| `--surface-sunken` (demo panel, "Still have a question?") | `#f1f2f4` | `#ebebeb` |
+| `--surface-sunken-hover` | `#e8e9ec` | `#e3e3e3` |
+| `--wordmark-cell` | `#ebebe8` | `#e6e6e6` |
+
+- **Landing demo's "you" bubble:** grey `#E9E9EB` with ink text (add a token, e.g. `--surface-bubble-you`).
+- Surfaces **inside white cards** (table header `#fafafb`, nudge `#f6f7f9`) stay as they are.
+- **Contrast (checked):** subtle text `#5A5F6B` is 5.9:1 on `#F5F5F5` and 5.4:1 on `#EBEBEB`, which passes. For any muted/placeholder-level text, use `#6B7079` (4.6:1 on `#F5F5F5`, 5.0:1 on white). Nothing lighter than that for real text.
+
+---
+
+## 2026-11-01 (late) — Chat draft fixes
+
+**Decided**
+- **Your message bubbles are soft grey** (`#EEF0F3`, ink text), not ink. Ink was too heavy across a long chat.
+- **The side panel shows from 960px** (was 1024px). Below that, the "Your declaration" bar opens it as a drawer (820–959px) or a bottom sheet (under 820px).
+- **The chat background is a neutral near-white** `#FAFAFA` instead of the warm `#FBFBF9`, which read as pale yellow next to the white panel.
+
+*Superseded by the entry above: every page now uses `#F5F5F5`.*
+
+**Files:** `chat-reference.html`, `DISCLOSURE_CHAT_SPEC.md`.
+
+---
+
+## 2026-11-01 (later) — Chat visual draft and first mascot design
+
+**Decided**
+- **Visual draft of the disclosure chat:** `chat-reference.html`. **For review only; don't build yet.**
+  - **Desktop:** conversation centred, declaration panel on the right.
+  - **Phone:** full screen, with a "Your declaration" bar above the composer that opens a bottom sheet.
+  - **Scripted conversation:** shows intake, the thinking indicator, "Saved" chips under your answer, period dividers, a "needs one detail" follow-up with choice buttons, and adding a person.
+- **First mascot design:** the Q mark with a cream face and capsule eyes, and 6 calm moods. See `MASCOT.md`.
+- **Saved chips sit under your own message** (right-aligned), because they confirm what was taken from your answer. This changes spec section 5, which had them under Tathiq's reply.
+
+**Files**
+- New: `chat-reference.html`.
+- Updated: `README.md` (statuses), `DISCLOSURE_CHAT_SPEC.md` (points to the draft), `MASCOT.md` (first design).
+
+**For the build**
+- Nothing yet. Wait for approval of the draft.
+
+---
+
+## 2026-11-01 — Disclosure chat direction, thinking indicator, mascot direction, working setup
+
+**Decided**
+- **Working setup:** design decisions are now written straight into `design/` during design sessions. No more pasting handoff files. See `design/README.md`.
+- **Chat screen layout:** conversation in the centre, the **live declaration** as a side panel. **No left sidebar** (no chat history, no login, so it would be empty). On phones, the declaration opens as a bottom sheet.
+- **No AI-written summary panel.** The side panel shows the declaration built **by code** from recorded findings, so people see each answer land as it's recorded. A one-line status ("3 of 12 periods done · 5 items recorded · 1 needs a detail") is fine because code generates it, not the AI.
+- **Thinking indicator:** a small dot lattice in Tathiq's style, inspired by React Bits' LatticeLoader. It echoes the pixel wordmark in the footer. We **build our own** small component. No React Bits dependency, no stopwatch, and no red cross on error.
+- **Order of people:** you first, then added people in the order they were added. Confirmed.
+- **Mascot:** direction agreed. Calm and attentive, not playful, built from the Q mark, with very few moods. Not designed yet, so **don't build it**. Details in `MASCOT.md`.
+
+**Files**
+- New: `README.md`, `CHANGELOG.md`, `DISCLOSURE_CHAT_SPEC.md`, `MASCOT.md`.
+- `CLAUDE.md`: added a "Design source of truth" section pointing here.
+
+**For the build**
+- The disclosure flow can be built from `DISCLOSURE_CHAT_SPEC.md`: layout, behaviour, states and accessibility. Use existing tokens. Where a visual detail is marked *pending*, keep it plain and don't polish.
+- The thinking indicator spec is complete enough to build now.
+- Nothing to build for the mascot yet.
+
+---
+
+## 2026-10-31 — Landing page handoff
+
+**Decided:** the full landing page (see `LANDING_SPEC.md` and `landing-reference.html`). Brand accent `#FF6800`, light headings, button sizes. These are recorded in `CLAUDE.md`.
+
+**Status:** built (commit `0051517`).
+
+Build note: Seemant chose on 2026-11-02 to keep the looping aura and typewriter as designed, with no pause control, and to set aside WCAG 2.2.2 (Pause, Stop, Hide) for these animations. Reduced motion still turns them off.
+
+Answered (Seemant, 2026-11-03): the hero no longer fades in on load, so it's readable while scripts load. The demo's second heading line uses `--color-text-subtle` instead of `#9A9EA8`, for AA contrast. Should the reference be updated to match? **Answer:** Yes, update the reference to match. (Done 2026-11-08: `landing-reference.html` updated.)

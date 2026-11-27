@@ -1,0 +1,19 @@
+.label {
+  margin: 0;
+  font-weight: var(--weight-regular);
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  color: var(--color-text-subtle);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-20);
+}
+
+.label::before {
+  content: "";
+  width: var(--dot-8);
+  height: var(--dot-8);
+  border-radius: 50%;
+  background: var(--accent);
+}

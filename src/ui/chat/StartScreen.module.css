@@ -1,0 +1,48 @@
+.hello {
+  align-self: center;
+  max-width: var(--hello-width);
+  margin: auto;
+  padding: var(--space-16) var(--space-20);
+  text-align: center;
+}
+
+.mark {
+  display: block;
+  width: var(--mark-height);
+  height: auto;
+  margin: 0 auto var(--space-20);
+}
+
+.title {
+  margin: 0 0 var(--space-10);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-28);
+  font-weight: var(--weight-light);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+.intro {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-17);
+  line-height: var(--line-height-text);
+}
+
+.later {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-start;
+  justify-content: center;
+  max-width: var(--hello-note-width);
+  margin: var(--space-32) auto 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-text);
+  text-align: left;
+}
+
+.later svg {
+  flex: none;
+  margin-top: var(--space-3);
+}

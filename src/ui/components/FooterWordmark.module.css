@@ -1,0 +1,15 @@
+.wordmark {
+  display: block;
+  width: 100%;
+  max-width: var(--measure-640);
+  height: auto;
+  margin: var(--space-24) auto calc(-1 * var(--space-4));
+}
+
+.letters {
+  fill: var(--wordmark-cell);
+}
+
+.accents {
+  fill: var(--accent-tint);
+}

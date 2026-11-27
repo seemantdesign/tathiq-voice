@@ -1,0 +1,15 @@
+.caret {
+  display: inline-block;
+  width: var(--caret-width);
+  height: 0.9em;
+  margin-left: var(--space-3);
+  background: var(--color-text);
+  vertical-align: -0.08em;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

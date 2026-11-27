@@ -1,0 +1,130 @@
+.header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: var(--z-header);
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  gap: var(--space-20);
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  padding: 0 max(var(--gutter), calc((100% - var(--content-inner)) / 2));
+}
+
+.links {
+  display: none;
+  gap: var(--space-28);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-16);
+}
+
+.links a {
+  transition: color var(--duration-colour) ease;
+}
+
+.links a:hover,
+.links a[aria-current="page"] {
+  color: var(--color-text);
+}
+
+.cta {
+  display: none;
+}
+
+.toggle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  margin-right: calc(-1 * var(--space-8));
+  border: 0;
+  border-radius: var(--radius-10);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--duration-colour) ease;
+}
+
+.toggle:hover {
+  background: var(--surface-icon-hover);
+}
+
+.toggle:active {
+  background: var(--surface-icon-pressed);
+}
+
+.toggle span {
+  width: var(--icon-18);
+  height: var(--icon-stroke);
+  background: var(--color-text);
+  transition: transform var(--duration-icon);
+}
+
+/* The two bars meet in the middle: half the gap plus half a bar's thickness. */
+.toggle[aria-expanded="true"] span:first-child {
+  transform: translateY(calc((var(--space-6) + var(--icon-stroke)) / 2))
+    rotate(45deg);
+}
+
+.toggle[aria-expanded="true"] span:last-child {
+  transform: translateY(calc((var(--space-6) + var(--icon-stroke)) / -2))
+    rotate(-45deg);
+}
+
+.menu {
+  position: relative;
+  padding: var(--space-4) var(--gutter) var(--space-16);
+  background: var(--surface-menu);
+  -webkit-backdrop-filter: blur(var(--blur-10));
+  backdrop-filter: blur(var(--blur-10));
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menu nav a {
+  display: block;
+  padding: var(--space-14) var(--space-12);
+  border-bottom: var(--border-width) solid var(--color-border-menu);
+  font-size: var(--font-size-18);
+  transition: color var(--duration-colour) ease;
+}
+
+.menu nav a:active {
+  color: var(--color-text-subtle);
+}
+
+.menuCta {
+  width: 100%;
+  margin-top: var(--space-12);
+}
+
+@media (min-width: 820px) {
+  .links {
+    display: flex;
+  }
+
+  .cta {
+    display: inline-flex;
+  }
+
+  .toggle,
+  .menu {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle,
+  .toggle span {
+    transition: none;
+  }
+}

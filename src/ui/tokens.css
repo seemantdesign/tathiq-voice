@@ -1,0 +1,316 @@
+/* Sizes are in rem so the planned text size control can scale the whole page.
+   Numeric names give the px value at the default root size of 16px. */
+:root {
+  /* Colour */
+  --color-text: #14161a;
+  --color-text-subtle: #5a5f6b;
+  --color-text-inverse: #ffffff;
+  --color-text-decorative: #9a9ea8; /* aria-hidden fragments only: fails AA as real text */
+  --color-text-decorative-subtle: #b0b3bb;
+  --color-border: #e6e7eb;
+  --color-border-decorative: #e3e4e8;
+  --color-border-decorative-subtle: #ecedf0;
+  --color-text-muted: #6b7079;
+  --color-text-danger: #c62828;
+  --color-text-ok: #1e7a4c;
+  --color-border-flagged: #f2cc55;
+  --color-border-chip: #d9d9dc;
+  --color-border-chip-hover: #c5c6ca;
+  --color-border-selected: rgba(20, 22, 26, 0.1);
+  --color-border-menu: rgba(20, 22, 26, 0.06);
+
+  --surface-page: #f5f5f5;
+  --surface: #ffffff;
+  --surface-sunken: #ebebeb;
+  --surface-sunken-hover: #e3e3e3;
+  --surface-bubble-you: #e9e9eb;
+  --surface-subtle: #fafafb;
+  --surface-nudge: #f6f7f9;
+  --surface-quiet: rgba(20, 22, 26, 0.035);
+  --surface-flagged: #fffbef;
+  --surface-prompt-hover: rgba(255, 255, 255, 0.6);
+  --surface-menu: rgba(245, 245, 245, 0.94);
+  --surface-icon-hover: rgba(20, 22, 26, 0.05);
+  --surface-icon-pressed: rgba(20, 22, 26, 0.1);
+
+  --surface-panel: #ededee;
+  --surface-bubble-user: #e6e6e8;
+  --surface-tool: rgba(20, 22, 26, 0.05);
+  --surface-tool-hover: rgba(20, 22, 26, 0.09);
+  --surface-tab: rgba(255, 255, 255, 0.55);
+  --surface-card-hover: #fafafa;
+  --surface-grab: #c9cace;
+  --surface-send-disabled: #c9cbd1;
+  --scrim: rgba(20, 22, 26, 0.28);
+
+  /* One colour pair per person, in the order they were added. */
+  --person-0-surface: #e8e3fc;
+  --person-0-dot: #b4a8f3;
+  --person-1-surface: #d9f2e6;
+  --person-1-dot: #86d3ae;
+  --person-2-surface: #ffe4d6;
+  --person-2-dot: #f6a985;
+  --person-3-surface: #ddeeff;
+  --person-3-dot: #93c2f5;
+  --person-4-surface: #fff1c9;
+  --person-4-dot: #f2cc55;
+
+  --accent: #ff6800; /* decorative only: 2.9:1 on white, never text */
+  --accent-strong: #d45500; /* focus rings */
+  --accent-text: #c2410c; /* orange text, if ever needed */
+  --accent-tint: #ffdcc4;
+
+  --button-primary: #14161a;
+  --button-primary-hover: #2b2e35;
+  --button-primary-pressed: #000000;
+
+  --tag-surface: #fff1c9;
+  --tag-text: #6b4e00;
+
+  --aura-peach: #ffc9ae;
+  --aura-lilac: #cfc5fa;
+  --aura-mint: #b8e8d1;
+  --aura-sky: #bfddff;
+  --aura-butter: #ffe59a;
+
+  --wordmark-cell: #e6e6e6;
+
+  --glass-wash-top: rgba(245, 245, 245, 0.72);
+  --glass-wash-bottom: rgba(245, 245, 245, 0);
+  --glass-fallback-top: rgba(245, 245, 245, 0.97);
+
+  --shadow-menu:
+    0 0 0 1px rgba(20, 22, 26, 0.06), 0 12px 30px rgba(20, 22, 26, 0.1);
+  --shadow-pill:
+    0 0 0 1px rgba(20, 22, 26, 0.08), 0 6px 16px rgba(20, 22, 26, 0.1);
+  --shadow-composer: 0 1px 2px rgba(20, 22, 26, 0.05);
+  --shadow-input-focus:
+    0 0 0 1px rgba(20, 22, 26, 0.6), 0 0 0 4px rgba(20, 22, 26, 0.08);
+  --shadow-dialog: 0 20px 50px rgba(20, 22, 26, 0.18);
+  --shadow-sheet: 0 0 40px rgba(20, 22, 26, 0.15);
+  --shadow-card:
+    0 1px 2px rgba(20, 22, 26, 0.04), 0 8px 24px rgba(20, 22, 26, 0.04);
+
+  /* Type */
+  --font-heading: var(--font-anek-latin), sans-serif;
+  --font-body: var(--font-mukta), sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --tracking-tight: -0.03em;
+  --tracking-snug: -0.02em;
+  --tracking-label: 0.06em;
+
+  --font-size-11: 0.6875rem;
+  --font-size-12: 0.75rem;
+  --font-size-13: 0.8125rem;
+  --font-size-14: 0.875rem;
+  --font-size-15: 0.9375rem;
+  --font-size-16: 1rem;
+  --font-size-17: 1.0625rem;
+  --font-size-18: 1.125rem;
+  --font-size-22: 1.375rem;
+  --font-size-24: 1.5rem;
+  --font-size-26: 1.625rem;
+  --font-size-28: 1.75rem;
+  --font-size-30: 1.875rem;
+  --font-size-32: 2rem;
+  --font-size-34: 2.125rem;
+  --font-size-36: 2.25rem;
+  --font-size-40: 2.5rem;
+  --font-size-44: 2.75rem;
+  --font-size-48: 3rem;
+  --font-size-50: 3.125rem;
+  --font-size-56: 3.5rem;
+
+  --line-height-18: 1.125rem;
+  --line-height-20: 1.25rem;
+  --line-height-21: 1.3125rem;
+  --line-height-22: 1.375rem;
+  --line-height-23: 1.4375rem;
+  --line-height-24: 1.5rem;
+  --line-height-25: 1.5625rem;
+  --line-height-26: 1.625rem;
+  --line-height-27: 1.6875rem;
+  --line-height-28: 1.75rem;
+  --line-height-30: 1.875rem;
+  --line-height-32: 2rem;
+  --line-height-34: 2.125rem;
+  --line-height-36: 2.25rem;
+  --line-height-38: 2.375rem;
+  --line-height-40: 2.5rem;
+  --line-height-44: 2.75rem;
+  --line-height-50: 3.125rem;
+  --line-height-52: 3.25rem;
+  --line-height-56: 3.5rem;
+  --line-height-62: 3.875rem;
+  --line-height-display: 1.12;
+  --line-height-message: 1.6;
+  --line-height-tight: 1.2;
+  --line-height-text: 1.5;
+
+  /* Space */
+  --space-1: 0.0625rem;
+  --space-2: 0.125rem;
+  --space-3: 0.1875rem;
+  --space-5: 0.3125rem;
+  --space-4: 0.25rem;
+  --space-6: 0.375rem;
+  --space-8: 0.5rem;
+  --space-10: 0.625rem;
+  --space-11: 0.6875rem;
+  --space-12: 0.75rem;
+  --space-14: 0.875rem;
+  --space-16: 1rem;
+  --space-18: 1.125rem;
+  --space-20: 1.25rem;
+  --space-22: 1.375rem;
+  --space-24: 1.5rem;
+  --space-28: 1.75rem;
+  --space-32: 2rem;
+  --space-34: 2.125rem;
+  --space-36: 2.25rem;
+  --space-40: 2.5rem;
+  --space-44: 2.75rem;
+  --space-48: 3rem;
+  --space-56: 3.5rem;
+  --space-64: 4rem;
+  --space-72: 4.5rem;
+  --space-80: 5rem;
+  --space-96: 6rem;
+  --space-104: 6.5rem;
+  --space-112: 7rem;
+  --space-120: 7.5rem;
+  --space-128: 8rem;
+  --space-140: 8.75rem;
+  --space-152: 9.5rem;
+  --space-160: 10rem;
+  --space-168: 10.5rem;
+  --space-190: 11.875rem;
+  --space-200: 12.5rem;
+
+  /* Radius */
+  --radius-4: 0.25rem;
+  --radius-8: 0.5rem;
+  --radius-10: 0.625rem;
+  --radius-12: 0.75rem;
+  --radius-14: 0.875rem;
+  --radius-16: 1rem;
+  --radius-18: 1.125rem;
+  --radius-20: 1.25rem;
+  --radius-24: 1.5rem;
+  --radius-full: 999px;
+
+  /* Lines */
+  --border-width: 1px;
+  --focus-width: 3px;
+  --focus-offset: 3px;
+  --focus-offset-tight: 1px;
+
+  /* Controls and marks */
+  --control-height-md: 2.5rem;
+  --control-height-lg: 3rem;
+  --dot-8: 0.5rem;
+  --dot-10: 0.625rem;
+  --icon-14: 0.875rem;
+  --icon-18: 1.125rem;
+  --icon-stroke: 0.09375rem;
+  --caret-width: 0.125rem;
+  --control-height-sm: 2.25rem;
+  --control-height-input: 2.75rem;
+  --lattice-dot: 0.3125rem;
+  --lattice-gap: 0.1875rem;
+  --tick-dot: 3px;
+  --tick-gap: 2px;
+  --mark-height: 2.5rem;
+  --avatar: 1.375rem;
+  --grab-width: 2.5rem;
+  --grab-height: 0.3rem;
+  --logo-height-header: 1.375rem;
+  --logo-height-footer: 1.625rem;
+  --logo-height-document: 1.125rem;
+  --avatar-step: 1.75rem;
+  --avatar-person: 2.75rem;
+  --loose-dot: 1.75rem;
+  --loose-gap: 1.25rem;
+  --border-flagged: 1.5px;
+
+  /* Layout */
+  --header-height: 4rem;
+  --header-glass-height: 6rem;
+  --scroll-offset: 5.625rem;
+  --content-max: 73.75rem; /* 1140px of content plus the page gutters */
+  --content-inner: 71.25rem;
+  --gutter: 1.25rem;
+  --hero-offset: 15%;
+  --thread-max: 42.5rem;
+  --review-max: 45rem;
+  --composer-max: 40rem;
+  --message-measure: 38rem;
+  --panel-width: 25rem;
+  --panel-inset: 0.75rem;
+  --drawer-width: 26rem;
+  --dialog-width: 26rem;
+  --hello-width: 32rem;
+  --hello-note-width: 26rem;
+  --card-measure: 34rem;
+  --menu-width: 13rem;
+  --bubble-max: 80%;
+  --bubble-max-narrow: 88%;
+  --email-card-text-min: 14rem;
+  --composer-input-max: 9.5rem;
+  --sheet-height: 85%;
+  --measure-250: 15.625rem;
+  --measure-300: 18.75rem;
+  --measure-360: 22.5rem;
+  --measure-380: 23.75rem;
+  --measure-460: 28.75rem;
+  --measure-520: 32.5rem;
+  --measure-640: 40rem;
+  --measure-680: 42.5rem;
+  --measure-760: 47.5rem;
+  --contents-width: 13.75rem;
+  --measure-820: 51.25rem;
+  --measure-900: 56.25rem;
+  --measure-1000: 62.5rem;
+  --rules-title-min-mobile: 7.5rem;
+  --rules-title-min: 19.625rem; /* top padding plus two lines */
+  --aura-height-mobile: 32.5rem;
+  --aura-height: 42.5rem;
+  --aura-opacity-mobile: 0.7;
+  --aura-opacity: 0.85;
+  --z-header: 50;
+  --z-menu: 30;
+  --z-pill: 5;
+
+  /* Header blur steps */
+  --blur-2: 2px;
+  --blur-4: 4px;
+  --blur-6: 6px;
+  --blur-8: 8px;
+  --blur-10: 10px;
+
+  /* Motion */
+  --duration-press: 120ms;
+  --duration-colour: 180ms;
+  --duration-icon: 200ms;
+  --duration-swap: 250ms;
+  --duration-rise: 200ms;
+  --duration-fade-in: 900ms;
+  --duration-flash: 1.5s;
+  --duration-orbit: 1.2s;
+  --duration-drift-1: 26s;
+  --duration-drift-2: 30s;
+  --duration-settle: 1.2s;
+  --duration-drift-3: 34s;
+  --duration-drift-4: 38s;
+  --duration-drift-5: 32s;
+  --press-scale: 0.97;
+  --press-scale-subtle: 0.99;
+  --arrow-nudge: 3px;
+  --opacity-pressed: 0.6;
+}

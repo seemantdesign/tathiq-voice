@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tathiq chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@300;400;500&family=Mukta:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --color-text:#14161A; --color-text-subtle:#5A5F6B; --color-text-muted:#6B7079; --color-border:#E3E3E5;
+  --surface-page:#F5F5F5; --surface:#FFFFFF; --surface-panel:#EDEDEE; --surface-strip:#EBEBEB; --surface-nudge:#F6F7F9;
+  --ink:#14161A; --ink-hover:#2B2E35; --bubble:#E6E6E8;
+  --accent:#FF6800; --accent-strong:#D45500;
+  --tag-surface:#FFF1C9; --tag-text:#6B4E00;
+  --lilac:#E8E3FC; --lilac-dot:#B4A8F3; --mint:#D9F2E6; --mint-dot:#86D3AE;
+  --danger:#C62828;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DCDDE1;font-family:'Mukta',sans-serif;color:var(--color-text);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent-strong);outline-offset:2px}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- viewer chrome (not part of the product) ---------- */
+.viewer{max-width:1320px;margin:0 auto;padding:20px 16px 48px}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.vtitle{font-family:'Anek Latin',sans-serif;font-weight:400;font-size:22px;letter-spacing:-.02em}
+.seg{display:inline-flex;background:#fff;border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--color-text-subtle)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.restart{font-size:14px;color:var(--color-text-subtle);background:none;border:0;cursor:pointer;text-decoration:underline}
+.stage{display:flex;justify-content:center}
+.frame{background:var(--surface-page);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(20,22,26,.06),0 20px 50px rgba(20,22,26,.10)}
+.frame.desktop{width:100%;max-width:1280px;height:820px}
+.frame.tablet{width:820px;height:820px}
+.frame.phone{width:390px;height:800px;border-radius:36px;border:10px solid #14161A}
+
+/* ---------- the app ---------- */
+.app{--scale:1;font-size:calc(16px * var(--scale));container-type:inline-size;height:100%;display:flex;flex-direction:column;background:var(--surface-page);position:relative}
+.top{height:4em;flex:none;display:flex;align-items:center;justify-content:space-between;gap:1em;padding:0 1.25em}
+.logo{height:1.375em;width:auto;display:block}
+.tools{display:flex;align-items:center;gap:.5em}
+.iconbtn{height:2.5em;min-width:2.5em;border:0;background:transparent;border-radius:.625em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background-color .18s}
+.iconbtn:hover{background:rgba(20,22,26,.05)}.iconbtn:active{background:rgba(20,22,26,.1)}
+.textsize{display:inline-flex;align-items:center;border-radius:.625em;background:rgba(20,22,26,.04)}
+.textsize button{height:2.25em;border:0;background:transparent;padding:0 .7em;cursor:pointer;font-family:'Anek Latin',sans-serif;font-weight:500;border-radius:.5em}
+.textsize button:first-child{font-size:.8em}
+.textsize button:hover{background:rgba(20,22,26,.06)}
+.ghostbtn{height:2.5em;padding:0 .9em;border:0;background:rgba(20,22,26,.05);border-radius:.5em;cursor:pointer;font-weight:500;font-size:.9375em;transition:background-color .18s}
+.ghostbtn:hover{background:rgba(20,22,26,.09)}
+.menu{position:absolute;right:1.25em;top:3.6em;background:#fff;border-radius:.75em;box-shadow:0 0 0 1px rgba(20,22,26,.06),0 12px 30px rgba(20,22,26,.1);padding:.375em;z-index:30;min-width:13em}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:.6em .75em;border-radius:.5em;cursor:pointer;font-size:.9375em}
+.menu button:hover{background:var(--surface-nudge)}
+.menu .danger{color:var(--danger)}
+.save-sm{display:none}
+.declbtn{height:2.5em;width:2.5em;padding:0;justify-content:center;border:0;border-radius:999px;background:rgba(20,22,26,.05);cursor:pointer;display:inline-flex;align-items:center;gap:.45em;font-size:.9375em;transition:background-color .18s}
+.declbtn:hover{background:rgba(20,22,26,.09)}
+.declbtn[aria-expanded="true"]{background:var(--ink);color:#fff}
+.app.empty .declbtn,.declbtn.none{display:none}
+
+.body{flex:1;min-height:0;display:grid;grid-template-columns:1fr}
+.convo{min-height:0;display:flex;flex-direction:column;position:relative}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+/* newest message sits just above the composer; older ones move up */
+.thread{width:100%;max-width:42.5em;margin:auto auto 0;padding:1.5em 1.25em .5em;display:flex;flex-direction:column;gap:1em}
+
+/* start screen: like the reference, a centred greeting with the composer below */
+.hello,.gate{margin:auto;align-self:center}
+.hello{text-align:center;padding:1em 1.25em;max-width:32em}
+.hello svg{width:2.5em;height:auto;display:block;margin:0 auto 1.25em}
+.hello h1{font-family:'Anek Latin',sans-serif;font-weight:300;font-size:1.75em;line-height:1.2;letter-spacing:-.03em;margin:0 0 .35em}
+.hello p{margin:0;color:var(--color-text-subtle);font-size:1.0625em;line-height:1.5}
+.hello .ask{margin-top:1.25em;color:var(--color-text);font-size:1.125em}
+.hello .later{margin:2em auto 0;max-width:26em;display:flex;gap:.5em;align-items:flex-start;justify-content:center;text-align:left;font-size:.9375em;color:var(--color-text-subtle)}
+.hello .later svg{width:1em;height:1em;margin:.2em 0 0;flex:none;display:inline}
+.inlink{color:var(--color-text);text-decoration:underline;text-underline-offset:.15em;white-space:nowrap}
+.composer.locked{opacity:.6}
+.linkcard{display:flex;gap:.75em;align-items:center;flex-wrap:wrap;margin:.25em 0 1.25em;padding:.85em 1em;border-radius:.875em;background:#EBEBEB;max-width:34em}
+.linkcard p{margin:0;flex:1 1 14em;font-size:.9375em;line-height:1.45;color:var(--color-text)}
+.linkcard .ghostbtn{background:#fff;flex:none}
+.linkcard .ghostbtn:hover{background:#fafafa}
+.linkcard.sent p{color:var(--color-text-subtle)}
+
+/* messages */
+.ai{margin:0;font-size:1.0625em;line-height:1.6;max-width:36em;animation:rise .2s ease-out}
+.you{align-self:flex-end;max-width:80%;background:var(--bubble);color:var(--color-text);border-radius:1.125em 1.125em .3em 1.125em;padding:.6em .95em;font-size:1em;line-height:1.5;animation:rise .2s ease-out;scroll-margin-top:1em}
+.divider{align-self:center;display:inline-flex;align-items:center;gap:.5em;font-size:.875em;color:var(--color-text-subtle);margin:.75em 0 .25em;animation:rise .2s ease-out}
+.divider i{width:.5em;height:.5em;border-radius:50%;display:block}
+.saved{display:inline-flex;align-items:center;gap:.5em;border-radius:999px;padding:.25em .8em .25em .45em;font-size:.875em;align-self:flex-end;margin-top:-.5em;animation:rise .2s ease-out}
+.after{display:flex;flex-wrap:wrap;gap:.5em}
+.chip{height:2.25em;padding:0 .95em;border:1px solid #D9D9DC;background:#fff;border-radius:999px;cursor:pointer;font-size:.9375em;transition:background-color .18s,border-color .18s,transform .12s}
+.chip:hover{border-color:#C5C6CA}
+.chip:active{transform:scale(.97)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:2.5em;padding:0 1.125em;border:0;border-radius:.5em;background:var(--ink);color:#fff;font-weight:500;cursor:pointer;transition:background-color .18s,transform .12s}
+.btn:hover{background:var(--ink-hover)}.btn:active{background:#000;transform:scale(.97)}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* thinking: 3x3 lattice, outer ring orbits, centre stays orange */
+.thinking{display:flex;align-items:center;gap:.75em;animation:rise .2s ease-out}
+.lattice{display:grid;grid-template-columns:repeat(3,.3125em);gap:.1875em;flex:none}
+.lattice i{width:.3125em;height:.3125em;border-radius:50%;background:var(--color-text);opacity:.15;display:block;animation:orbit 1.2s cubic-bezier(.77,0,.175,1) infinite}
+.lattice i.c{background:var(--accent);opacity:1;animation:none}
+@keyframes orbit{0%,100%{opacity:.15}15%,35%{opacity:.85}55%{opacity:.15}}
+.thinking .lbl{font-size:.9375em;color:var(--color-text-subtle)}
+.tick-lattice{display:grid;grid-template-columns:repeat(3,3px);gap:2px;padding:4px;background:rgba(255,255,255,.75);border-radius:50%}
+.tick-lattice i{width:3px;height:3px;border-radius:50%;background:var(--color-text);opacity:.12;display:block}
+.tick-lattice i.on{opacity:.9}
+
+/* jump to latest */
+.jump{position:absolute;left:50%;bottom:9.5em;transform:translateX(-50%);height:2.25em;padding:0 .9em;border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(20,22,26,.08),0 6px 16px rgba(20,22,26,.1);cursor:pointer;font-size:.875em;display:none;align-items:center;gap:.4em}
+.jump.show{display:inline-flex}
+
+/* composer with a privacy strip, like the reference's top strip */
+.composer-wrap{flex:none;padding:.5em 1.25em 1em}
+.composer-box{max-width:40em;margin:0 auto;background:var(--surface-strip);border-radius:1.125em;padding:0 .25em .25em}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:.75em;padding:.45em .75em;font-size:.8125em;color:var(--color-text-subtle)}
+.strip span{display:inline-flex;align-items:center;gap:.4em}
+.strip a{color:var(--color-text);text-decoration:none;font-weight:500}
+.strip a:hover{text-decoration:underline}
+.composer{background:#fff;border-radius:.9em;padding:.5em .5em .5em 1em;display:flex;gap:.5em;align-items:flex-end;box-shadow:0 1px 2px rgba(20,22,26,.05)}
+.composer textarea{flex:1;border:0;resize:none;background:transparent;font-size:1.0625em;line-height:1.5;padding:.45em 0;max-height:9em;outline:none}
+.send{flex:none;width:2.5em;height:2.5em;border:0;border-radius:.625em;background:var(--ink);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color .18s,transform .12s}
+.send:hover{background:var(--ink-hover)}.send:active{transform:scale(.95)}
+.send[aria-disabled="true"]{background:#C9CBD1}
+.note{max-width:40em;margin:.55em auto 0;text-align:center;font-size:.8125em;color:var(--color-text-subtle)}
+
+/* declaration panel: a quiet grey surface, white item cards */
+.panel{display:none;min-height:0;background:var(--surface-panel);flex-direction:column;margin:0 .75em .75em 0;border-radius:1em}
+.app.empty .panel{display:none!important}
+.panel-head{padding:1.25em 1.25em .75em}
+.panel-head h2{margin:0;font-family:'Anek Latin',sans-serif;font-weight:400;font-size:1.375em;letter-spacing:-.02em}
+.status{margin:.35em 0 0;font-size:.875em;color:var(--color-text-subtle)}
+.tabs{display:flex;gap:.5em;flex-wrap:wrap;padding:0 1.25em .5em}
+.tab{height:2.25em;padding:0 .9em 0 .5em;border-radius:999px;border:1px solid transparent;background:rgba(255,255,255,.55);cursor:pointer;display:inline-flex;align-items:center;gap:.45em;font-size:.9375em}
+.tab i{width:1.375em;height:1.375em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:'Anek Latin',sans-serif;font-weight:500;font-size:.75em}
+.tab[aria-selected="true"]{background:#fff;border-color:rgba(20,22,26,.1)}
+.periods{flex:1;min-height:0;overflow-y:auto;padding:.25em 1.25em 1.25em}
+.period{padding:.85em 0;border-bottom:1px solid rgba(20,22,26,.06)}
+.period:last-child{border-bottom:0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:.5em}
+.ph b{font-weight:500;font-size:.9375em}
+.state{font-size:.8125em;color:var(--color-text-muted);display:inline-flex;align-items:center;gap:.3em}
+.state.now{color:var(--color-text)}
+.state.now::before{content:"";width:.45em;height:.45em;border-radius:50%;background:var(--accent)}
+.period.upcoming .ph b{color:var(--color-text-muted)}
+.items{margin-top:.5em;display:flex;flex-direction:column;gap:.4em}
+.item{border-radius:.625em;padding:.6em .75em;font-size:.875em;line-height:1.4;background:#fff;display:flex;justify-content:space-between;gap:.5em;transition:background-color 1.5s ease}
+.item .d{font-weight:500}
+.item .m{color:var(--color-text-subtle)}
+.item .tag{display:inline-block;margin-top:.3em;font-size:.8125em;padding:0 .5em;border-radius:999px;background:var(--tag-surface);color:var(--tag-text)}
+.item .acts{display:flex;gap:.1em;align-self:flex-start}
+.item .acts button{border:0;background:transparent;color:var(--color-text-subtle);font-size:.8125em;padding:.15em .35em;border-radius:.35em;cursor:pointer}
+.item .acts button:hover{background:rgba(20,22,26,.06);color:var(--color-text)}
+.nothing{margin:.35em 0 0;font-size:.8125em;color:var(--color-text-muted)}
+.panel-foot{padding:.9em 1.25em;font-size:.8125em;color:var(--color-text-subtle)}
+
+/* drawer / sheet below 960px */
+.scrim{position:absolute;inset:0;background:rgba(20,22,26,.28);z-index:20;display:none}
+.sheet .scrim{display:block}
+.sheet .panel{display:flex;position:absolute;z-index:25;margin:0;box-shadow:0 0 40px rgba(20,22,26,.15)}
+.grab{width:2.5em;height:.3em;border-radius:99px;background:#C9CACE;margin:.6em auto 0;display:none}
+.sheet-close{position:absolute;right:.75em;top:.75em}
+.panel{position:relative}
+
+@container (min-width: 960px){
+  .app.open .body{grid-template-columns:1fr 25em}
+  .app.open .panel{display:flex}
+}
+@container (max-width: 959px){
+  .sheet .panel{right:0;top:0;bottom:0;width:min(26em,92%);border-radius:1em 0 0 1em}
+}
+@container (max-width: 819px){
+  .save-lg{display:none}
+  .save-sm{display:inline-flex}
+  .top{padding:0 .75em 0 1em}
+  .composer-wrap{padding:.5em .75em .75em}
+  .thread{padding:1em .9em 0}
+  .you{max-width:88%}
+  .sheet .panel{left:0;right:0;top:auto;bottom:0;width:auto;height:85%;border-radius:1.25em 1.25em 0 0}
+  .sheet .grab{display:block}
+  .jump{bottom:11em}
+}
+
+.overlay{position:absolute;inset:0;background:rgba(20,22,26,.28);z-index:40;display:flex;align-items:center;justify-content:center;padding:1em}
+.dialog{background:#fff;border-radius:1em;padding:1.5em;width:100%;max-width:26em;box-shadow:0 20px 50px rgba(20,22,26,.18)}
+.dialog h2{margin:0 0 .4em;font-family:'Anek Latin',sans-serif;font-weight:400;font-size:1.375em;letter-spacing:-.02em}
+.dialog p{margin:0 0 1em;color:var(--color-text-subtle);font-size:.9375em;line-height:1.55}
+.dialog label{display:block;font-size:.875em;color:var(--color-text-subtle);margin-bottom:.35em}
+.dialog input{width:100%;height:2.75em;border:1px solid #D9D9DC;border-radius:.5em;padding:0 .75em;font-size:1em}
+.dialog input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(20,22,26,.08)}
+.dialog .row{display:flex;gap:.5em;justify-content:flex-end;margin-top:1.25em}
+.dialog .err{color:var(--danger);font-size:.875em;margin:.4em 0 0;display:none}
+.textbtn{height:2.5em;padding:0 1em;border:0;background:transparent;border-radius:.5em;cursor:pointer;font-weight:500}
+.textbtn:hover{background:var(--surface-nudge)}
+.gate{max-width:26em;width:100%;margin:auto;background:#fff;border-radius:1em;padding:1.5em;text-align:left;box-shadow:0 1px 2px rgba(20,22,26,.05)}
+.gate h1{font-family:'Anek Latin',sans-serif;font-weight:300;font-size:1.75em;letter-spacing:-.03em;margin:0 0 .3em}
+.gate p{margin:0 0 1.25em;color:var(--color-text-subtle);line-height:1.55}
+.gate .acts{display:flex;flex-wrap:wrap;gap:.5em}
+.gate .del{color:var(--danger)}
+@media (prefers-reduced-motion:reduce){
+  .lattice i,.ai,.you,.divider,.saved,.thinking{animation:none!important}
+  .lattice i:not(.c){opacity:.5}
+  .item{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="viewer">
+  <div class="vbar">
+    <div class="vtitle">Disclosure chat</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" data-view="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-view="tablet" aria-pressed="false">Tablet</button>
+        <button type="button" data-view="phone" aria-pressed="false">Phone</button>
+      </div>
+      <button class="restart" type="button" id="leave">Leave and come back</button>
+      <button class="restart" type="button" id="restart">Restart</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="frame desktop" id="frame">
+      <div class="app empty" id="app">
+        <header class="top">
+          <svg class="logo" viewBox="0 0 1719 419" role="img" aria-label="Tathiq">
+<g clip-path="url(#chatlogo-clip)">
+<path d="M99 98.5V42.5L197.5 2V296C197.5 312.79 195.198 334.347 204.5 339.5C218.024 346.992 282 339.5 295.5 339.5C295.5 374.5 277.1 420.5 197.5 418.5C168.133 417.762 144.983 410.416 130 397.5C104.372 375.408 98.7896 340.589 99 320.5V197.5H0V98.5H99Z" fill="#14161A"/>
+<path d="M691.006 197.5V42.5L789.506 2V98.5H869.006V197.5H789.506V296C789.506 312.79 787.204 334.347 796.506 339.5C810.03 346.992 874.006 339.5 887.506 339.5C887.506 374.5 869.106 420.5 789.506 418.5C760.139 417.762 736.988 410.416 722.006 397.5C696.377 375.408 690.795 340.589 691.006 320.5V197.5Z" fill="#14161A"/>
+<path d="M212.5 197V99.5H295.5V153.5C295.5 164.546 286.546 173.5 275.5 173.5H256L212.5 197Z" fill="#FF6800"/>
+<path d="M1328 110V0H1230V63.4872C1230 74.5329 1238.95 83.4872 1250 83.4872H1276.64L1328 110Z" fill="#FF6800"/>
+<path d="M453 90C490.927 90 525.405 106.646 551 133.373V99H648V392H551V360.876C525.405 387.476 490.928 404 453 404C374.023 404 310 332.36 310 247.266C310 162.171 374.023 90 453 90ZM485.045 175C440.147 175 403.75 207.405 403.75 252.14C403.75 296.875 440.147 329 485.045 329C529.942 329 560.75 296.874 560.75 252.14C560.75 207.405 529.942 175 485.045 175Z" fill="#14161A"/>
+<rect x="1230" y="121" width="98" height="274" fill="#14161A"/>
+<path d="M1006 178.786C1018.37 157.366 1046.05 131.481 1095 135C1171.5 140.5 1190 199 1193 238V394.5H1109.5V251C1108.5 238.167 1091.1 206 1057.5 206C1035.47 206 1017.25 220.975 1006 235.281V395H907V0H1006V178.786Z" fill="#14161A"/>
+<path d="M1484.82 17.3883C1519.45 4.9466 1557.18 3.64611 1592.6 13.6731C1628.02 23.7 1659.32 44.5399 1682.01 73.2056C1704.7 101.871 1717.61 136.892 1718.89 173.247C1720.18 209.602 1709.77 245.426 1689.17 275.584C1668.56 305.742 1638.81 328.687 1604.18 341.128L1621.98 389.404C1624.58 396.443 1618.59 403.504 1611.22 401.72C1554.61 388.019 1453.07 344.981 1406.99 285.311C1384.3 256.645 1371.39 221.625 1370.11 185.27C1368.82 148.915 1379.23 113.091 1399.83 82.9325C1420.44 52.7744 1450.19 29.8301 1484.82 17.3883ZM1570.9 100.242C1554.1 95.4862 1536.21 96.1032 1519.78 102.004C1503.36 107.905 1489.25 118.786 1479.48 133.089C1469.71 147.392 1464.77 164.382 1465.38 181.624C1465.99 198.866 1474.06 214.171 1482.87 229.07C1501.49 260.55 1559.35 292.264 1592.85 300.175L1576.39 255.542C1592.82 249.641 1606.93 238.759 1616.7 224.457C1626.47 210.154 1631.41 193.164 1630.8 175.922C1630.19 158.68 1624.06 142.071 1613.3 128.476C1602.54 114.881 1587.7 104.997 1570.9 100.242Z" fill="#FF6800"/>
+</g>
+<defs>
+<clipPath id="chatlogo-clip">
+<rect width="1719" height="418.563" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+          <div class="tools">
+            <div class="textsize" role="group" aria-label="Text size">
+              <button type="button" id="smaller" aria-label="Smaller text">A</button><button type="button" id="larger" aria-label="Larger text">A</button>
+            </div>
+            <button class="declbtn" type="button" id="declbtn" aria-expanded="false" aria-controls="panel" aria-label="Your declaration" title="Your declaration"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></button>
+            <button class="ghostbtn save-lg" type="button" data-email>Email me a link</button>
+            <button class="iconbtn save-sm" type="button" data-email aria-label="Email me a link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l8 6 8-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button>
+            <button class="iconbtn" type="button" id="morebtn" aria-label="More options" aria-expanded="false" aria-controls="moremenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+          </div>
+          <div class="menu" id="moremenu" hidden>
+            <button type="button">Start over</button>
+            <button type="button" class="danger">Delete my data</button>
+          </div>
+        </header>
+
+        <div class="overlay" id="emailDlg" hidden>
+          <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="emailTitle" id="emailForm" novalidate>
+            <h2 id="emailTitle">Continue later</h2>
+            <p>In this browser, just come back to this page and you'll pick up where you left off. To continue on another phone or computer, or if you clear your browser, get a private link by email. The email contains only the link, never your answers. On a new device, we'll also email you a 6-digit code to confirm it's you.</p>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+            <p class="err" id="emailErr">Enter an email address like name@example.com.</p>
+            <div class="row"><button type="button" class="textbtn" id="emailCancel">Not now</button><button type="submit" class="btn">Send link</button></div>
+          </form>
+        </div>
+        <div class="body">
+          <section class="convo" aria-label="Conversation">
+            <div class="scroll" id="scroll">
+              <div class="hello" id="hello">
+                <svg viewBox="0 0 349 395" aria-hidden="true"><path d="M114.818 10.3883C149.446 -2.0534 187.176 -3.35389 222.599 6.67305C258.022 16.7 289.32 37.5399 312.008 66.2056C334.695 94.8714 347.608 129.892 348.894 166.247C350.18 202.602 339.774 238.426 319.167 268.584C298.56 298.742 268.811 321.687 234.182 334.128L251.982 382.404C254.577 389.443 248.588 396.504 241.218 394.72C184.608 381.019 83.0681 337.981 36.9918 278.311C14.3042 249.645 1.39241 214.625 0.106344 178.27C-1.17972 141.915 9.22627 106.091 29.833 75.9325C50.4397 45.7744 80.1892 22.8301 114.818 10.3883ZM200.9 93.2415C184.1 88.4862 166.206 89.1032 149.784 95.0039C133.361 100.905 119.252 111.786 109.479 126.089C99.7057 140.392 94.7703 157.382 95.3803 174.624C95.9903 191.866 104.062 207.171 112.874 222.07C131.494 253.55 189.348 285.264 222.851 293.175L206.395 248.542C222.818 242.641 236.927 231.759 246.7 217.457C256.472 203.154 261.408 186.164 260.798 168.922C260.188 151.68 254.064 135.071 243.304 121.476C232.544 107.881 217.7 97.9969 200.9 93.2415Z" fill="#FF6800"/></svg>
+                <h1>Hello</h1>
+                <p>Let's write down your health history, one period of life at a time. Rough dates are fine.</p>
+                <p class="later"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l8 6 8-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg><span>Your answers save as you go. If you need to stop, you can email yourself a link and continue from where you left off.</span></p>
+              </div>
+              <div class="thread" id="thread" role="log" aria-live="polite" hidden></div>
+              <div class="gate" id="gate" hidden>
+                <h1>Welcome back</h1>
+                <p>There's a declaration in progress in this browser, last updated just now. Your answers stay hidden until you continue, in case someone else uses this device.</p>
+                <div class="acts">
+                  <button type="button" class="btn" id="gateContinue">Continue where I left off</button>
+                  <button type="button" class="textbtn" id="gateNew">Start a new one</button>
+                  <button type="button" class="textbtn del" id="gateDelete">Delete it</button>
+                </div>
+              </div>
+            </div>
+            <button class="jump" type="button" id="jump"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Latest</button>
+            <div class="composer-wrap" id="composerWrap">
+              <div class="composer-box">
+                <div class="strip">
+                  <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Private · never shared with insurers</span>
+                  <a href="#">Delete my data</a>
+                </div>
+                <form class="composer" id="composer">
+                  <label for="input" class="sr-only">Your answer</label>
+                  <textarea id="input" rows="1" placeholder="Your age"></textarea>
+                  <button class="send" type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+                </form>
+              </div>
+              <p class="note">You'll review every line before anything is final.</p>
+            </div>
+          </section>
+
+          <div class="scrim" id="scrim"></div>
+          <aside class="panel" id="panel" aria-labelledby="panelTitle">
+            <div class="grab" aria-hidden="true"></div>
+            <button class="iconbtn sheet-close" type="button" id="sheetClose" aria-label="Close declaration"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <div class="panel-head">
+              <h2 id="panelTitle">Your declaration</h2>
+              <p class="status" id="status"></p>
+            </div>
+            <div class="tabs" role="tablist" aria-label="People" id="tabs"></div>
+            <div class="periods" id="periods"></div>
+            <div class="panel-foot">Builds itself from your answers. You can edit any line.</div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const WAIT = reduce ? 300 : 1300;
+const PASTEL = [['var(--lilac)','var(--lilac-dot)'],['var(--mint)','var(--mint-dot)'],['#FFE4D6','#F6A985'],['#DDEEFF','#93C2F5'],['#FFF1C9','#F2CC55']];
+
+/* ---------- periods are decided by code, from age ---------- */
+function periodsFor(age){
+  const ps = [{k:'g', label: age < 20 ? 'Childhood so far' : 'Growing up (0–19)'}];
+  for (let d = 20; d <= age; d += 10) ps.push({k:String(d), label:`${d}s`});
+  ps.push({k:'now', label:'Right now'});
+  return ps;
+}
+const pron = rel => ({Mother:['she','her','her','is'],Daughter:['she','her','her','is'],Father:['he','his','him','is'],Son:['he','his','him','is']})[rel] || ['they','their','them','are'];
+
+/* ---------- scripted answers for the demo (you only) ---------- */
+const SCRIPT = {
+  g:[
+    {user:"I had my tonsils removed when I was about 8", save:{d:'Tonsils removed',w:'Around age 8',n:'Surgery'}, reply:"Got it. Anything else from growing up, like a hospital stay or a medicine you took for a long time?"},
+    {user:"No, nothing else"}
+  ],
+  '20':[
+    {user:"I found out I had hypothyroidism around 2016. I've been on thyroxine since", save:{id:'thy',d:'Hypothyroidism',w:'Around 2016',n:'Thyroxine'}, reply:"Thanks. Are you still taking thyroxine today?", choices:['Yes','No']},
+    {user:"Yes, every day", alts:['Yes'], update:{id:'thy',n:'Thyroxine daily · ongoing'}, reply:"Noted. Anything else from your 20s, like a hospital stay, a surgery or a test that showed something?",
+     variants:{'no':{update:{id:'thy',n:'Thyroxine · no longer taking'}, reply:"Noted. Anything else from your 20s, like a hospital stay, a surgery or a test that showed something?"}}},
+    {user:"I had dengue in 2019 and was admitted for 3 days", save:{d:'Dengue',w:'2019',n:'Hospitalised 3 days'}, reply:"Got it. Anything else from your 20s?"},
+    {user:"No"}
+  ],
+  '30':[
+    {user:"I had my gallbladder removed last year", save:{id:'gb',d:'Gallbladder removed',w:'2025',n:'Surgery',flag:true}, reply:"One detail to check: did you stay in hospital for the gallbladder surgery? Even one night counts.", choices:['Not sure','Yes, 2 nights']},
+    {user:"Yes, 2 nights", update:{id:'gb',n:'Surgery · hospitalised 2 nights',flag:false}, reply:"Thanks, that's recorded. Anything else from your 30s?",
+     variants:{'not sure':{update:{id:'gb',n:'Surgery · hospital stay not sure',flag:false}, reply:"That's fine, I'll note it as not sure. Anything else from your 30s?"}}},
+    {user:"No"}
+  ],
+  now:[ {user:"Just the thyroxine", ack:"That's already noted."} ]
+};
+const DONE = /^(no\b|nope|nothing|none|no,|nothing else|nothing comes to mind)/i;
+
+/* ---------- state ---------- */
+let st;
+/* Shown before any health question. Consent is recorded with a timestamp and this notice's version. */
+const CONSENT = `Before we begin, a quick note on privacy. Your answers are saved privately and deleted after 30 days, or sooner if you ask. To understand them, Tathiq uses an AI service that runs outside India. We never share anything with insurers. <a href="#privacy" class="inlink" data-privacy>Read the privacy policy</a>`;
+const AGREE = "I agree, let's begin";
+function lockInput(placeholder){ setPrompt(placeholder, ''); $('#input').disabled = true; $('#composer').classList.add('locked'); }
+function unlockInput(){ $('#input').disabled = false; $('#composer').classList.remove('locked'); }
+function reset(){
+  st = { phase:'age', people:[], cur:0, pi:0, turn:0, items:[], selected:0, busy:false, newRel:null };
+  $('#app').className = 'app empty';
+  $('#hello').hidden = false; $('#thread').hidden = false; $('#thread').innerHTML = '';
+  $('#gate').hidden = true; $('#composerWrap').hidden = false; saved = null; closePanel(); $('#declbtn').setAttribute('aria-expanded','false');
+  st.phase = 'consent';
+  ai(CONSENT); chips([AGREE]); lockInput('Tap “I agree” to begin');
+  renderPanel();
+}
+
+/* ---------- rendering helpers ---------- */
+const thread = () => $('#thread');
+function add(html){
+  const sc = $('#scroll'), near = sc.scrollHeight - sc.clientHeight - sc.scrollTop < 120;
+  thread().insertAdjacentHTML('beforeend', html);
+  if (near || forceStick) toBottom();
+  return thread().lastElementChild;
+}
+function ai(text){ return add(`<p class="ai">${text}</p>`); }
+function you(text){ return add(`<div class="you">${esc(text)}</div>`); }
+function chips(list, primaryLast){ return add(`<div class="after" data-after>${list.map(c=>`<button type="button" class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>`); }
+let sentTo = '';
+function linkCard(){
+  return add(sentTo
+    ? `<div class="linkcard sent"><p>A link was sent to ${esc(sentTo)}. You can stop any time and continue from it.</p><button type="button" class="ghostbtn" data-email-inline>Send again</button></div>`
+    : `<div class="linkcard"><p>Need to do something else? Email yourself a private link and continue from here, on this or any device.</p><button type="button" class="ghostbtn" data-email-inline>Email me a link</button></div>`);
+}
+function clearAfters(){ document.querySelectorAll('[data-after]').forEach(e=>e.remove()); }
+function divider(){ const p = person(), per = p.periods[st.pi]; add(`<div class="divider"><i style="background:${p.dot}" aria-hidden="true"></i>${esc(p.name)} · ${per.label}</div>`); }
+function savedChip(it){
+  const lat = Array.from({length:9},(_,i)=>`<i class="${[2,3,5,7].includes(i)?'on':''}"></i>`).join('');
+  add(`<div class="saved" style="background:${person().bg}"><span class="tick-lattice" aria-hidden="true">${lat}</span>Saved · ${esc(it.d)}${it.w?', '+esc(it.w.toLowerCase()):''}</div>`);
+}
+function thinking(){
+  const order = [0,1,2,5,8,7,6,3];
+  const cells = Array.from({length:9},(_,i)=> i===4 ? '<i class="c"></i>' : `<i style="animation-delay:${order.indexOf(i)*110}ms"></i>`).join('');
+  return add(`<div class="thinking" role="status"><span class="lattice" aria-hidden="true">${cells}</span><span class="lbl">Thinking</span><span class="sr-only">Tathiq is thinking</span></div>`);
+}
+function setPrompt(placeholder, value=''){
+  const i = $('#input'); i.placeholder = placeholder; i.value = value; autosize();
+  $('.send').setAttribute('aria-disabled', value.trim() ? 'false' : 'true');
+}
+function autosize(){ const i = $('#input'); i.style.height = 'auto'; i.style.height = Math.min(i.scrollHeight, 144) + 'px'; }
+const person = () => st.people[st.cur];
+
+/* ---------- scrolling: newest at the bottom, like a messaging app ----------
+   Messages sit just above the composer and older ones move up.
+   New content keeps you at the bottom, unless you've scrolled up to reread:
+   then nothing moves, and a "Latest" pill takes you back down. */
+let forceStick = false;
+let pending = false;
+function toBottom(){ if (pending) return; pending = true; requestAnimationFrame(()=>{ pending = false; const sc = $('#scroll'); sc.scrollTop = sc.scrollHeight; }); }
+function onScroll(){
+  const sc = $('#scroll');
+  $('#jump').classList.toggle('show', sc.scrollHeight - sc.clientHeight - sc.scrollTop > 160);
+}
+
+/* ---------- one turn ---------- */
+function turn(userText, respond){
+  if (st.busy) return;
+  st.busy = true; clearAfters();
+  forceStick = true;                       // you just sent: always show your message
+  you(userText);
+  setPrompt($('#input').placeholder, '');
+  const t = thinking();
+  forceStick = false;
+  setTimeout(()=>{ t.remove(); respond(); st.busy = false; prefill(); $('#input').focus(); }, WAIT);
+}
+
+/* ---------- the conversation flow (code owns it) ---------- */
+function handle(text){
+  const v = text.trim(); if (!v) return;
+  switch (st.phase){
+    case 'consent':
+      if (v !== AGREE) return;
+      $('#app').classList.remove('empty'); $('#hello').hidden = true; st.consentAt = new Date().toISOString();
+      return turn(v, ()=>{ st.phase = 'age'; unlockInput(); ai('Thank you. To begin, how old are you?'); });
+    case 'minor': return turn(v, ()=>{ st.phase = 'age'; unlockInput(); ai('No problem. How old are you?'); });
+    case 'age': return turn(v, ()=>{
+      const a = parseInt(v, 10);
+      if (!(a > 0 && a < 120)){ ai("Just your age in years is fine, like 34."); return; }
+      if (a < 18){ st.phase = 'minor'; ai("Tathiq is for adults, so a parent or guardian needs to fill this in. Please ask them to start it with you. They can add you to their declaration."); chips(['I typed my age wrong']); setTimeout(()=>lockInput('Ask a parent or guardian to continue'), 0); return; }
+      st.age = a; st.phase = 'gender'; ai('Thanks. And your gender?'); chips(['Female','Male','Other']);
+    });
+    case 'gender': return turn(v, ()=>{ st.gender = v; st.phase = 'name'; ai('What should we call you? You can skip this.'); chips(['Skip']); });
+    case 'name': return turn(v, ()=>{
+      const skip = /^skip$/i.test(v);
+      const [bg, dot] = PASTEL[0];
+      st.people.push({ id:'p0', name: skip ? 'You' : v, self:true, bg, dot, periods: periodsFor(st.age), state:{} });
+      st.people[0].periods.forEach((p,i)=> st.people[0].state[p.k] = i===0 ? 'now' : 'upcoming');
+      ai(skip ? "No problem." : `Nice to meet you, ${esc(v)}.`);
+      st.phase = 'periods'; st.cur = 0; st.pi = 0; st.turn = 0;
+      divider(); askPeriod(); renderPanel();
+    });
+    case 'periods': return turn(v, ()=> periodAnswer(v));
+    case 'more': return turn(v, ()=>{
+      if (/^no/i.test(v)){ st.phase = 'done'; ai("Your history is ready to review. You'll check every line before anything is final."); add(`<div class="after" data-after><button type="button" class="btn">Review your declaration</button></div>`); return; }
+      st.phase = 'rel'; st.relMark = thread().children.length; ai('Who are they to you?'); chips(['Mother','Father','Spouse','Son','Daughter','Someone else']);
+    });
+    case 'rel': return turn(v, ()=>{ st.newRel = v; st.phase = 'pname'; ai(`What's ${pron(v)[1]} name?`); });
+    case 'pname': return turn(v, ()=>{ st.newName = v; st.phase = 'page'; ai(`How old is ${pron(st.newRel)[0]==='they'?'they':pron(st.newRel)[0]}?`.replace('is they','are they')); });
+    case 'page': return turn(v, ()=>{
+      const a = parseInt(v,10);
+      if (!(a > 0 && a < 120)){ ai("Just the age in years is fine."); return; }
+      st.newAge = a;
+      if (a >= 18){   // another adult: they should know before their health history is recorded
+        const [sub, pos, , is] = pron(st.newRel);
+        st.phase = 'aware';
+        ai(`Does ${esc(st.newName)} know you're recording ${pos} health history, and ${is} ${sub} okay with it?`);
+        chips([`Yes, ${sub} ${is === 'is' ? 'knows' : 'know'}`, 'Not yet']); return;
+      }
+      afterAge();
+    });
+    case 'aware': return turn(v, ()=>{
+      if (!/^not/i.test(v)){ afterAge(); return; }
+      const [, pos, obj] = pron(st.newRel);
+      st.phase = 'aware2';
+      ai(`It's ${pos} health information, so please check with ${obj} first. Everything so far is saved, so you can come back after.`);
+      linkCard();
+      chips(["I've checked, continue", `Skip ${st.newName} for now`]);
+    });
+    case 'aware2': return turn(v, ()=>{
+      if (/^skip/i.test(v)){
+        // nothing about a skipped person is kept: remove their messages, leave a neutral marker
+        [...thread().children].slice(st.relMark).forEach(n=>n.remove());
+        st.newRel = st.newName = st.newAge = null; st.phase = 'more';
+        add('<div class="divider">Skipped. Their details weren\'t saved.</div>');
+        ai('Do you want to declare for someone else?'); chips(['No','Yes']); return;
+      }
+      afterAge();
+    });
+    case 'pgender': return turn(v, ()=> addPerson());
+  }
+}
+function afterAge(){
+  if (['Spouse','Someone else'].includes(st.newRel)){ st.phase = 'pgender'; ai(`And ${esc(st.newName)}'s gender?`); chips(['Female','Male','Other']); return; }
+  addPerson();
+}
+function addPerson(){
+  const i = st.people.length, [bg, dot] = PASTEL[i % PASTEL.length];
+  const p = { id:'p'+i, name: st.newName, rel: st.newRel, bg, dot, periods: periodsFor(st.newAge), state:{} };
+  p.periods.forEach((x,j)=> p.state[x.k] = j===0 ? 'now' : 'upcoming');
+  st.people.push(p); st.cur = i; st.selected = i; st.pi = 0; st.turn = 0; st.phase = 'periods';
+  ai(`Thanks. Let's go through ${esc(p.name)}'s history now.`);
+  divider(); askPeriod(); renderPanel();
+}
+function askPeriod(){
+  const p = person(), per = p.periods[st.pi], self = p.self;
+  const who = self ? 'you' : p.name, whose = self ? 'your' : `${p.name}'s`, [s] = pron(p.rel);
+  let q;
+  if (per.k === 'g') q = self ? "Let's start with when you were growing up. Anything health-related come to mind, big or small?" : `Let's start with when ${esc(p.name)} was growing up. Anything health-related, big or small?`;
+  else if (per.k === 'now') q = self ? "Last one for you: are you taking any medicines right now, having ongoing treatment, or waiting on any test results?" : `Last one for ${esc(p.name)}: is ${s==='they'?'they':s} taking any medicines right now, having ongoing treatment, or waiting on any test results?`.replace('is they','are they');
+  else q = `What about ${esc(whose)} ${per.label}? Anything health-related, big or small?`;
+  ai(q); chips(['Nothing comes to mind']);
+}
+function periodAnswer(v){
+  const p = person(), per = p.periods[st.pi];
+  const base = p.self && SCRIPT[per.k] && SCRIPT[per.k][st.turn];
+  const key = v.toLowerCase();
+  let script = null;
+  if (base){
+    if (base.user.toLowerCase() === key || (base.alts||[]).some(a=>a.toLowerCase()===key)) script = base;
+    else if (base.variants && base.variants[key]) script = {...base, ...base.variants[key]};
+  }
+  const scripted = !!script;
+  // a tapped answer to a follow-up never ends the period by accident
+  if (!scripted && DONE.test(v)) return nextPeriod();
+  if (scripted && !script.reply && !script.save && !script.update) return nextPeriod(script.ack);
+  let it;
+  if (scripted){
+    if (script.save){ it = {...script.save, who:p.id, k:per.k, fresh:true}; st.items.push(it); savedChip(it); }
+    if (script.update){ const x = st.items.find(i=>i.id===script.update.id); Object.assign(x, script.update, {fresh:true}); }
+    ai(script.reply); if (script.choices) chips(script.choices); else chips(['Nothing else']);
+  } else {
+    // anything else you type is recorded as you said it
+    it = {d: v.length > 48 ? v.slice(0,46)+'…' : v, w:'', n:'As you described it', who:p.id, k:per.k, fresh:true};
+    st.items.push(it); savedChip(it);
+    ai(`Noted. Anything else from ${p.self?'that time':esc(p.name)+"'s "+per.label}?`); chips(['Nothing else']);
+  }
+  st.turn++; renderPanel();
+}
+function nextPeriod(ack){
+  const p = person();
+  p.state[p.periods[st.pi].k] = 'done';
+  st.pi++; st.turn = 0;
+  if (st.pi >= p.periods.length){
+    ai((ack ? ack + ' ' : '') + `That covers ${p.self ? 'your' : esc(p.name)+"'s"} history, and it's saved.`);
+    linkCard();
+    ai('Do you want to declare for someone else too?');
+    chips(['No','Yes']); st.phase = 'more'; renderPanel(); return;
+  }
+  p.state[p.periods[st.pi].k] = 'now';
+  if (ack) ai(ack);
+  divider(); askPeriod(); renderPanel();
+}
+function prefill(){
+  if (st.phase === 'periods'){
+    const p = person(), per = p.periods[st.pi], s = p.self && SCRIPT[per.k] && SCRIPT[per.k][st.turn];
+    setPrompt('Type your answer', s ? s.user : '');
+  } else if (st.phase === 'pname') setPrompt('Their name', 'Sunita');
+  else if (st.phase === 'page') setPrompt('Their age', '61');
+  else if (st.phase === 'name') setPrompt('Your name, or tap Skip', '');
+  else if (st.phase === 'age') setPrompt('Your age', '34');
+  else if (['consent','minor'].includes(st.phase)) return;
+  else setPrompt('Type your answer', '');
+}
+
+/* ---------- declaration panel (built by code from the recorded items) ---------- */
+function renderPanel(){
+  const ppl = st.people;
+  if (!ppl.length){ $('#tabs').innerHTML=''; $('#periods').innerHTML=''; $('#status').textContent=''; $('#declbtn').classList.add('none'); return; }
+  const sel = ppl[st.selected] || ppl[0];
+  $('#tabs').innerHTML = ppl.map((p,i)=>`<button type="button" class="tab" role="tab" aria-selected="${i===st.selected}" data-person="${i}"><i style="background:${p.bg}">${esc(p.name[0].toUpperCase())}</i>${esc(p.name)}</button>`).join('');
+  $('#periods').innerHTML = sel.periods.map(per=>{
+    const s = sel.state[per.k], its = st.items.filter(i=>i.who===sel.id && i.k===per.k);
+    const lab = s==='done' ? '<span class="state">✓ Done</span>' : s==='now' ? '<span class="state now">Now</span>' : '<span class="state">Upcoming</span>';
+    const list = its.map(i=>`<div class="item" ${i.fresh?'data-fresh':''} style="${i.fresh?`background:${sel.bg}`:''}"><div><div class="d">${esc(i.d)}</div><div class="m">${[i.w,i.n].filter(Boolean).map(esc).join(' · ')}</div>${i.flag?'<span class="tag">Needs one detail</span>':''}</div><div class="acts"><button type="button">Edit</button><button type="button">Remove</button></div></div>`).join('');
+    return `<div class="period ${s}"><div class="ph"><b>${per.label}</b>${lab}</div>${list?`<div class="items">${list}</div>`:''}${s==='done'&&!its.length?'<p class="nothing">Nothing to declare</p>':''}</div>`;
+  }).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ document.querySelectorAll('.item[data-fresh]').forEach(el=>el.style.background=''); st.items.forEach(i=>i.fresh=false); }));
+  const total = ppl.reduce((n,p)=>n+p.periods.length,0);
+  const done = ppl.reduce((n,p)=>n+Object.values(p.state).filter(x=>x==='done').length,0);
+  const n = st.items.length, flags = st.items.filter(i=>i.flag).length;
+  $('#status').textContent = `${done} of ${total} periods done · ${n} item${n===1?'':'s'} recorded${flags?` · ${flags} needs a detail`:''}`;
+  $('#declbtn').classList.toggle('none', !ppl.length);
+}
+
+/* ---------- events ---------- */
+$('#composer').addEventListener('submit', e=>{
+  e.preventDefault();
+  const v = $('#input').value.trim(); if (!v || st.busy) return;
+  if (!$('#input').disabled) handle(v);
+});
+document.addEventListener('click', e=>{
+  if (e.target.closest('[data-privacy]')){ e.preventDefault(); return; }   // the privacy policy page is still to be written
+  if (e.target.closest('[data-email-inline]')){ openEmail(); return; }
+  const c = e.target.closest('[data-chip]'); if (c && !st.busy){ handle(c.dataset.chip); return; }
+  const t = e.target.closest('[data-person]'); if (t){ st.selected = +t.dataset.person; renderPanel(); }
+});
+$('#input').addEventListener('input', ()=>{ autosize(); $('.send').setAttribute('aria-disabled', $('#input').value.trim() ? 'false':'true'); });
+$('#input').addEventListener('keydown', e=>{ if (e.key==='Enter' && !e.shiftKey && $('#app').clientWidth >= 820){ e.preventDefault(); $('#composer').requestSubmit(); } });
+$('#scroll').addEventListener('scroll', onScroll);
+$('#jump').addEventListener('click', ()=>{ const sc = $('#scroll'); sc.scrollTo({top: sc.scrollHeight, behavior: reduce?'auto':'smooth'}); });
+const SIZES = [0.9, 1, 1.15, 1.3]; let si = 1;
+const applySize = ()=>{ $('#app').style.setProperty('--scale', SIZES[si]); };
+$('#smaller').addEventListener('click', ()=>{ si = Math.max(0, si-1); applySize(); });
+$('#larger').addEventListener('click', ()=>{ si = Math.min(SIZES.length-1, si+1); applySize(); });
+/* overflow menu: closes on a click anywhere else, or Escape */
+function closeMenu(){ $('#moremenu').hidden = true; $('#morebtn').setAttribute('aria-expanded','false'); }
+$('#morebtn').addEventListener('click', e=>{ e.stopPropagation(); const m = $('#moremenu'), open = m.hidden; m.hidden = !open; $('#morebtn').setAttribute('aria-expanded', open); });
+document.addEventListener('click', e=>{ if (!$('#moremenu').hidden && !e.target.closest('#moremenu')) closeMenu(); });
+
+/* declaration panel: closed by default, opens only when asked */
+const wide = () => $('#app').clientWidth >= 960;
+function openPanel(){
+  const app = $('#app');
+  if (wide()) app.classList.add('open'); else { app.classList.add('sheet'); $('#panel').setAttribute('role','dialog'); $('#panel').setAttribute('aria-modal','true'); }
+  $('#declbtn').setAttribute('aria-expanded','true'); $('#sheetClose').focus();
+}
+function closePanel(){
+  const app = $('#app'); if (!app.classList.contains('open') && !app.classList.contains('sheet')) return;
+  app.classList.remove('open','sheet'); $('#panel').removeAttribute('role'); $('#panel').removeAttribute('aria-modal');
+  $('#declbtn').setAttribute('aria-expanded','false'); $('#declbtn').focus();
+}
+$('#declbtn').addEventListener('click', ()=> $('#declbtn').getAttribute('aria-expanded')==='true' ? closePanel() : openPanel());
+$('#scrim').addEventListener('click', closePanel);
+$('#sheetClose').addEventListener('click', closePanel);
+
+/* email me a link */
+function openEmail(){ $('#emailDlg').hidden = false; $('#emailErr').style.display='none'; $('#email').focus(); closeMenu(); }
+function closeEmail(){ $('#emailDlg').hidden = true; }
+document.querySelectorAll('[data-email]').forEach(b=>b.addEventListener('click', openEmail));
+$('#emailCancel').addEventListener('click', closeEmail);
+$('#emailDlg').addEventListener('click', e=>{ if (e.target.id === 'emailDlg') closeEmail(); });
+$('#emailForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const v = $('#email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ $('#emailErr').style.display='block'; $('#email').focus(); return; }
+  closeEmail(); sentTo = v;
+  if (!$('#app').classList.contains('empty')){ forceStick = true; add(`<div class="divider">Link sent to ${esc(v)}. It works for 30 days.</div>`); forceStick = false; }
+});
+
+document.addEventListener('keydown', e=>{ if (e.key==='Escape'){ closeMenu(); closeEmail(); closePanel(); } });
+
+/* ---------- coming back (no login) ----------
+   "Leave and come back" in the viewer simulates closing the tab and returning.
+   Nothing about the answers is shown until the person chooses to continue,
+   in case someone else is using the same phone or computer. */
+let saved = null;
+function leaveAndReturn(){
+  if ($('#app').classList.contains('empty') || st.busy) return;
+  closePanel(); closeMenu();
+  saved = thread().innerHTML;
+  thread().innerHTML = ''; $('#thread').hidden = true;
+  $('#app').classList.add('empty'); $('#hello').hidden = true; $('#gate').hidden = false;
+  $('#composerWrap').hidden = true;
+  $('#gateContinue').focus();
+}
+function resume(){
+  $('#gate').hidden = true; $('#app').classList.remove('empty'); $('#thread').hidden = false; $('#composerWrap').hidden = false;
+  thread().innerHTML = saved; saved = null;
+  const lastAsk = [...thread().querySelectorAll('.ai')].pop();
+  const lastChips = [...thread().querySelectorAll('[data-after]')].pop();
+  forceStick = true;
+  const self = st.people[0];
+  add(`<div class="divider">Welcome back${self && self.name !== 'You' ? ', ' + esc(self.name) : ''}</div>`);
+  if (lastAsk) ai(lastAsk.innerHTML);
+  if (lastChips){ add(lastChips.outerHTML); lastChips.remove(); }
+  forceStick = false; toBottom(); prefill(); renderPanel(); $('#input').focus();
+}
+$('#gateContinue').addEventListener('click', resume);
+$('#gateNew').addEventListener('click', reset);
+$('#gateDelete').addEventListener('click', reset);
+
+/* viewer */
+document.querySelectorAll('.seg [data-view]').forEach(b=>b.addEventListener('click', ()=>{
+  document.querySelectorAll('.seg [data-view]').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  $('#frame').className = 'frame ' + b.dataset.view; closePanel();
+}));
+$('#restart').addEventListener('click', reset);
+$('#leave').addEventListener('click', leaveAndReturn);
+reset();
+</script>
+</body>
+</html>

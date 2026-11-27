@@ -1,0 +1,140 @@
+.wrap {
+  flex: none;
+  padding: var(--space-8) var(--space-12) var(--space-12);
+}
+
+.box {
+  max-width: var(--composer-max);
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-4);
+  border-radius: var(--radius-18);
+  background: var(--surface-sunken);
+}
+
+.strip {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-6) var(--space-12);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-13);
+}
+
+.privacy {
+  display: inline-flex;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.privacy svg {
+  flex: none;
+}
+
+.delete {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.delete:hover {
+  text-decoration: underline;
+}
+
+.composer {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-end;
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border-radius: var(--radius-14);
+  background: var(--surface);
+  box-shadow: var(--shadow-composer);
+}
+
+/* Quiet, because focus returns here after every turn. A loud ring would flash each time. */
+.composer:focus-within {
+  box-shadow: var(--shadow-input-focus);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  max-height: var(--composer-input-max);
+  padding: var(--space-6) 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-17);
+  line-height: var(--line-height-text);
+  resize: none;
+}
+
+.composer:has(.input:disabled) {
+  opacity: var(--opacity-pressed);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.send {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border: 0;
+  border-radius: var(--radius-10);
+  background: var(--button-primary);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-colour),
+    transform var(--duration-press);
+}
+
+.send:hover {
+  background: var(--button-primary-hover);
+}
+
+.send:active {
+  transform: scale(var(--press-scale));
+}
+
+.send[aria-disabled="true"] {
+  background: var(--surface-send-disabled);
+  cursor: default;
+}
+
+.note {
+  max-width: var(--composer-max);
+  margin: var(--space-8) auto 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-13);
+  text-align: center;
+}
+
+@media (min-width: 820px) {
+  .wrap {
+    padding: var(--space-8) var(--space-20) var(--space-16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .send {
+    transition: none;
+  }
+
+  .send:active {
+    transform: none;
+  }
+}

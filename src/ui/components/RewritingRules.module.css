@@ -1,0 +1,137 @@
+.rules {
+  padding: var(--space-64) 0 var(--space-112);
+  text-align: center;
+}
+
+.head {
+  position: relative;
+  padding: var(--space-8) 0 var(--space-48);
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  min-height: var(--rules-title-min-mobile);
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-34);
+  font-weight: var(--weight-light);
+  line-height: var(--line-height-40);
+  letter-spacing: var(--tracking-tight);
+}
+
+.fragment {
+  display: none;
+  position: absolute;
+  width: var(--measure-250);
+  color: var(--color-text-decorative);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-18);
+  text-align: left;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.fragmentLeft {
+  top: 0;
+  left: 0;
+  transform: rotate(-2deg);
+}
+
+.fragmentRight {
+  right: 0;
+  bottom: var(--space-24);
+  transform: rotate(1.5deg);
+}
+
+.fragmentTitle {
+  margin-bottom: var(--space-10);
+  color: var(--color-text-decorative-subtle);
+  font-size: var(--font-size-11);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.question {
+  display: flex;
+  gap: var(--space-10);
+  justify-content: space-between;
+  padding: var(--space-6) 0;
+  border-top: var(--border-width) dashed var(--color-border-decorative);
+}
+
+.question span {
+  white-space: nowrap;
+}
+
+.declaration {
+  padding: var(--space-10) var(--space-12);
+  border: var(--border-width) solid var(--color-border-decorative-subtle);
+  border-radius: var(--radius-4);
+  background: var(--surface);
+}
+
+.signature {
+  margin-top: var(--space-10);
+}
+
+.columns {
+  display: grid;
+  gap: var(--space-28);
+  max-width: var(--measure-1000);
+  margin: 0 auto;
+  text-align: left;
+}
+
+.columns p {
+  margin: 0 0 var(--space-16);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-17);
+  line-height: var(--line-height-27);
+}
+
+.columns .lede {
+  margin: 0 0 var(--space-14);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-24);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-height-30);
+  letter-spacing: var(--tracking-snug);
+}
+
+@media (min-width: 820px) {
+  .rules {
+    padding: var(--space-96) 0 var(--space-160);
+  }
+
+  .head {
+    padding: 0 0 var(--space-200);
+  }
+
+  .title {
+    max-width: var(--measure-900);
+    margin: 0 auto;
+    padding-top: var(--space-190);
+    font-size: var(--font-size-56);
+    line-height: var(--line-height-62);
+  }
+
+  .fragment {
+    display: block;
+  }
+
+  .columns {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-96);
+  }
+}
+
+/* The longest word wraps to a second line only in this range. Reserving it stops the
+   page jumping while the heading types. */
+@media (min-width: 820px) and (max-width: 1023px) {
+  .title {
+    min-height: var(--rules-title-min);
+  }
+}

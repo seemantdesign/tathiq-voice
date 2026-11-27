@@ -1,0 +1,106 @@
+.glass {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--header-glass-height);
+  background: linear-gradient(
+    to bottom,
+    var(--glass-wash-top),
+    var(--glass-wash-bottom)
+  );
+  pointer-events: none;
+}
+
+.glass i {
+  position: absolute;
+  inset: 0;
+}
+
+.glass i:nth-child(1) {
+  -webkit-backdrop-filter: blur(var(--blur-2));
+  backdrop-filter: blur(var(--blur-2));
+  -webkit-mask-image: linear-gradient(
+    to top,
+    transparent 0%,
+    #000 20%,
+    #000 40%,
+    transparent 60%
+  );
+  mask-image: linear-gradient(
+    to top,
+    transparent 0%,
+    #000 20%,
+    #000 40%,
+    transparent 60%
+  );
+}
+
+.glass i:nth-child(2) {
+  -webkit-backdrop-filter: blur(var(--blur-4));
+  backdrop-filter: blur(var(--blur-4));
+  -webkit-mask-image: linear-gradient(
+    to top,
+    transparent 20%,
+    #000 40%,
+    #000 60%,
+    transparent 80%
+  );
+  mask-image: linear-gradient(
+    to top,
+    transparent 20%,
+    #000 40%,
+    #000 60%,
+    transparent 80%
+  );
+}
+
+.glass i:nth-child(3) {
+  -webkit-backdrop-filter: blur(var(--blur-6));
+  backdrop-filter: blur(var(--blur-6));
+  -webkit-mask-image: linear-gradient(
+    to top,
+    transparent 40%,
+    #000 60%,
+    #000 80%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    transparent 40%,
+    #000 60%,
+    #000 80%,
+    transparent 100%
+  );
+}
+
+.glass i:nth-child(4) {
+  -webkit-backdrop-filter: blur(var(--blur-8));
+  backdrop-filter: blur(var(--blur-8));
+  -webkit-mask-image: linear-gradient(
+    to top,
+    transparent 60%,
+    #000 80%,
+    #000 100%
+  );
+  mask-image: linear-gradient(to top, transparent 60%, #000 80%, #000 100%);
+}
+
+.glass i:nth-child(5) {
+  -webkit-backdrop-filter: blur(var(--blur-10));
+  backdrop-filter: blur(var(--blur-10));
+  -webkit-mask-image: linear-gradient(to top, transparent 80%, #000 100%);
+  mask-image: linear-gradient(to top, transparent 80%, #000 100%);
+}
+
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass {
+    background: linear-gradient(
+      to bottom,
+      var(--glass-fallback-top) 66%,
+      var(--glass-wash-bottom)
+    );
+  }
+}

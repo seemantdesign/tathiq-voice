@@ -1,0 +1,133 @@
+.aura {
+  position: absolute;
+  inset: 0 -30% auto 10%;
+  height: var(--aura-height-mobile);
+  overflow: hidden;
+  opacity: var(--aura-opacity-mobile);
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    ellipse at 65% 35%,
+    #000 20%,
+    transparent 70%
+  );
+  mask-image: radial-gradient(ellipse at 65% 35%, #000 20%, transparent 70%);
+}
+
+.aura span {
+  position: absolute;
+  width: 70%;
+  height: 55%;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.aura span:nth-child(1) {
+  top: 2%;
+  left: 35%;
+  background: radial-gradient(
+    closest-side,
+    var(--aura-peach) 0%,
+    transparent 100%
+  );
+  animation: drift-1 var(--duration-drift-1) ease-in-out infinite;
+}
+
+.aura span:nth-child(2) {
+  top: 12%;
+  left: 10%;
+  background: radial-gradient(
+    closest-side,
+    var(--aura-lilac) 0%,
+    transparent 100%
+  );
+  animation: drift-2 var(--duration-drift-2) ease-in-out infinite;
+}
+
+.aura span:nth-child(3) {
+  top: 35%;
+  left: 45%;
+  background: radial-gradient(
+    closest-side,
+    var(--aura-mint) 0%,
+    transparent 100%
+  );
+  animation: drift-3 var(--duration-drift-3) ease-in-out infinite;
+}
+
+.aura span:nth-child(4) {
+  top: -5%;
+  left: 0;
+  background: radial-gradient(
+    closest-side,
+    var(--aura-sky) 0%,
+    transparent 100%
+  );
+  animation: drift-2 var(--duration-drift-4) ease-in-out infinite reverse;
+}
+
+.aura span:nth-child(5) {
+  top: -8%;
+  left: 60%;
+  background: radial-gradient(
+    closest-side,
+    var(--aura-butter) 0%,
+    transparent 100%
+  );
+  animation: drift-1 var(--duration-drift-5) ease-in-out infinite reverse;
+}
+
+@keyframes drift-1 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(6%, -5%) scale(1.06);
+  }
+  66% {
+    transform: translate(-5%, 4%) scale(0.95);
+  }
+}
+
+@keyframes drift-2 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-6%, 5%) scale(1.08);
+  }
+  66% {
+    transform: translate(4%, -6%) scale(0.93);
+  }
+}
+
+@keyframes drift-3 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(5%, 6%) scale(1.05);
+  }
+}
+
+@media (min-width: 820px) {
+  .aura {
+    inset: 0 -10% auto 30%;
+    height: var(--aura-height);
+    opacity: var(--aura-opacity);
+    -webkit-mask-image: radial-gradient(
+      ellipse at 70% 30%,
+      #000 30%,
+      transparent 72%
+    );
+    mask-image: radial-gradient(ellipse at 70% 30%, #000 30%, transparent 72%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura span {
+    animation: none;
+  }
+}

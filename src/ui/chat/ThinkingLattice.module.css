@@ -1,0 +1,91 @@
+.thinking {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-15);
+}
+
+.lattice {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, var(--lattice-dot));
+  gap: var(--lattice-gap);
+}
+
+.lattice i {
+  display: block;
+  width: var(--lattice-dot);
+  height: var(--lattice-dot);
+  border-radius: 50%;
+  background: var(--color-text);
+  opacity: 0.15;
+  animation: orbit var(--duration-orbit) cubic-bezier(0.77, 0, 0.175, 1)
+    infinite;
+  animation-delay: calc(var(--ring-step) * var(--duration-orbit) / 8);
+}
+
+.lattice .centre {
+  background: var(--accent);
+  opacity: 1;
+  animation: none;
+}
+
+@keyframes orbit {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  15%,
+  35% {
+    opacity: 0.85;
+  }
+  55% {
+    opacity: 0.15;
+  }
+}
+
+.retry {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, var(--tick-dot));
+  gap: var(--tick-gap);
+  padding: var(--space-4);
+  border-radius: 50%;
+  background: var(--surface-prompt-hover);
+}
+
+.tick i {
+  display: block;
+  width: var(--tick-dot);
+  height: var(--tick-dot);
+  border-radius: 50%;
+  background: var(--color-text);
+  opacity: 0.12;
+}
+
+.tick .tickOn {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lattice i {
+    opacity: 0.5;
+    animation: none;
+  }
+
+  .lattice .centre {
+    opacity: 1;
+  }
+}

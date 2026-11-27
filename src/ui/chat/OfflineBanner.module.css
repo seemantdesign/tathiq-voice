@@ -1,0 +1,19 @@
+.banner {
+  flex: none;
+  padding: var(--space-6) var(--space-16);
+  background: var(--tag-surface);
+  color: var(--tag-text);
+  font-size: var(--font-size-14);
+  text-align: center;
+}
+
+.banner button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  cursor: pointer;
+}

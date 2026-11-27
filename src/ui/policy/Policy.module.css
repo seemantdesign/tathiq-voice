@@ -1,0 +1,238 @@
+.page {
+  padding: var(--space-128) 0 var(--space-40);
+}
+
+.head {
+  max-width: var(--measure-760);
+  margin: 0 0 var(--space-48);
+}
+
+.title {
+  margin: var(--space-16) 0 var(--space-12);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-44);
+  font-weight: var(--weight-light);
+  line-height: var(--line-height-display);
+  letter-spacing: var(--tracking-tight);
+}
+
+.version {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-16);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-32);
+}
+
+.body {
+  max-width: var(--measure-680);
+  min-width: 0;
+}
+
+/* Only on wide screens; on a phone the text stands alone. */
+.contents {
+  display: none;
+}
+
+.contents ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contentsLabel {
+  margin: 0 0 var(--space-8);
+  color: var(--color-text-subtle);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-15);
+}
+
+.contents a {
+  display: block;
+  padding: var(--space-6) 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-22);
+  text-decoration: none;
+  transition: color var(--duration-colour) ease;
+}
+
+.contents a:hover,
+.contents a[aria-current] {
+  color: var(--color-text);
+}
+
+.contents a[aria-current] {
+  font-weight: var(--weight-medium);
+}
+
+.section,
+.short {
+  padding: 0 0 var(--space-40);
+  scroll-margin-top: var(--space-96);
+}
+
+.section h2,
+.short h2 {
+  margin: 0 0 var(--space-14);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-26);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-height-32);
+  letter-spacing: var(--tracking-snug);
+}
+
+.section p,
+.section li,
+.short li {
+  font-size: var(--font-size-17);
+  line-height: var(--line-height-27);
+}
+
+.section p {
+  margin: 0 0 var(--space-14);
+}
+
+.section ul {
+  margin: 0 0 var(--space-14);
+  padding-left: 1.2em;
+}
+
+.section li {
+  margin: 0 0 var(--space-8);
+}
+
+.section li::marker {
+  color: var(--color-text-subtle);
+}
+
+.section strong,
+.short strong {
+  font-weight: var(--weight-semibold);
+}
+
+.section a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* The short version: a white card with orange dots. */
+.short {
+  margin: 0 0 var(--space-48);
+  padding: var(--space-28) var(--space-28) var(--space-16);
+  border-radius: var(--radius-20);
+  background: var(--surface);
+}
+
+.short ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.short li {
+  position: relative;
+  margin: 0 0 var(--space-14);
+  padding-left: var(--space-22);
+}
+
+.short li::before {
+  content: "";
+  position: absolute;
+  top: var(--space-10);
+  left: 0;
+  width: var(--dot-8);
+  height: var(--dot-8);
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+
+.table {
+  margin: var(--space-4) 0 var(--space-18);
+  overflow-x: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-14);
+  background: var(--surface);
+}
+
+.table:focus-visible {
+  outline: var(--focus-width) solid var(--accent-strong);
+  outline-offset: var(--focus-offset);
+}
+
+.table table {
+  width: 100%;
+  min-width: var(--measure-520);
+  border-collapse: collapse;
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-24);
+}
+
+.table th,
+.table td {
+  padding: var(--space-12) var(--space-14);
+  border-bottom: var(--border-width) solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-10);
+  background: var(--surface-subtle);
+  color: var(--color-text-subtle);
+  font-weight: var(--weight-regular);
+}
+
+.table tbody th {
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.table tr:last-child th,
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* The heading's one bit of motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .head {
+    animation: rise-in var(--duration-fade-in) ease-out both;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-20));
+  }
+}
+
+@media (min-width: 1024px) {
+  .page {
+    padding-top: var(--space-152);
+  }
+
+  .title {
+    font-size: var(--font-size-56);
+  }
+
+  .grid {
+    grid-template-columns: var(--contents-width) minmax(0, var(--measure-680));
+    gap: var(--space-80);
+  }
+
+  /* Scrolls by itself if it's taller than the screen, such as with large text. */
+  .contents {
+    display: block;
+    position: sticky;
+    top: var(--space-104);
+    align-self: start;
+    max-height: calc(100dvh - var(--space-104) - var(--space-24));
+    overflow-y: auto;
+  }
+}

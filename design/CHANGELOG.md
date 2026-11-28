@@ -13,8 +13,7 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 - **Vague times:** "in her 50s" or "as a child" spans several age ranges, so Claude uses the range holding the middle (55, or 8) and keeps the person's words.
 - **New eval:** "pauses mid-story". All 21 evals pass, and the three about this passed three runs in a row.
 
-Question for design:
-- "Move on" is a plain label. Should it name the period, such as "Move on to 6–11"? It would be clearer, but longer on a phone.
+**Answered (Seemant, in chat):** the chip names the period. The app writes it from the next period, so the AI can't get it wrong: "Move on to 6–11", "Move on to 31 to now", "Move on to right now", or plain "Move on" after the last one.
 
 ---
 

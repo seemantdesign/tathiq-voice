@@ -242,6 +242,19 @@ export const chatCopy = {
   shortAge: (years: number) => (years < 1 ? "under 1yr" : `${years}yr`),
   nothingComesToMind: "Nothing comes to mind",
   nothingElse: "Nothing else",
+  // The AI offers "Move on"; the app names where to: "Move on to 6–11".
+  moveOn: "Move on",
+  moveOnTo: (period: Period | undefined) => {
+    if (!period) return "Move on";
+    if (period.kind === "ages") {
+      return period.untilNow
+        ? `Move on to ${period.from} to now`
+        : `Move on to ${period.from}–${period.to}`;
+    }
+    if (period.kind === "decade") return `Move on to ${period.decade}s`;
+    if (period.kind === "right-now") return "Move on to right now";
+    return "Move on";
+  },
   savedChip: (condition: string, when: string) =>
     `Saved · ${condition}${when ? `, ${when.replace(/^(Around|About|Since|Before|After)\b/, (word) => word.toLowerCase())}` : ""}`,
   historyCovered: (person: Person) =>

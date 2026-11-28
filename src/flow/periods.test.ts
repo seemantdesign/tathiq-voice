@@ -150,3 +150,44 @@ describe("answers given out of order", () => {
     expect(lastLine(state)?.text).not.toContain("already told me");
   });
 });
+
+describe("the Move on chip", () => {
+  const offer = {
+    reply: "Got it. Anything more from then, or shall we move on?",
+    newFindings: [],
+    removeFindingIds: [],
+    stepComplete: false,
+    probing: true,
+    choices: [chat.moveOn],
+  };
+  const start = (age: string) => {
+    let state = answerStep(createInitialState(), { text: chat.consent.agree });
+    for (const text of [age, "Female", "Meera"]) {
+      state = answerStep(state, { text });
+    }
+    return state;
+  };
+  const label = (state: FlowState) => state.chips.map((chip) => chip.label);
+
+  it("names the next period", () => {
+    expect(label(applyTurn(start("33"), "x", offer))).toEqual([
+      "Move on to 6–11",
+    ]);
+  });
+
+  it("names a range that isn't over yet, and right now at the end", () => {
+    let state = start("33");
+    const nothing = { text: chat.nothingComesToMind, action: "end-period" };
+    // Early years, 6–11, 12–19, 20–25: now asking about 26–30.
+    for (let range = 0; range < 4; range++) {
+      state = answerStep(state, nothing as Answer);
+    }
+    expect(label(applyTurn(state, "x", offer))).toEqual([
+      "Move on to 31 to now",
+    ]);
+    state = answerStep(state, nothing as Answer);
+    expect(label(applyTurn(state, "x", offer))).toEqual([
+      "Move on to right now",
+    ]);
+  });
+});

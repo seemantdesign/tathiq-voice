@@ -105,6 +105,12 @@ export function displayName(person: Person, people: Person[] = []): string {
     : person.relationship;
 }
 
+// "Move on to 6–11": the period after the current one, or plain "Move on" at the end.
+function moveOnLabel(state: FlowState) {
+  const person = state.people[state.currentPerson];
+  return chat.moveOnTo(person?.periods[state.periodIndex + 1]);
+}
+
 function askCurrentPeriod(state: FlowState): FlowState {
   const person = state.people[state.currentPerson];
   const period = person.periods[state.periodIndex];
@@ -593,7 +599,9 @@ export function applyTurn(
   const turn = {
     ...aiTurn,
     reply: named(aiTurn.reply),
-    choices: aiTurn.choices?.map(named),
+    choices: aiTurn.choices?.map((choice) =>
+      choice === chat.moveOn ? moveOnLabel(state) : named(choice),
+    ),
   };
   let next: FlowState = push(state, { kind: "user", text: answerText.trim() });
 

@@ -27,3 +27,9 @@ const texts = (messages: Message[]) =>
 export function cleanSpokenTurn(text: string) {
   return text.trim().replace(/[\s.!?,।]+$/u, "");
 }
+
+export function sentences(text: string) {
+  return (text.match(/[^.!?।]+[.!?।]*/gu) ?? [])
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+}

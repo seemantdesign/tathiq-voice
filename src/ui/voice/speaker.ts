@@ -1,7 +1,12 @@
+import { sentences } from "@/voice/speakable";
+
 // Tathiq's replies are read aloud by the browser's own voice. Replies are in English
 // for now, so an Indian English voice is used whichever language was chosen.
 const SPEECH_LANG = "en-IN";
-// Some browsers never say a reading has ended, so it's assumed after this long.
+// If a reading never starts (no voice, or blocked), give up after this long.
+const START_WAIT_MS = 3000;
+// Some browsers never say a reading has ended. Once it has run this long it's
+// cancelled, never just assumed over, so the mic can't open while it still talks.
 const MS_PER_CHARACTER = 90;
 const MIN_WAIT_MS = 1500;
 
@@ -26,24 +31,43 @@ export function unlockSpeech() {
   speechSynthesis.speak(silent);
 }
 
-export function speak(text: string): Promise<void> {
-  if (!available()) return Promise.resolve();
+function speakOne(text: string): Promise<void> {
   return new Promise((resolve) => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = SPEECH_LANG;
     utterance.voice = voiceFor(SPEECH_LANG);
-    const fallback = setTimeout(
-      done,
-      MIN_WAIT_MS + text.length * MS_PER_CHARACTER,
-    );
-    function done() {
-      clearTimeout(fallback);
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(limit);
       resolve();
-    }
+    };
+    let limit = setTimeout(done, START_WAIT_MS);
+    utterance.onstart = () => {
+      clearTimeout(limit);
+      limit = setTimeout(
+        () => {
+          speechSynthesis.cancel();
+          done();
+        },
+        MIN_WAIT_MS + text.length * MS_PER_CHARACTER,
+      );
+    };
     utterance.onend = done;
     utterance.onerror = done;
     speechSynthesis.speak(utterance);
   });
+}
+
+export async function speak(text: string, stillWanted: () => boolean) {
+  if (!available()) return;
+  // Chrome stops long readings part-way without saying so, so each sentence is read
+  // on its own.
+  for (const sentence of sentences(text)) {
+    if (!stillWanted()) return;
+    await speakOne(sentence);
+  }
 }
 
 export function stopSpeaking() {

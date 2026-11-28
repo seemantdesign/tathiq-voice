@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { copy } from "@/copy/en";
 import type { Message } from "@/flow/types";
 import { createSilenceDetector, levelOf } from "./silence";
-import { cleanSpokenTurn, unspoken } from "./speakable";
+import { cleanSpokenTurn, sentences, unspoken } from "./speakable";
 import { encodeWav, toBase64 } from "./wav";
 
 describe("silence detector", () => {
@@ -89,5 +89,16 @@ describe("spoken turns", () => {
     expect(cleanSpokenTurn("I had my appendix out, age 8.")).toBe(
       "I had my appendix out, age 8",
     );
+  });
+});
+
+describe("reading aloud", () => {
+  it("reads one sentence at a time", () => {
+    expect(sentences("Thank you. To begin, how old are you?")).toEqual([
+      "Thank you.",
+      "To begin, how old are you?",
+    ]);
+    expect(sentences("ठीक है। अगला")).toEqual(["ठीक है।", "अगला"]);
+    expect(sentences("  ")).toEqual([]);
   });
 });

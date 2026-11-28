@@ -1,0 +1,144 @@
+import { createSilenceDetector, levelOf } from "@/voice/silence";
+import { encodeWav, toBase64, WAV_RATE } from "@/voice/wav";
+import type {
+  Listener,
+  ListenerEvents,
+  SpeechLanguage,
+  VoiceProblem,
+} from "./listener";
+
+// The longest single turn, which keeps the upload within the server's limit.
+const MAX_TURN_MS = 60_000;
+const LEVEL_CHECK_MS = 100;
+
+export const recordingSupported = () =>
+  typeof window !== "undefined" &&
+  Boolean(navigator.mediaDevices?.getUserMedia) &&
+  typeof MediaRecorder !== "undefined";
+
+// A recording, resampled to 16 kHz mono, as Wispr Flow asks for.
+async function toWav(blob: Blob) {
+  const context = new AudioContext();
+  try {
+    const decoded = await context.decodeAudioData(await blob.arrayBuffer());
+    const offline = new OfflineAudioContext(
+      1,
+      Math.ceil(decoded.duration * WAV_RATE),
+      WAV_RATE,
+    );
+    const source = offline.createBufferSource();
+    source.buffer = decoded;
+    source.connect(offline.destination);
+    source.start();
+    const rendered = await offline.startRendering();
+    return toBase64(encodeWav(rendered.getChannelData(0)));
+  } finally {
+    void context.close();
+  }
+}
+
+async function transcribe(audio: string, language: SpeechLanguage) {
+  const response = await fetch("/api/transcribe", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ audio, language }),
+  });
+  const body = (await response.json().catch(() => ({}))) as {
+    text?: string;
+    problem?: string;
+  };
+  if (response.ok && typeof body.text === "string") return body.text;
+  const known: VoiceProblem[] = ["key-not-set", "limit"];
+  throw (known as string[]).includes(body.problem ?? "")
+    ? (body.problem as VoiceProblem)
+    : "failed";
+}
+
+// Records one turn in the browser, notices the 2-second pause itself, then sends the
+// audio to this app's server, which passes it to Wispr Flow with the secret key.
+export function createWisprListener(
+  language: SpeechLanguage,
+  events: ListenerEvents,
+): Listener {
+  let stream: MediaStream | null = null;
+  let recorder: MediaRecorder | null = null;
+  let context: AudioContext | null = null;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  let active = false;
+
+  const release = () => {
+    clearInterval(timer);
+    stream?.getTracks().forEach((track) => track.stop());
+    void context?.close();
+    stream = null;
+    context = null;
+  };
+
+  const stop = () => {
+    active = false;
+    if (recorder?.state === "recording") {
+      recorder.onstop = null;
+      recorder.stop();
+    }
+    recorder = null;
+    release();
+  };
+
+  const start = async () => {
+    if (active) return;
+    active = true;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (error) {
+      active = false;
+      const denied =
+        error instanceof DOMException && error.name === "NotAllowedError";
+      events.onProblem(denied ? "denied" : "failed");
+      return;
+    }
+    if (!active) {
+      release();
+      return;
+    }
+    const chunks: Blob[] = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = ({ data }) => chunks.push(data);
+    const type = recorder.mimeType;
+    recorder.onstop = async () => {
+      release();
+      if (!active) return;
+      active = false;
+      events.onProcessing();
+      try {
+        const audio = await toWav(new Blob(chunks, { type }));
+        const text = (await transcribe(audio, language)).trim();
+        if (text) events.onTurn(text);
+        else events.onProblem("failed");
+      } catch (problem) {
+        events.onProblem(
+          typeof problem === "string" ? (problem as VoiceProblem) : "failed",
+        );
+      }
+    };
+
+    // Levels come from an analyser, so the pause is found without any upload.
+    context = new AudioContext();
+    const analyser = context.createAnalyser();
+    context.createMediaStreamSource(stream).connect(analyser);
+    const frame = new Float32Array(analyser.fftSize);
+    const detector = createSilenceDetector();
+    const startedAt = Date.now();
+    timer = setInterval(() => {
+      analyser.getFloatTimeDomainData(frame);
+      const state = detector.feed(levelOf(frame), Date.now());
+      const tooLong = Date.now() - startedAt > MAX_TURN_MS;
+      if ((state === "done" || tooLong) && recorder?.state === "recording") {
+        clearInterval(timer);
+        recorder.stop();
+      }
+    }, LEVEL_CHECK_MS);
+    recorder.start();
+  };
+
+  return { start: () => void start(), stop };
+}

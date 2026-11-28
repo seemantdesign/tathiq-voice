@@ -10,6 +10,8 @@ const HOUR_MS = 60 * 60 * 1000;
 const MAX_AI_CALLS_PER_SESSION_HOUR = 120;
 const MAX_AI_CALLS_PER_NETWORK_HOUR = 600;
 const MAX_NEW_SESSIONS_PER_NETWORK_HOUR = 60;
+// One spoken turn each, so about the same as AI calls.
+const MAX_TRANSCRIPTIONS_PER_NETWORK_HOUR = 600;
 // Stops anyone using Tathiq to flood a stranger's inbox.
 const MAX_EMAILS_PER_NETWORK_HOUR = 20;
 const MAX_EMAILS_PER_ADDRESS_HOUR = 6;
@@ -38,6 +40,11 @@ async function networkOverLimit(kind: string, max: number) {
 export async function newSessionOverLimit() {
   if (!limitsApply()) return false;
   return networkOverLimit("new-session", MAX_NEW_SESSIONS_PER_NETWORK_HOUR);
+}
+
+// Each spoken turn sent to Wispr Flow costs money, so it has its own cap.
+export async function transcribeOverLimit() {
+  return networkOverLimit("transcribe", MAX_TRANSCRIPTIONS_PER_NETWORK_HOUR);
 }
 
 export async function aiCallOverLimit(sessionId: string) {

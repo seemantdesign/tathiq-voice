@@ -81,6 +81,37 @@ test("the language comes first, and the mic waits for consent", async ({
   await expect.poll(() => micStarts(page)).toBe(1);
 });
 
+test("speaking before agreeing gets a reminder to tap, and nothing is sent", async ({
+  page,
+}) => {
+  await fakeSpeech(page);
+  // A stand-in microphone: one second of loud sound, then quiet.
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const context = new AudioContext();
+      const voice = context.createOscillator();
+      const loudness = context.createGain();
+      loudness.gain.setValueAtTime(0.3, context.currentTime + 0.3);
+      loudness.gain.setValueAtTime(0, context.currentTime + 1.3);
+      const destination = context.createMediaStreamDestination();
+      voice.connect(loudness).connect(destination);
+      loudness.gain.value = 0;
+      voice.start();
+      return destination.stream;
+    };
+  });
+  const sent: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/transcribe")) sent.push(request.url());
+  });
+  await startInEnglish(page);
+  await expect
+    .poll(() => heard(page))
+    .toContainEqual(expect.stringContaining("please tap"));
+  expect(await micStarts(page)).toBe(0);
+  expect(sent).toEqual([]);
+});
+
 test("a spoken answer is sent after the pause, like a typed one", async ({
   page,
 }) => {

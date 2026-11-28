@@ -13,9 +13,9 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 - **Consent stays a tap,** as decided, so the mic is off until then. The label under the orb now says "Tap “I agree” to begin" after the note has been read, instead of "Tap to answer".
 - **No follow-up questions after "I had polio"** was because no Claude key was set, so the scripted stand-in answered. Claude asks about hospital stays, surgery and medicines as designed.
 
-Questions for design:
-- Saying "Nothing comes to mind" now ends a period by voice, like tapping the chip. Code-owned chips were meant to be the only way to end a period without the AI. Is a spoken match close enough to a tap?
-- Should Tathiq answer "I agree" said aloud with something like "Please tap I agree to begin"? That would need the mic open before consent, which the privacy decision rules out.
+**Answered (Seemant, in chat):**
+- Saying "Nothing comes to mind" may end a period, like tapping the chip. Yes.
+- Tathiq answers a spoken "I agree" before the tap. Yes. Built so no audio leaves the device before consent: the mic only measures loudness locally, and when someone speaks and pauses, Tathiq says "To begin, please tap “I agree, let's begin” on your screen." Nothing is recorded, transcribed or sent. Consent is still only the tap. The browser now asks for the microphone right after the note is read, rather than after the tap.
 
 ---
 

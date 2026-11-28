@@ -118,6 +118,7 @@ export function ChatScreen({
     canListen:
       state.consentVersion === copy.chat.consent.version &&
       !composerLocked(state),
+    awaitingConsent: state.phase === "consent",
     active: !gate && view === "chat" && dialog === null && !feedbackPrompt.open,
     chips: state.chips,
     send: chat.send,

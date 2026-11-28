@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { copy } from "@/copy/en";
 import type { Answer, Chip, Message } from "@/flow/types";
 import { hintsFor, matchChip } from "@/voice/answers";
 import type { SpeechLanguage } from "@/voice/language";
@@ -14,7 +15,11 @@ import { cleanSpokenTurn, unspoken } from "@/voice/speakable";
 import type { Listener, ListenerEvents, VoiceProblem } from "./listener";
 import { speak, stopSpeaking, unlockSpeech, type VoiceOutput } from "./speaker";
 import { createWebSpeechListener, webSpeechSupported } from "./web-speech";
-import { createRecordingListener, recordingSupported } from "./recorder";
+import {
+  createRecordingListener,
+  createSpeechNoticer,
+  recordingSupported,
+} from "./recorder";
 
 // Wispr Flow (with Sarvam as its backup on the server), Sarvam alone, or the browser.
 export type VoiceInput = "wispr" | "sarvam" | "browser";
@@ -34,6 +39,8 @@ type VoiceOptions = {
   busy: boolean;
   // Agreed to the notice and the step takes a spoken answer, not only a tap.
   canListen: boolean;
+  // The privacy note is waiting for its "I agree" tap.
+  awaitingConsent: boolean;
   // The chat is on screen with nothing over it.
   active: boolean;
   // The answer chips on screen. Saying one counts as tapping it.
@@ -70,6 +77,7 @@ export function useVoice({
   messages,
   busy,
   canListen,
+  awaitingConsent,
   active,
   chips,
   send,
@@ -82,6 +90,8 @@ export function useVoice({
   const [said, setSaid] = useState("");
   const [heard, setHeard] = useState("");
   const [processing, setProcessing] = useState(false);
+  // Someone spoke before agreeing, so Tathiq reminds them to tap "I agree".
+  const [nudging, setNudging] = useState(false);
   // How loud the person is, updated ten times a second. Kept out of state so the
   // whole chat doesn't redraw; the orb reads it on each animation frame.
   const voiceLevel = useRef(0);
@@ -106,8 +116,9 @@ export function useVoice({
   const lastId = messages.at(-1)?.id ?? null;
   // Worked out while rendering, so the microphone can never open while Tathiq still
   // has something to say.
-  const toSay =
+  const reply =
     inVoice && !busy ? unspoken(messages, spokenUpTo).join(" ") : "";
+  const toSay = reply || (inVoice && nudging ? copy.voice.tapToAgree : "");
   const speaking = toSay !== "";
 
   useEffect(() => {
@@ -116,13 +127,24 @@ export function useVoice({
     void speak(toSay, () => current, output).then(() => {
       if (!current) return;
       setSaid(toSay);
-      setSpokenUpTo(lastId);
+      if (reply) setSpokenUpTo(lastId);
+      else setNudging(false);
     });
     return () => {
       current = false;
       stopSpeaking();
     };
-  }, [toSay, lastId, output]);
+  }, [toSay, reply, lastId, output]);
+
+  // Before the "I agree" tap, the microphone only notices that someone spoke, by
+  // loudness on this device. Nothing is recorded or sent anywhere.
+  const noticing = inVoice && awaitingConsent && !muted && !busy && !speaking;
+  useEffect(() => {
+    if (!noticing) return;
+    const noticer = createSpeechNoticer(() => setNudging(true));
+    noticer.start();
+    return () => noticer.stop();
+  }, [noticing]);
 
   // Answering by tap while Tathiq talks counts as heard, so it isn't read again.
   // Updated while rendering, React's pattern for state that follows a prop.

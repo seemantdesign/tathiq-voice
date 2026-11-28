@@ -32,11 +32,12 @@ export async function POST(request: Request) {
   if (!parsed.success) return problem("bad-request", 400);
   const { text } = parsed.data;
 
-  // Before agreeing, the only thing read is the privacy note itself, which holds
-  // nothing personal. After that, only lines Tathiq said in this browser's
-  // conversation, with names left out.
+  // Before agreeing, the only things read are the privacy note and the reminder to
+  // tap "I agree", which hold nothing personal. After that, only lines Tathiq said
+  // in this browser's conversation, with names left out.
   let spoken = text;
-  if (text !== copy.chat.consent.notice) {
+  const beforeConsent = [copy.chat.consent.notice, copy.voice.tapToAgree];
+  if (!beforeConsent.includes(text)) {
     const keyHash = await readSessionKeyHash();
     const session = keyHash ? await loadSession(keyHash) : null;
     if (session?.state.consentVersion !== copy.chat.consent.version) {

@@ -1,6 +1,7 @@
 import "server-only";
 import type { TurnContext } from "@/flow/context";
 import type { AiTurn, NewFinding, Relationship } from "@/flow/types";
+import { keyHoldingAge } from "@/flow/periods";
 import type { AiProvider } from "./provider";
 
 const THINKING_MS = 900;
@@ -54,7 +55,9 @@ function addRequest(
       newFindings: [
         {
           personId: person.id,
-          periodKey: decade ? `${decade}s` : "",
+          periodKey: decade
+            ? (keyHoldingAge(person.periodKeys, Number(decade)) ?? "")
+            : "",
           condition,
           when: decade ? `${decade}s` : "",
           notes: "",

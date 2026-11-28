@@ -1,11 +1,18 @@
 import "server-only";
 
 // With no secret keys the app still starts, so anyone can run it from docker-compose.
-// Each stand-in here works only off the live site: a fake must never serve real people.
+// A fake must never serve real people, so stand-ins never run on the live site, and a
+// production server elsewhere (such as a Docker image) only uses them when told to
+// with TATHIQ_KEYLESS=1, as docker-compose.yml does.
 
 function notInProduction(what: string) {
-  if (process.env.VERCEL_ENV === "production") {
-    throw new Error(`${what} can't run in production`);
+  const live = process.env.VERCEL_ENV === "production";
+  const unapproved =
+    process.env.NODE_ENV === "production" && process.env.TATHIQ_KEYLESS !== "1";
+  if (live || unapproved) {
+    throw new Error(
+      `${what} can't run in production. Set its key, or TATHIQ_KEYLESS=1 for a demo.`,
+    );
   }
 }
 

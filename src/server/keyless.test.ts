@@ -16,6 +16,7 @@ const noKeys = () => {
     "WISPR_API_KEY",
     "EMAIL_PROVIDER",
     "VERCEL_ENV",
+    "TATHIQ_KEYLESS",
   ]) {
     vi.stubEnv(name, "");
   }
@@ -42,10 +43,20 @@ describe("keyless boot", () => {
     expect(wisprAvailable()).toBe(true);
   });
 
-  it("never runs a stand-in on the live site", () => {
+  it("never runs a stand-in on the live site, even when asked", () => {
     noKeys();
     vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("TATHIQ_KEYLESS", "1");
     expect(() => usesMemoryStore()).toThrow(/production/);
     expect(() => defaultAiProvider()).toThrow(/production/);
+  });
+
+  it("needs TATHIQ_KEYLESS=1 on any other production server", () => {
+    noKeys();
+    vi.stubEnv("NODE_ENV", "production");
+    expect(() => usesMemoryStore()).toThrow(/TATHIQ_KEYLESS/);
+    vi.stubEnv("TATHIQ_KEYLESS", "1");
+    expect(usesMemoryStore()).toBe(true);
+    expect(defaultAiProvider()).toBe("fake");
   });
 });

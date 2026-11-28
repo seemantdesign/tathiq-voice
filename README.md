@@ -49,7 +49,7 @@ Then open http://localhost:3000. To use real services, copy `.env.example` to `.
 
 ## Environment variables
 
-Every one is optional. Without a key, the app uses a stand-in, and the stand-ins refuse to run when `VERCEL_ENV=production`, so they can never serve real people.
+Every one is optional. Without a key, the app uses a stand-in. Stand-ins never run when `VERCEL_ENV=production`, and a production build anywhere else only uses them with `TATHIQ_KEYLESS=1`, so a fake can't serve real people by accident. `npm run dev` needs neither.
 
 | Variable                              | With it                                        | Without it                                            |
 | ------------------------------------- | ---------------------------------------------- | ----------------------------------------------------- |

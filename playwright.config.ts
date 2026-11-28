@@ -25,6 +25,8 @@ export default defineConfig({
       EMAIL_PROVIDER: "fake",
       FAKE_EMAIL_OUTBOX: "test-results/outbox.jsonl",
       CRON_SECRET: "test-cron-secret",
+      // Without .env.local the tests run on the in-memory store.
+      TATHIQ_KEYLESS: "1",
     },
     command: "npm run build && npm run start",
     url: "http://localhost:3000",

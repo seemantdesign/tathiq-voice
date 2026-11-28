@@ -4,6 +4,21 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-28 (build) — Voice mode: answering the chips by voice
+
+**Found in Seemant's own test:** saying "Male" or "Nothing comes to mind" did nothing; he had to tap the chips. Short words were misheard (Sarvam heard "Male" as "Mail" or "Mile"), and a spoken answer never counted as a chip. Also, "your 20s" was read aloud as "two zeroes", and saying "I agree" did nothing.
+- **Saying a chip counts as tapping it.** A spoken answer that matches a chip on screen, or nearly matches (one letter in five can differ, or it sounds the same, such as "Mail" for "Male"), is sent as that chip, including "Nothing comes to mind", which ends the period. Only when one chip is clearly closest; anything else is a normal answer.
+- **The chips on screen are sent as hints** to Sarvam's speech-to-text, so it expects those words. Names in chips ("Skip Asha for now") are left out of the hints.
+- **Decades are read as words:** "your 20s" is read as "your twenties", by Sarvam and the browser voice. The caption still shows "20s".
+- **Consent stays a tap,** as decided, so the mic is off until then. The label under the orb now says "Tap “I agree” to begin" after the note has been read, instead of "Tap to answer".
+- **No follow-up questions after "I had polio"** was because no Claude key was set, so the scripted stand-in answered. Claude asks about hospital stays, surgery and medicines as designed.
+
+Questions for design:
+- Saying "Nothing comes to mind" now ends a period by voice, like tapping the chip. Code-owned chips were meant to be the only way to end a period without the AI. Is a spoken match close enough to a tap?
+- Should Tathiq answer "I agree" said aloud with something like "Please tap I agree to begin"? That would need the mic open before consent, which the privacy decision rules out.
+
+---
+
 ## 2026-11-28 (build) — Voice mode: showing that Tathiq hears you
 
 **Decided (Seemant, in chat):** when Wispr Flow or Sarvam listens, nothing showed that a voice was being heard, and a quiet mic never ended the turn (now fixed: speech is judged against the room's background level).

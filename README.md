@@ -1,27 +1,99 @@
-# Tathiq
+# Tathiq Voice
 
-Helps Indian families record their complete medical history before they buy health insurance. See `CLAUDE.md` for the product brief and working rules.
+Tathiq helps Indian families record their complete medical history before they buy health insurance, so nothing is missed on the proposal form and claims aren't rejected for non-disclosure.
 
-## Run it locally
+**Tathiq Voice** lets people talk instead of type. They pick a language (English or Hindi), agree to the privacy note with a tap, and then answer Tathiq's questions out loud. Tathiq reads its replies aloud, and typing is always one tap away.
+
+It's built on the existing Tathiq app (the guided disclosure chat, review screen and PDF declaration) and was extended with voice for the Scaler x Wispr Flow "Build for Bharat" hackathon. See `CLAUDE.md` for the product brief and working rules, and `design/CHANGELOG.md` for the voice decisions and open questions.
+
+## How voice works
+
+- **One conversation, three views:** voice (a calm orb, a caption and three buttons), voice with the transcript, and text. They're all the same thread.
+- **No Send button in voice.** After about 2 seconds of silence, the turn is sent through the same path as a typed answer. The flow logic, the AI prompt and the saved data don't change.
+- **Speech in:** [Wispr Flow](https://wisprflow.ai) when `WISPR_API_KEY` is set. The browser records one turn, finds the pause itself, and posts 16 kHz WAV to `/api/transcribe`, which adds the key on the server. Without the key, the browser's own Web Speech API (`en-IN` or `hi-IN`) is used.
+- **Speech out:** the browser's `speechSynthesis`, in Indian English.
+- **Privacy:** the microphone only opens after "I agree, let's begin" is tapped, and never while Tathiq is speaking. Browser speech and Wispr Flow both process audio on their servers, so this app doesn't claim that nothing leaves the device. Only the text of each answer is saved, and the AI still never receives names or email.
+- **Hindi:** Hindi speech is accepted. Tathiq replies in English until the Hindi prompt and evals are approved.
+
+## Run it with Docker (no keys needed)
+
+```bash
+git clone https://github.com/seemantdesign/tathiq-voice.git
+```
+
+```bash
+cd tathiq-voice
+```
+
+```bash
+docker compose up
+```
+
+Then open http://localhost:3000 and choose **Start your declaration**. With no keys set, everything still works with stand-ins (see below).
+
+**On a phone:** browsers only allow the microphone on `https://` or `localhost`. To try voice on a real phone, open the app through an HTTPS tunnel, or forward the port with Chrome's remote debugging (`chrome://inspect` → Port forwarding → `3000`) and open `localhost:3000` on the phone.
+
+## Run it with Node
 
 Needs Node 22 or newer.
 
 ```bash
 npm install
-cp .env.example .env.local
+```
+
+```bash
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. To use real services, copy `.env.example` to `.env.local` and fill in the keys you have.
+
+## Environment variables
+
+Every one is optional. Without a key, the app uses a stand-in, and the stand-ins refuse to run when `VERCEL_ENV=production`, so they can never serve real people.
+
+| Variable | With it | Without it |
+|---|---|---|
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Answers saved in Supabase (Mumbai) for 30 days | Answers kept in the server's memory until it restarts |
+| `ANTHROPIC_API_KEY` | Claude runs each turn of the conversation | A scripted AI answers, so the whole flow can be tried |
+| `WISPR_API_KEY` | Speech is turned into text by Wispr Flow | The browser's own speech recognition |
+| `RESEND_API_KEY` | "Email me a link" sends a resume link | The email dialog says "key not set" |
+| `AI_PROVIDER` | `claude` or `fake`, to choose explicitly | Chosen from whether `ANTHROPIC_API_KEY` is set |
+| `CRON_SECRET` | Protects the daily reminder job | The job refuses every call |
+
+## When a service is unavailable
+
+- **Wispr Flow fails or times out:** that turn switches to typing with "Couldn't hear that clearly" and a **Try voice again** button. Nothing is lost.
+- **Wispr Flow key not set:** the browser's own speech is used instead.
+- **Claude fails:** the existing chat shows "Couldn't get a reply. Your answer is saved." with **Try again**. The answer is already saved, so retrying is safe.
+- **No Claude key:** the scripted AI answers.
+- **Microphone blocked, or a browser that can't listen (such as Firefox):** the chat switches to typing with a clear message and a retry.
+- **No speech output:** replies still appear as captions and in the transcript.
 
 ## Checks
 
 ```bash
 npm run typecheck
+```
+
+```bash
 npm run lint
+```
+
+```bash
 npm test
+```
+
+```bash
 npm run build
+```
+
+End-to-end tests (Playwright). The voice, review, landing, privacy and error tests run with no keys. The chat and resume tests read Supabase directly, so they need `.env.local`.
+
+```bash
 npx playwright install chromium
+```
+
+```bash
 npm run test:e2e
 ```
 
@@ -35,4 +107,11 @@ npm run evals
 
 ## Database
 
-Tables and access rules live in `supabase/migrations/`. Nothing is configured only in a dashboard. Apply them to the linked hosted project with `supabase db push`.
+Tables and access rules live in `supabase/migrations/`. Nothing is configured only in a dashboard. Apply them to the linked hosted project with `supabase db push`. Without `SUPABASE_URL`, the in-memory store in `src/server/db/sessions-memory.ts` follows the same rules.
+
+## Where the voice code is
+
+- `src/voice/`: pure logic, with tests: silence detection, WAV encoding, what's read aloud
+- `src/ui/voice/`: the orb, voice bar, language picker, headphones hint, the three-view stage and the `useVoice` hook
+- `src/app/api/transcribe/route.ts` and `src/server/speech/wispr.ts`: the Wispr Flow route
+- `src/server/keyless.ts`: which stand-ins run when a key isn't set

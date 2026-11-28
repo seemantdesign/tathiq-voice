@@ -42,3 +42,8 @@ export function emailLinksAvailable() {
 export function wisprAvailable() {
   return isSet("WISPR_API_KEY");
 }
+
+// Sarvam reads replies in a natural Indian voice, and backs up Wispr for listening.
+export function sarvamAvailable() {
+  return isSet("SARVAM_API_KEY");
+}

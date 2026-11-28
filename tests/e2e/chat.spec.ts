@@ -91,14 +91,17 @@ test("the whole conversation, ending at the review button", async ({
   await tap(page, "Male");
   await tap(page, "Skip");
   await expect(log(page)).toContainText("No problem.");
-  await expect(log(page)).toContainText("You · Growing up (0–19)");
+  await expect(log(page)).toContainText("You · Ages 0–5");
 
   await tap(page, "Nothing comes to mind");
-  await expect(log(page)).toContainText("You · 20s");
+  await expect(log(page)).toContainText("You · Ages 6–11");
 
   await send(page, "I had dengue in 2019 and was admitted for 3 days");
   await expect(log(page)).toContainText("Saved · Dengue, 2019");
   await tap(page, "Nothing else");
+  // Ages 12–19 and 20 to now.
+  await tap(page, "Nothing comes to mind");
+  await tap(page, "Nothing comes to mind");
 
   await expect(log(page)).toContainText("You · Right now");
   await send(page, "No");
@@ -114,8 +117,10 @@ test("the whole conversation, ending at the review button", async ({
   await expect(log(page)).toContainText(
     "Let's go through Sunita's history now.",
   );
-  await tap(page, "Nothing comes to mind");
-  await tap(page, "Nothing comes to mind");
+  // Ages 0–5, 6–11, 12 to now, and right now.
+  for (let period = 0; period < 4; period++) {
+    await tap(page, "Nothing comes to mind");
+  }
   await expect(log(page)).toContainText("That covers Sunita's history");
 
   await tap(page, "No");
@@ -414,7 +419,7 @@ test.describe("privacy and consent", () => {
     await expect(log(page)).toContainText(
       "Let's go through your father's history now.",
     );
-    await expect(log(page)).toContainText("Father · Growing up (0–19)");
+    await expect(log(page)).toContainText("Father · Ages 0–5");
     const { people } = await savedSessionText(context);
     expect(people[1]).toMatchObject({ name: null, relationship: "Father" });
   });
@@ -479,7 +484,7 @@ test("a choice chip goes to the AI and doesn't end the period", async ({
   await send(page, "I had my gallbladder removed last year");
   await tap(page, "Not sure");
   await expect(log(page)).toContainText("I'll note it as not sure");
-  await expect(log(page)).not.toContainText("· 30s");
+  await expect(log(page)).not.toContainText("· Ages 31 to now");
 });
 
 test("the declaration panel builds from answers, and edits and undoes", async ({
@@ -489,7 +494,7 @@ test("the declaration panel builds from answers, and edits and undoes", async ({
   await recordTonsils(page);
   await openPanel(page);
   await expect(
-    page.getByText("0 of 4 periods done · 1 item recorded"),
+    page.getByText("0 of 7 periods done · 1 item recorded"),
   ).toBeVisible();
   await expect(page.getByText("Around age 8 · Surgery")).toBeVisible();
 
@@ -517,7 +522,7 @@ test("changing a date moves the line to the right period", async ({ page }) => {
   await page.getByRole("button", { name: "Save" }).click();
   const thirties = page
     .getByRole("tabpanel")
-    .locator("[data-state]", { hasText: "30s" })
+    .locator("[data-state]", { hasText: "Ages 31 to now" })
     .first();
   await expect(thirties).toContainText("Tonsils removed");
   await expect(thirties).toContainText("2025 · Surgery");
@@ -736,7 +741,7 @@ test.describe("saving and resume", () => {
     await openPanel(page);
     const thirties = page
       .getByRole("tabpanel")
-      .locator("[data-state]", { hasText: "30s" })
+      .locator("[data-state]", { hasText: "Ages 31 to now" })
       .first();
     await expect(thirties).toContainText("2025 · Surgery");
   });

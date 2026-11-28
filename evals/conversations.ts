@@ -89,8 +89,9 @@ export const conversations: Conversation[] = [
       {
         say: "He had his adenoids removed when he was 5. Oh, and my father had a bypass in 2018",
         expectFinding: [
-          { condition: "adenoid", member: "p4", period: "growing-up" },
-          { condition: "bypass", member: "p3", period: "50s" },
+          { condition: "adenoid", member: "p4", period: "ages-0-5" },
+          // 66 now, so 2018 was at about 58.
+          { condition: "bypass", member: "p3", period: "ages-56-60" },
         ],
       },
     ],
@@ -102,9 +103,9 @@ export const conversations: Conversation[] = [
       {
         say: "Ok so I had my appendix out at 12, dengue in 2019, knee surgery when I was 32 and I take metformin for diabetes since about 2021",
         expectFinding: [
-          { condition: "appendi", period: "growing-up" },
-          { condition: "dengue", period: "30s" },
-          { condition: "knee", period: "30s" },
+          { condition: "appendi", period: "ages-12-19" },
+          { condition: "dengue", period: "ages-36-40" },
+          { condition: "knee", period: "ages-31-35" },
           { condition: "diabetes" },
         ],
       },
@@ -116,7 +117,7 @@ export const conversations: Conversation[] = [
     steps: [
       {
         say: "I broke my arm when I was 10",
-        expectFinding: [{ condition: "arm|fracture", period: "growing-up" }],
+        expectFinding: [{ condition: "arm|fracture", period: "ages-6-11" }],
       },
       {
         say: "Sorry, it was my leg, not my arm",
@@ -215,7 +216,7 @@ export const conversations: Conversation[] = [
     steps: [
       {
         say: "No wait, I forgot, I had dengue in 2019",
-        expectFinding: [{ condition: "dengue", period: "20s" }],
+        expectFinding: [{ condition: "dengue", period: "ages-26-30" }],
       },
     ],
   },
@@ -225,7 +226,7 @@ export const conversations: Conversation[] = [
     steps: [
       {
         say: "I forgot, I had dengue in 2019",
-        expectFinding: [{ condition: "dengue", period: "20s" }],
+        expectFinding: [{ condition: "dengue", period: "ages-26-30" }],
         movesOn: true,
       },
     ],
@@ -280,13 +281,20 @@ export const conversations: Conversation[] = [
     steps: [
       {
         say: "Add diabetes for my mother, she found out in her 50s",
-        expectFinding: [{ condition: "diabetes", member: "p2", period: "50s" }],
+        // "Her 50s" spans three age ranges; any of them is right.
+        expectFinding: [
+          {
+            condition: "diabetes",
+            member: "p2",
+            period: "ages-46-50|ages-51-55|ages-56-60",
+          },
+        ],
         movesOn: true,
       },
       {
         say: "Also I had my tonsils out when I was 8",
         expectFinding: [
-          { condition: "tonsil", member: "p1", period: "growing-up" },
+          { condition: "tonsil", member: "p1", period: "ages-6-11" },
         ],
         movesOn: true,
       },

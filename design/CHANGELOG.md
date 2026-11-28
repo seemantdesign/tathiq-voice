@@ -4,6 +4,23 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-28 (build) — 5-year periods with calendar years
+
+**Decided (Seemant, in chat):** "smaller chunks are easier to remember and recall." Each person's history now goes **0–5, 6–11, 12–19, 20–25, 26–30, 31–35, 36–40**, and on in fives, then "right now". Seemant wrote "30–35" after "26–30"; built as **31–35** so no age falls in two periods.
+- **Each question names the calendar years:** "What about when you were 26 to 30, around 2018 to 2022?" The first is "Let's start with your early years, up to age 5, around 1992 to 1997." A range that isn't over yet says "from age 31 until now, since around 2023". The years are approximate, because only the age is known.
+- **Labels:** "Ages 26–30", or "Ages 31 to now" for the current range, in dividers, the panel, review and the PDF.
+- **More questions, accepted:** a 60-year-old now gets about 13 opening questions instead of 6. "Nothing comes to mind" (tapped or said) moves on, and follow-ups stay at 2 per period.
+- **Saved conversations started before this keep decades,** because their lines are filed under "Growing up" and "20s". New conversations use the age ranges.
+- **The landing page's sample declaration stays in decades,** as designed.
+- **Claude's prompt** gained one line explaining the new period keys. The evals' expected periods are updated, but they haven't been rerun: that needs the Claude key.
+
+Questions for design:
+- **The landing page says "Decade by decade"** in How we work. It should probably change to match. New wording?
+- **Should the sample declaration move to age ranges too,** so it matches what people will get?
+- **Ages 0–5:** most people only know these from what their parents told them. Should the question say so, for example "anything your parents mentioned"?
+
+---
+
 ## 2026-11-28 (build) — Voice mode: answering the chips by voice
 
 **Found in Seemant's own test:** saying "Male" or "Nothing comes to mind" did nothing; he had to tap the chips. Short words were misheard (Sarvam heard "Male" as "Mail" or "Mile"), and a spoken answer never counted as a chip. Also, "your 20s" was read aloud as "two zeroes", and saying "I agree" did nothing.

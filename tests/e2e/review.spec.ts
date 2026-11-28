@@ -19,7 +19,7 @@ async function tap(page: Page, label: string) {
 const button = (page: Page, name: string | RegExp) =>
   main(page).getByRole("button", { name, exact: typeof name === "string" });
 
-// A 34-year-old with tonsils growing up and a cataract operation in their 30s, missing
+// A 34-year-old with tonsils as a child and a cataract operation since 31, missing
 // whether they stayed in hospital.
 async function finishHistory(page: Page) {
   await page.goto("/start");
@@ -30,8 +30,11 @@ async function finishHistory(page: Page) {
   await send(page, "I had my tonsils removed when I was about 8");
   await expect(log(page)).toContainText("Saved · Tonsils removed");
   await tap(page, "Nothing else");
-  await tap(page, "Nothing comes to mind");
-  await expect(log(page)).toContainText("You · 30s");
+  // Ages 6–11, 12–19, 20–25 and 26–30.
+  for (let range = 0; range < 4; range++) {
+    await tap(page, "Nothing comes to mind");
+  }
+  await expect(log(page)).toContainText("You · Ages 31 to now");
   await send(page, "I had cataract surgery");
   await expect(log(page)).toContainText("Saved · Cataract surgery");
   await tap(page, "Nothing else");
@@ -94,7 +97,7 @@ test("from the chat to a downloaded declaration", async ({ page, context }) => {
   await main(page)
     .getByLabel("Condition, illness or treatment")
     .fill("Typhoid");
-  await main(page).getByLabel("When in life").selectOption("20s");
+  await main(page).getByLabel("When in life").selectOption("ages-20-25");
   await main(page).getByLabel("Roughly when").fill("2015");
   await button(page, "Add").click();
   await expect(main(page).getByText("Typhoid", { exact: true })).toBeVisible();

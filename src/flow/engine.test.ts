@@ -22,9 +22,14 @@ import { periodKeyForWhen, periodsForAge } from "./periods";
 import type { AiTurn, FlowState, NewFinding } from "./types";
 
 const { chat } = copy;
+// Most of these tests were written for decades, which saved conversations still use.
+// The age ranges new conversations use have their own tests below.
+const decadeState = (): FlowState => ({
+  ...createInitialState(),
+  periodStyle: "decades",
+});
 // Every conversation begins with agreeing to the privacy notice.
-const agreed = () =>
-  answerStep(createInitialState(), { text: chat.consent.agree });
+const agreed = () => answerStep(decadeState(), { text: chat.consent.agree });
 const answer = (state: FlowState, ...texts: string[]) =>
   texts.reduce((s, text) => answerStep(s, { text }), state);
 const endPeriod = (state: FlowState) =>
@@ -98,7 +103,8 @@ describe("parseYesNo", () => {
 });
 
 describe("periodsForAge", () => {
-  const keys = (age: number) => periodsForAge(age).map(({ key }) => key);
+  const keys = (age: number) =>
+    periodsForAge(age, "decades").map(({ key }) => key);
 
   it("gives an adult growing up, each decade lived, then right now", () => {
     expect(keys(34)).toEqual(["growing-up", "20s", "30s", "right-now"]);
@@ -120,7 +126,9 @@ describe("periodsForAge", () => {
 
   it("handles a baby", () => {
     expect(keys(0)).toEqual(["growing-up", "right-now"]);
-    expect(periodsForAge(0)[0]).toMatchObject({ stillChild: true });
+    expect(periodsForAge(0, "decades")[0]).toMatchObject({
+      stillChild: true,
+    });
   });
 });
 
@@ -379,7 +387,7 @@ describe("periodKeyForWhen, for a 34-year-old in 2026", () => {
     ["10 years ago", "20s"],
     ["in school", "growing-up"],
   ])("files %s under %s", (when, key) => {
-    expect(periodKeyForWhen(when, 34, 2026)).toBe(key);
+    expect(periodKeyForWhen(when, 34, 2026, "decades")).toBe(key);
   });
 
   it.each([
@@ -391,7 +399,7 @@ describe("periodKeyForWhen, for a 34-year-old in 2026", () => {
     "age 50",
     "in my 40s",
   ])("doesn't guess from %s", (when) => {
-    expect(periodKeyForWhen(when, 34, 2026)).toBeNull();
+    expect(periodKeyForWhen(when, 34, 2026, "decades")).toBeNull();
   });
 });
 

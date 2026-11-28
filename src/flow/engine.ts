@@ -72,6 +72,7 @@ export function createInitialState(): FlowState {
       consentVersion: null,
       beforeConsent: null,
       groupBy: "period",
+      periodStyle: "ages",
       declaredOn: null,
       chips: answerChips([chat.consent.agree]),
     },
@@ -150,7 +151,7 @@ function addPerson(
   const person: Person = {
     ...fields,
     id: `p${state.people.length + 1}`,
-    periods: periodsForAge(fields.ageYears),
+    periods: periodsForAge(fields.ageYears, state.periodStyle),
   };
   return {
     ...state,
@@ -765,7 +766,12 @@ export function editFinding(
   if (!finding || !person) return state;
   const movedTo =
     edit.when !== finding.when
-      ? periodKeyForWhen(edit.when, person.ageYears, thisYear)
+      ? periodKeyForWhen(
+          edit.when,
+          person.ageYears,
+          thisYear,
+          state.periodStyle,
+        )
       : null;
   const moved = movedTo !== null && movedTo !== finding.periodKey;
   return {

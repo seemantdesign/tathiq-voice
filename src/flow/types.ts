@@ -13,9 +13,25 @@ export type Relationship = (typeof RELATIONSHIPS)[number];
 export const RELATIONSHIP_NOT_SAID = "Not said";
 
 export type Period =
+  // Ages in the steps people recall best (0–5, 6–11, 12–19, 20–25, then every 5 years).
+  // `to` is the person's age when the range isn't over yet (untilNow), and `years` are
+  // the calendar years it covers, approximate since only the age is known.
+  | {
+      key: string;
+      kind: "ages";
+      from: number;
+      to: number;
+      untilNow: boolean;
+      years: { from: number; to: number };
+    }
+  // Conversations started before 28 November 2026 keep these.
   | { key: "growing-up"; kind: "growing-up"; stillChild: boolean }
   | { key: string; kind: "decade"; decade: number }
   | { key: "right-now"; kind: "right-now" };
+
+// How a conversation splits a life into periods. Saved conversations keep the style
+// they started with, because their lines are filed under its periods.
+export type PeriodStyle = "ages" | "decades";
 
 export type Person = {
   id: string;
@@ -153,6 +169,7 @@ export type FlowState = {
   // Where to return once a newer notice is agreed to on resume.
   beforeConsent: { phase: Phase; chips: Chip[] } | null;
   groupBy: GroupBy;
+  periodStyle: PeriodStyle;
   // The date "Create declaration" was pressed, as YYYY-MM-DD in India. Any change to a
   // line or a name clears it, so the declaration is created again with a new date.
   declaredOn: string | null;

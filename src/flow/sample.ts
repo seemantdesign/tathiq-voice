@@ -12,7 +12,8 @@ export function sampleState(): FlowState {
     name: sample.name,
     ageYears: sample.ageYears,
     gender: sample.gender,
-    periods: periodsForAge(sample.ageYears),
+    // The landing page's sample is designed in decades.
+    periods: periodsForAge(sample.ageYears, "decades"),
     checked: true,
   }));
   const findings: Finding[] = sampleCopy.people.flatMap((sample, index) =>
@@ -30,6 +31,7 @@ export function sampleState(): FlowState {
     phase: "done",
     people,
     findings,
+    periodStyle: "decades",
     declaredOn: sampleCopy.date,
   };
 }

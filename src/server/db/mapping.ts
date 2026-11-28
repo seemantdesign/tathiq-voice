@@ -26,6 +26,7 @@ export type StoredFlow = Pick<
   | "consentVersion"
   | "beforeConsent"
   | "groupBy"
+  | "periodStyle"
   | "declaredOn"
 >;
 
@@ -97,6 +98,7 @@ export function stateToRows(state: FlowState, previous: FlowState) {
     consentVersion: state.consentVersion,
     beforeConsent: state.beforeConsent,
     groupBy: state.groupBy,
+    periodStyle: state.periodStyle,
     declaredOn: state.declaredOn,
   };
   const people: PersonRow[] = state.people.map((person, position) => ({
@@ -151,7 +153,7 @@ export function rowsToState(
     name: row.name,
     ageYears: row.age_years,
     gender: row.gender as Gender,
-    periods: periodsForAge(row.age_years),
+    periods: periodsForAge(row.age_years, flow.periodStyle ?? "decades"),
     ...(row.aware_confirmed_at ? { awareConfirmed: true } : {}),
     ...(row.checked_at ? { checked: true } : {}),
   }));
@@ -181,6 +183,8 @@ export function rowsToState(
   return {
     ...flow,
     groupBy: flow.groupBy ?? "period",
+    // Saved before 5-year periods: its lines are filed under decades.
+    periodStyle: flow.periodStyle ?? "decades",
     declaredOn: flow.declaredOn ?? null,
     people,
     findings,

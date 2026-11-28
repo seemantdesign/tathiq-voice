@@ -100,8 +100,11 @@ export function addingFor(person: Person) {
   return person.name ?? review.objectName(person.relationship ?? "");
 }
 
-// "Growing up", "Your 20s", "Her 60s", "Right now"
+// "Ages 26–30", "Growing up", "Your 20s", "Her 60s", "Right now"
 export function reviewPeriodLabel(person: Person, period: Period) {
+  if (period.kind === "ages") {
+    return review.periods.ages(period.from, period.to, period.untilNow);
+  }
   if (period.kind === "growing-up") return review.periods.growingUp;
   if (period.kind === "right-now") return review.periods.rightNow;
   return review.periods.decade(
@@ -110,8 +113,11 @@ export function reviewPeriodLabel(person: Person, period: Period) {
   );
 }
 
-// "Growing up", "20s", "Right now"
+// "Ages 26–30", "Growing up", "20s", "Right now"
 export function documentPeriodLabel(period: Period) {
+  if (period.kind === "ages") {
+    return review.periods.ages(period.from, period.to, period.untilNow);
+  }
   if (period.kind === "growing-up") return review.periods.growingUp;
   if (period.kind === "right-now") return review.periods.rightNow;
   return `${period.decade}s`;

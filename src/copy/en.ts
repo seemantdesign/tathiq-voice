@@ -70,7 +70,14 @@ const pronouns = (relationship: Relationship | null) => {
   };
 };
 
+// "Ages 0–5", "Ages 26–30", "Ages 41 to now"
+const agesLabel = (from: number, to: number, untilNow: boolean) =>
+  untilNow ? `Ages ${from} to now` : `Ages ${from}–${to}`;
+
 const periodLabel = (period: Period) => {
+  if (period.kind === "ages") {
+    return agesLabel(period.from, period.to, period.untilNow);
+  }
   if (period.kind === "growing-up") {
     return period.stillChild ? "Childhood so far" : "Growing up (0–19)";
   }
@@ -110,6 +117,26 @@ const periodQuestion = (person: Person, period: Period) => {
     return self
       ? "Last one for you: are you taking any medicines right now, having ongoing treatment, or waiting on any test results?"
       : `Last one for ${name}: ${be} ${subject} taking any medicines right now, having ongoing treatment, or waiting on any test results?`;
+  }
+  if (period.kind === "ages") {
+    // Calendar years help people place things ("around 2006 to 2010").
+    const { from, to, untilNow, years } = period;
+    const around = untilNow
+      ? `since around ${years.from}`
+      : `around ${years.from} to ${years.to}`;
+    const ask = self
+      ? "Anything health-related come to mind, big or small?"
+      : "Anything health-related, big or small?";
+    if (from === 0) {
+      const upTo = untilNow ? "up to now" : `up to age ${to}`;
+      return self
+        ? `Let's start with your early years, ${upTo}, ${around}. ${ask}`
+        : `Let's start with ${name}'s early years, ${upTo}, ${around}. ${ask}`;
+    }
+    const who = self ? "you were" : `${name} was`;
+    return untilNow
+      ? `What about from age ${from} until now, ${around}? ${ask}`
+      : `What about when ${who} ${from} to ${to}, ${around}? ${ask}`;
   }
   const whose = self ? "your" : `${name}'s`;
   return `What about ${whose} ${period.decade}s? Anything health-related, big or small?`;
@@ -464,6 +491,8 @@ export const reviewCopy = {
     // "Your 20s", "Her 60s"
     decade: (possessive: string, decade: number) =>
       `${capitalise(possessive)} ${decade}s`,
+    // "Ages 26–30", "Ages 41 to now"
+    ages: agesLabel,
   },
   nothing: "Nothing to declare",
   needsDetail: "Needs one detail",

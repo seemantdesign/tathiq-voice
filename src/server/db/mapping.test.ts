@@ -7,7 +7,12 @@ import { rowsToState, stateToRows } from "./mapping";
 const { chat } = copy;
 const answer = (state: FlowState, ...texts: string[]) =>
   texts.reduce((s, text) => answerStep(s, { text }), state);
-const start = () => answer(createInitialState(), chat.consent.agree);
+// Written for decades; saving works the same for either style.
+const start = () =>
+  answer(
+    { ...createInitialState(), periodStyle: "decades" },
+    chat.consent.agree,
+  );
 const endPeriod = (state: FlowState) =>
   answerStep(state, { text: "x", action: "end-period" });
 

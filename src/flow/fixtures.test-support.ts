@@ -2,7 +2,8 @@ import { createInitialState } from "./engine";
 import { periodsForAge } from "./periods";
 import type { Finding, FlowState, Person } from "./types";
 
-// Small builders for tests of the review screen and the declaration.
+// Small builders for tests of the review screen and the declaration. They use decades,
+// which older saved conversations still have; the new age ranges have their own tests.
 
 export function person(over: Partial<Person> & { id: string }): Person {
   const ageYears = over.ageYears ?? 34;
@@ -11,7 +12,7 @@ export function person(over: Partial<Person> & { id: string }): Person {
     name: null,
     ageYears,
     gender: "Female",
-    periods: periodsForAge(ageYears),
+    periods: periodsForAge(ageYears, "decades"),
     ...over,
   };
 }
@@ -34,6 +35,7 @@ export function reviewState(people: Person[], findings: Finding[]): FlowState {
     phase: "done",
     people,
     findings,
+    periodStyle: "decades",
     nextId: 100,
   };
 }

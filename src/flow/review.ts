@@ -135,7 +135,12 @@ export function reviseFinding(
   if (!finding || !person || !fields.condition) return state;
   const movedTo =
     fields.when !== finding.when
-      ? periodKeyForWhen(fields.when, person.ageYears, thisYear)
+      ? periodKeyForWhen(
+          fields.when,
+          person.ageYears,
+          thisYear,
+          state.periodStyle,
+        )
       : null;
   return updateFinding(state, id, (item) =>
     withoutEmpty({

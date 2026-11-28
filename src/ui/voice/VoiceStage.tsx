@@ -70,6 +70,7 @@ export function VoiceStage({
           phase={voice.phase}
           small={current === "voice-transcript"}
           muted={voice.muted}
+          level={voice.voiceLevel}
         />
         {!chosen ? (
           <LanguagePicker started={started} onChoose={voice.chooseLanguage} />
@@ -81,7 +82,10 @@ export function VoiceStage({
                   ? failed.status === "not-sent"
                     ? copy.chat.thinking.notSent
                     : copy.chat.thinking.noReply
-                  : voice.phase !== "choose" && copy.voice.states[voice.phase]}
+                  : voice.processing
+                    ? copy.voice.states.gotIt
+                    : voice.phase !== "choose" &&
+                      copy.voice.states[voice.phase]}
               </p>
               <p className={styles.caption}>{voice.caption}</p>
               {failed && (

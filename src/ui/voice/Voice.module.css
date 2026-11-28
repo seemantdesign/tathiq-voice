@@ -76,7 +76,10 @@
   margin-top: auto;
   width: var(--orb-size);
   height: var(--orb-size);
+  /* Grows a little with the person's voice while listening (--orb-voice, 0 to 1). */
+  transform: scale(calc(1 + var(--orb-voice, 0) * var(--scale-voice)));
   transition:
+    transform var(--duration-level) linear,
     width var(--duration-mode) var(--ease-mode),
     height var(--duration-mode) var(--ease-mode),
     opacity var(--duration-mode) var(--ease-mode);
@@ -501,5 +504,9 @@
 
   .orb i {
     animation: none !important;
+  }
+
+  .orb {
+    transform: none;
   }
 }

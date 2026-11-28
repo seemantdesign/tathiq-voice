@@ -77,6 +77,9 @@ export function useVoice({
   const [said, setSaid] = useState("");
   const [heard, setHeard] = useState("");
   const [processing, setProcessing] = useState(false);
+  // How loud the person is, updated ten times a second. Kept out of state so the
+  // whole chat doesn't redraw; the orb reads it on each animation frame.
+  const voiceLevel = useRef(0);
   const [problem, setProblem] = useState<VoiceProblem | null>(null);
   // Counts turns that weren't sent (nothing understood, or the send was refused),
   // so the microphone opens again instead of staying silently closed.
@@ -139,6 +142,9 @@ export function useVoice({
     if (!listening || !language) return;
     const listener = createListener(input, language, {
       onHeard: setHeard,
+      onLevel: (loudness) => {
+        voiceLevel.current = loudness;
+      },
       onProcessing: () => setProcessing(true),
       onTurn: (text) => {
         setProcessing(false);
@@ -157,6 +163,7 @@ export function useVoice({
     listener.start();
     return () => {
       listener.stop();
+      voiceLevel.current = 0;
       // A turn dropped mid-transcription mustn't leave the orb "Thinking".
       setProcessing(false);
     };
@@ -184,6 +191,9 @@ export function useVoice({
     // What Tathiq is saying, the words heard so far, or what Tathiq last said.
     caption: speaking ? toSay : phase === "listening" && heard ? heard : said,
     problem,
+    // The pause ended and the turn is being turned into text.
+    processing,
+    voiceLevel,
     // The tap that chooses a language also lets the browser speak.
     chooseLanguage: (chosen: SpeechLanguage) => {
       unlockSpeech(output);

@@ -12,8 +12,10 @@ export type ListenerEvents = {
   // The finished turn, after about 2 seconds of quiet. Sent like a typed answer.
   // It can be empty (nothing understood), and the page then listens again.
   onTurn: (text: string) => void;
-  // A turn is being turned into text (Wispr Flow only).
+  // A turn is being turned into text (recorded turns only).
   onProcessing: () => void;
+  // How loud the person is right now, 0 to 1 (recorded turns only).
+  onLevel: (loudness: number) => void;
   onProblem: (problem: VoiceProblem) => void;
 };
 

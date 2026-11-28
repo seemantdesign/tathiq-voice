@@ -335,6 +335,8 @@
   --scale-speak: 1.1;
   --scale-think: 0.94;
   --scale-orb-hidden: 0.3;
+  --scale-voice: 0.14;
+  --duration-level: 120ms;
   --duration-mode: 400ms;
   --duration-breathe: 3.6s;
   --duration-speak: 1.1s;

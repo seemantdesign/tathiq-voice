@@ -4,6 +4,21 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-28 (build) — Voice mode: showing that Tathiq hears you
+
+**Decided (Seemant, in chat):** when Wispr Flow or Sarvam listens, nothing showed that a voice was being heard, and a quiet mic never ended the turn (now fixed: speech is judged against the room's background level).
+- **The orb grows a little with the person's voice** while listening, up to 14% larger, and settles back when they stop. No growth under reduced motion.
+- **"Got it"** replaces "Listening" once the pause ends, while the answer is turned into text, then "Speaking" as Tathiq replies.
+- With the browser's own recognition, the caption already shows the words as they're heard, so the orb doesn't move with the voice there.
+
+Visual pending: built with existing tokens, plus `--scale-voice` and `--duration-level`.
+
+Questions for design:
+- Is 14% growth the right amount, or should the voice show in the rings instead, such as the core growing while the outer ring stays still?
+- With browser recognition the orb doesn't react to the voice, because the browser doesn't share the sound level. Fine, given the words appear in the caption?
+
+---
+
 ## 2026-11-28 (build) — Voice mode: Sarvam voice and Sarvam as a listening backup
 
 **Decided (Seemant, in chat):** the browser's voice sounded robotic and not right for India (on a Mac it's "Rishi"). Tathiq now speaks with Sarvam AI's Bulbul v4 Flash voice **simran_enhi_companion**, chosen from seven samples because it speaks Indian English and Hindi, so the same voice can carry Hindi replies later. For listening: **Wispr Flow first, Sarvam (saaras:v4) as backup** when Wispr has no key or fails.

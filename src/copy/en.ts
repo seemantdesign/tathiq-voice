@@ -631,6 +631,8 @@ export const voiceCopy = {
     speaking: "Speaking",
     muted: "Mic is off",
     tap: "Tap to answer",
+    // The pause ended and the answer is being turned into text.
+    gotIt: "Got it",
   },
   bar: {
     keyboard: "Type instead",

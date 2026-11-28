@@ -9,6 +9,8 @@ const MIN_SPEECH_LEVEL = 0.004;
 // The background follows a quieter moment at once, and drifts up only slowly, so
 // someone talking without pause doesn't become "background" themselves.
 const BACKGROUND_RISE = 0.01;
+// How far above the speech level counts as "fully loud" for the orb.
+const LOUD_OVER_SPEECH = 4;
 
 export type SilenceState = "waiting" | "speaking" | "done";
 
@@ -16,7 +18,11 @@ export function createSilenceDetector(silenceMs = TURN_SILENCE_MS) {
   let background: number | null = null;
   let heardSpeech = false;
   let lastSpeechAt = 0;
+  let loudness = 0;
   return {
+    // How loud the latest level was, from 0 (background) to 1 (clearly loud speech),
+    // so the page can show that it hears the person.
+    loudness: () => loudness,
     // Fed the current level and time; says whether the turn is over.
     feed(level: number, now: number): SilenceState {
       background =
@@ -26,6 +32,10 @@ export function createSilenceDetector(silenceMs = TURN_SILENCE_MS) {
       const speechLevel = Math.max(
         MIN_SPEECH_LEVEL,
         background * SPEECH_OVER_BACKGROUND,
+      );
+      loudness = Math.min(
+        1,
+        Math.max(0, (level - background) / (speechLevel * LOUD_OVER_SPEECH)),
       );
       if (level >= speechLevel) {
         heardSpeech = true;

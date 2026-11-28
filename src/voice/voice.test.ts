@@ -54,6 +54,18 @@ describe("silence detector", () => {
     expect(run(detector, repeat(0.002, 21), 700)).toBe("done");
   });
 
+  it("says how loud the person is, from background to loud", () => {
+    const detector = createSilenceDetector(2000);
+    run(detector, repeat(0.001, 5));
+    expect(detector.loudness()).toBe(0);
+    run(detector, [0.006], 500);
+    const quiet = detector.loudness();
+    run(detector, [0.5], 600);
+    expect(quiet).toBeGreaterThan(0);
+    expect(quiet).toBeLessThan(1);
+    expect(detector.loudness()).toBe(1);
+  });
+
   it("measures loudness", () => {
     expect(levelOf(new Float32Array([0, 0]))).toBe(0);
     expect(levelOf(new Float32Array([0.5, -0.5]))).toBeCloseTo(0.5);

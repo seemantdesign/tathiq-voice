@@ -139,9 +139,11 @@ export function createRecordingListener(
     timer = setInterval(() => {
       analyser.getFloatTimeDomainData(frame);
       const state = detector.feed(levelOf(frame), Date.now());
+      events.onLevel(detector.loudness());
       const tooLong = Date.now() - startedAt > maxTurnMs;
       if ((state === "done" || tooLong) && recorder?.state === "recording") {
         clearInterval(timer);
+        events.onLevel(0);
         recorder.stop();
       }
     }, LEVEL_CHECK_MS);

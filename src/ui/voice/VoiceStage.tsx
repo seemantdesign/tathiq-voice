@@ -23,6 +23,8 @@ type VoiceStageProps = {
   // The Review button, when the latest message offers it.
   review: { onReview: () => void; onAddPerson: () => void } | null;
   onChip: (chip: Chip) => void;
+  // An answer that wasn't sent, or got no reply, with the way to try again.
+  failed: { status: "not-sent" | "no-reply"; onRetry: () => void } | null;
 };
 
 const view = (voice: Voice) =>
@@ -40,6 +42,7 @@ export function VoiceStage({
   showPolicyLink,
   review,
   onChip,
+  failed,
 }: VoiceStageProps) {
   const current = view(voice);
   const inVoice = current !== "text";
@@ -65,9 +68,24 @@ export function VoiceStage({
           inVoice && (
             <div className={styles.say}>
               <p className={styles.state} role="status">
-                {voice.phase !== "choose" && copy.voice.states[voice.phase]}
+                {failed
+                  ? failed.status === "not-sent"
+                    ? copy.chat.thinking.notSent
+                    : copy.chat.thinking.noReply
+                  : voice.phase !== "choose" && copy.voice.states[voice.phase]}
               </p>
               <p className={styles.caption}>{voice.caption}</p>
+              {failed && (
+                <div className={styles.pills}>
+                  <button
+                    type="button"
+                    className={styles.pill}
+                    onClick={failed.onRetry}
+                  >
+                    {copy.chat.thinking.tryAgain}
+                  </button>
+                </div>
+              )}
               {showPolicyLink && (
                 <a
                   href={copy.links.privacy}

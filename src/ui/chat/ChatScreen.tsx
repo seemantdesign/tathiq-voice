@@ -205,6 +205,11 @@ export function ChatScreen({
                     : null
                 }
                 onChip={sendChip}
+                failed={
+                  pending && pending.status !== "sending"
+                    ? { status: pending.status, onRetry: chat.retry }
+                    : null
+                }
                 thread={
                   <Thread
                     greeting={started ? null : <StartScreen />}

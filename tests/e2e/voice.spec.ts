@@ -135,6 +135,26 @@ test("a blocked mic falls back to typing with a way to retry", async ({
   ).toBeVisible();
 });
 
+test("a reply that fails can be retried without leaving voice", async ({
+  page,
+}) => {
+  await fakeSpeech(page);
+  await startInEnglish(page);
+  // Each spoken turn starts listening again, so the whole intake can be queued.
+  for (const words of ["34", "female", "skip", "__fail__"]) {
+    await say(page, words);
+  }
+  await page.getByRole("button", { name: "I agree, let's begin" }).click();
+  const voice = page.getByRole("region", { name: "Voice conversation" });
+  await expect(
+    voice.getByText("Couldn't get a reply. Your answer is saved."),
+  ).toBeVisible();
+  await expect(voice.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Type instead" }),
+  ).toBeVisible();
+});
+
 test("no motion when reduced motion is on", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await fakeSpeech(page);

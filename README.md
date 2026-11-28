@@ -10,8 +10,8 @@ It's built on the existing Tathiq app (the guided disclosure chat, review screen
 
 - **One conversation, three views:** voice (a calm orb, a caption and three buttons), voice with the transcript, and text. They're all the same thread.
 - **No Send button in voice.** After about 2 seconds of silence, the turn is sent through the same path as a typed answer. The flow logic, the AI prompt and the saved data don't change.
-- **Speech in:** [Wispr Flow](https://wisprflow.ai) when `WISPR_API_KEY` is set. The browser records one turn, finds the pause itself, and posts 16 kHz WAV to `/api/transcribe`, which adds the key on the server. Without the key, the browser's own Web Speech API (`en-IN` or `hi-IN`) is used.
-- **Speech out:** the browser's `speechSynthesis`, in Indian English.
+- **Speech in:** [Wispr Flow](https://wisprflow.ai) when `WISPR_API_KEY` is set, with Sarvam's `saaras:v4` as its backup. The browser records one turn, finds the pause itself, and posts 16 kHz WAV to `/api/transcribe`, which adds the key on the server. With only `SARVAM_API_KEY`, Sarvam listens (turns up to 30 seconds). With neither, the browser's own Web Speech API (`en-IN` or `hi-IN`) is used.
+- **Speech out:** [Sarvam AI](https://www.sarvam.ai)'s Bulbul voice (`simran_enhi_companion`, Indian English and Hindi) when `SARVAM_API_KEY` is set, through `/api/speak`. The server only voices lines Tathiq said in that conversation, and swaps names for "your mother" (or leaves out the person's own) before text goes to Sarvam. Without the key, or if Sarvam fails, the browser's own voice reads replies.
 - **Privacy:** the microphone only opens after "I agree, let's begin" is tapped, and never while Tathiq is speaking. Browser speech and Wispr Flow both process audio on their servers, so this app doesn't claim that nothing leaves the device. Only the text of each answer is saved, and the AI still never receives names or email.
 - **Hindi:** Hindi speech is accepted. Tathiq replies in English until the Hindi prompt and evals are approved.
 
@@ -62,8 +62,9 @@ Every one is optional. Without a key, the app uses a stand-in. Stand-ins never r
 
 ## When a service is unavailable
 
-- **Wispr Flow fails or times out:** that turn switches to typing with "Couldn't hear that clearly" and a **Try voice again** button. Nothing is lost.
-- **Wispr Flow key not set:** the browser's own speech is used instead.
+- **Wispr Flow fails or times out:** Sarvam transcribes that turn instead, if its key is set. If both fail, that turn switches to typing with "Couldn't hear that clearly" and a **Try voice again** button. Nothing is lost.
+- **Wispr Flow key not set:** Sarvam listens instead, or the browser's own speech if Sarvam isn't set either.
+- **Sarvam fails or isn't set:** the browser's own voice reads that reply. It sounds robotic on many computers, but the caption and transcript are always there.
 - **Claude fails:** the existing chat shows "Couldn't get a reply. Your answer is saved." with **Try again**. The answer is already saved, so retrying is safe.
 - **No Claude key:** the scripted AI answers.
 - **Microphone blocked, or a browser that can't listen (such as Firefox):** the chat switches to typing with a clear message and a retry.
@@ -87,7 +88,7 @@ npm test
 npm run build
 ```
 
-End-to-end tests (Playwright). The voice, review, landing, privacy and error tests run with no keys. The chat and resume tests read Supabase directly, so they need `.env.local`.
+End-to-end tests (Playwright). Speech is faked in the test browser and the speech keys are blanked, so tests never call a paid service. The voice, review, landing, privacy and error tests run with no keys. The chat and resume tests read Supabase directly, so they need `.env.local`.
 
 ```bash
 npx playwright install chromium
@@ -113,5 +114,7 @@ Tables and access rules live in `supabase/migrations/`. Nothing is configured on
 
 - `src/voice/`: pure logic, with tests: silence detection, WAV encoding, what's read aloud
 - `src/ui/voice/`: the orb, voice bar, language picker, headphones hint, the three-view stage and the `useVoice` hook
-- `src/app/api/transcribe/route.ts` and `src/server/speech/wispr.ts`: the Wispr Flow route
+- `src/app/api/transcribe/route.ts`, `src/server/speech/wispr.ts` and `src/server/speech/sarvam.ts`: speech to text (Wispr first, Sarvam as backup)
+- `src/app/api/speak/route.ts`: Sarvam reads replies aloud
+- `scripts/sarvam-first-call.mjs`: one Sarvam call to check a key (`node --env-file=.env scripts/sarvam-first-call.mjs`)
 - `src/server/keyless.ts`: which stand-ins run when a key isn't set

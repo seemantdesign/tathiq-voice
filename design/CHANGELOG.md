@@ -4,6 +4,20 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-28 (build) — Voice mode: Sarvam voice and Sarvam as a listening backup
+
+**Decided (Seemant, in chat):** the browser's voice sounded robotic and not right for India (on a Mac it's "Rishi"). Tathiq now speaks with Sarvam AI's Bulbul v4 Flash voice **simran_enhi_companion**, chosen from seven samples because it speaks Indian English and Hindi, so the same voice can carry Hindi replies later. For listening: **Wispr Flow first, Sarvam (saaras:v4) as backup** when Wispr has no key or fails.
+- Replies go to Sarvam through the server (`/api/speak`), which only voices lines Tathiq said in that browser's conversation. Before consent, only the privacy note itself.
+- **Names never go to Sarvam:** a relative's name is replaced with how Tathiq refers to them when the name is skipped ("your mother"), and the person's own name is left out ("Nice to meet you."). The caption and transcript still show the names.
+- Without the Sarvam key, or if it fails, the browser's voice reads the reply as before.
+- With Sarvam as the only listening service, a turn is at most 30 seconds (Sarvam's limit for quick transcription).
+
+Questions for design:
+- **Privacy note:** Sarvam now receives the text of Tathiq's replies (health details, without names) and, as Wispr's backup, audio. This adds to the earlier speech-services question: the notice and policy need to name it. Sarvam's pages I checked don't say how long they keep data or whether it trains their models. Their commercial terms need reading before real users.
+- **Wait before speaking:** each reply now takes about 1 to 1.5 seconds to fetch before Tathiq speaks. The orb shows "Speaking" with the caption during that wait. Fine, or should it show "Thinking" until the audio starts?
+
+---
+
 ## 2026-11-28 (build) — Voice mode: talk to Tathiq
 
 **Decided (Seemant, in chat, for the Scaler x Wispr Flow "Build for Bharat" hackathon):** voice is the default way to use the disclosure chat. Reference prototype: https://claude.ai/artifact/CdeHvj6JDNBqxHT8TAP8Au. Built with existing tokens plus new voice tokens (orb sizes, bar sizes, timings) in `src/ui/tokens.css`.

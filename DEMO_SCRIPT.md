@@ -1,6 +1,6 @@
 # Tathiq Voice: 3-minute demo
 
-**Setup before you start:** Chrome on a phone or laptop, headphones on, the app open at `/start` in a fresh browser. Wear headphones so Tathiq's voice doesn't feed back into the mic. Set `WISPR_API_KEY` to show Wispr Flow; without it, the browser's own speech works the same way on screen. Keep a second tab on the landing page.
+**Setup before you start:** Chrome on a phone or laptop, headphones on, the app open at `/start` in a fresh browser. Wear headphones so Tathiq's voice doesn't feed back into the mic. Set `WISPR_API_KEY` to show Wispr Flow and `SARVAM_API_KEY` for Tathiq's natural Indian voice; without them, the browser's own speech works the same way on screen, but sounds robotic. Keep a second tab on the landing page.
 
 ---
 
@@ -27,7 +27,7 @@
 - "Skip." (for the name)
 - At "Anything health-related from growing up?": "I had my appendix out when I was eight, I think I was in hospital for two nights."
 
-**Say:** "There's no Send button. When I stop for about two seconds, my turn goes. Wispr Flow turns my speech into text, and that text goes through exactly the same pipeline as typing. The AI still never sees my name, and code, not the AI, keeps track of where we are."
+**Say:** "There's no Send button. When I stop for about two seconds, my turn goes. Wispr Flow turns my speech into text, with Sarvam as a backup, and that text goes through exactly the same pipeline as typing. Tathiq answers in an Indian voice from Sarvam. The AI still never sees my name, and code, not the AI, keeps track of where we are."
 
 **Show:** the orb breathing while it listens, dimming while it thinks, and pulsing while it speaks.
 

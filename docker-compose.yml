@@ -1,0 +1,17 @@
+# `docker compose up` starts Tathiq at http://localhost:3000 with no keys.
+# Every variable below is optional. Leave it empty and the app uses a stand-in:
+#   SUPABASE_URL      unset: answers kept in memory until the container stops
+#   ANTHROPIC_API_KEY unset: the scripted AI answers
+#   WISPR_API_KEY     unset: the browser's own speech recognition
+#   RESEND_API_KEY    unset: emailed links are off ("key not set")
+services:
+  tathiq:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      WISPR_API_KEY: ${WISPR_API_KEY:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}

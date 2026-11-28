@@ -4,7 +4,12 @@ import {
   type Listener,
   type ListenerEvents,
   type SpeechLanguage,
+  type VoiceProblem,
 } from "./listener";
+
+// A session that ends this soon after starting, again and again, isn't listening.
+const QUICK_END_MS = 1000;
+const MAX_QUICK_ENDS = 5;
 
 // The parts of the Web Speech API used here. TypeScript doesn't ship these types yet.
 type RecognitionResult = { isFinal: boolean; 0: { transcript: string } };
@@ -40,58 +45,85 @@ export function createWebSpeechListener(
 ): Listener {
   let recognition: Recognition | null = null;
   let active = false;
-  let heard = "";
+  // Android ends a session after each phrase, so words from earlier sessions in this
+  // turn are kept and joined with the current one.
+  let kept = "";
+  let current = "";
   let silence: ReturnType<typeof setTimeout> | undefined;
+  let quickEnds = 0;
+
+  const heard = () => `${kept} ${current}`.trim();
 
   const finish = () => {
     clearTimeout(silence);
-    const text = heard.trim();
+    const text = heard();
     stop();
-    if (text) events.onTurn(text);
+    // Always reported, even when empty, so the page knows to listen again.
+    events.onTurn(text);
+  };
+
+  const fail = (problem: VoiceProblem) => {
+    stop();
+    events.onProblem(problem);
   };
 
   const begin = () => {
     const Constructor = recognitionConstructor();
     if (!Constructor) {
-      events.onProblem("unsupported");
+      fail("unsupported");
       return;
     }
-    recognition = new Constructor();
-    recognition.lang = RECOGNITION_LANG[language];
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.onresult = ({ results }) => {
-      heard = Array.from(results, (result) => result[0].transcript).join(" ");
-      events.onHeard(heard.trim());
+    const startedAt = Date.now();
+    const session = new Constructor();
+    recognition = session;
+    session.lang = RECOGNITION_LANG[language];
+    session.continuous = true;
+    session.interimResults = true;
+    session.onresult = ({ results }) => {
+      quickEnds = 0;
+      current = Array.from(results, (result) => result[0].transcript).join(" ");
+      events.onHeard(heard());
       clearTimeout(silence);
       silence = setTimeout(finish, TURN_SILENCE_MS);
     };
-    recognition.onerror = ({ error }) => {
-      if (error === "not-allowed" || error === "service-not-allowed") {
-        active = false;
-        events.onProblem("denied");
-      } else if (error === "network" || error === "audio-capture") {
-        active = false;
-        events.onProblem("failed");
-      }
-      // "no-speech" and "aborted" are normal: it simply listens again.
+    session.onerror = ({ error }) => {
+      // Silence and our own stop are normal; it simply listens again.
+      if (error === "no-speech" || error === "aborted") return;
+      fail(
+        error === "not-allowed" || error === "service-not-allowed"
+          ? "denied"
+          : "failed",
+      );
     };
-    // Browsers stop on their own after a while. Until the turn ends, start again.
-    recognition.onend = () => {
-      if (active) begin();
+    // Browsers stop on their own after a while. Until the turn ends, start again,
+    // but give up if it keeps ending at once, which means it can't listen.
+    session.onend = () => {
+      if (!active) return;
+      quickEnds = Date.now() - startedAt < QUICK_END_MS ? quickEnds + 1 : 0;
+      if (quickEnds >= MAX_QUICK_ENDS) {
+        fail("failed");
+        return;
+      }
+      kept = heard();
+      current = "";
+      begin();
     };
     try {
-      recognition.start();
+      session.start();
     } catch {
-      active = false;
-      events.onProblem("failed");
+      fail("failed");
     }
   };
 
   const stop = () => {
     active = false;
     clearTimeout(silence);
-    recognition?.abort();
+    if (recognition) {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      recognition.abort();
+    }
     recognition = null;
   };
 
@@ -99,7 +131,9 @@ export function createWebSpeechListener(
     start: () => {
       if (active) return;
       active = true;
-      heard = "";
+      kept = "";
+      current = "";
+      quickEnds = 0;
       begin();
     },
     stop,

@@ -10,6 +10,7 @@ export type ListenerEvents = {
   // Words heard so far in this turn, shown as the caption.
   onHeard: (text: string) => void;
   // The finished turn, after about 2 seconds of quiet. Sent like a typed answer.
+  // It can be empty (nothing understood), and the page then listens again.
   onTurn: (text: string) => void;
   // A turn is being turned into text (Wispr Flow only).
   onProcessing: () => void;

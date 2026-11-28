@@ -65,6 +65,9 @@ export function createWisprListener(
   let context: AudioContext | null = null;
   let timer: ReturnType<typeof setInterval> | undefined;
   let active = false;
+  // Set by stop(): a turn still being transcribed then reports nothing, so a person
+  // who switched to typing never has a spoken answer sent behind their back.
+  let disposed = false;
 
   const release = () => {
     clearInterval(timer);
@@ -76,6 +79,7 @@ export function createWisprListener(
 
   const stop = () => {
     active = false;
+    disposed = true;
     if (recorder?.state === "recording") {
       recorder.onstop = null;
       recorder.stop();
@@ -87,6 +91,7 @@ export function createWisprListener(
   const start = async () => {
     if (active) return;
     active = true;
+    disposed = false;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (error) {
@@ -112,9 +117,10 @@ export function createWisprListener(
       try {
         const audio = await toWav(new Blob(chunks, { type }));
         const text = (await transcribe(audio, language)).trim();
-        if (text) events.onTurn(text);
-        else events.onProblem("failed");
+        // Empty means nothing was understood: the page simply listens again.
+        if (!disposed) events.onTurn(text);
       } catch (problem) {
+        if (disposed) return;
         events.onProblem(
           typeof problem === "string" ? (problem as VoiceProblem) : "failed",
         );
@@ -123,6 +129,8 @@ export function createWisprListener(
 
     // Levels come from an analyser, so the pause is found without any upload.
     context = new AudioContext();
+    // Safari can create it paused outside a tap, which would read every level as 0.
+    void context.resume();
     const analyser = context.createAnalyser();
     context.createMediaStreamSource(stream).connect(analyser);
     const frame = new Float32Array(analyser.fftSize);

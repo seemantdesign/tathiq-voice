@@ -86,20 +86,29 @@ test("a spoken answer is sent after the pause, like a typed one", async ({
 }) => {
   await fakeSpeech(page);
   await startInEnglish(page);
-  await page.getByRole("button", { name: "I agree, let's begin" }).click();
-  await expect
-    .poll(() => heard(page))
-    .toContain("Thank you. To begin, how old are you?");
   await say(page, "34");
-  // The stand-in only answers when listening starts, so start it again with mute.
-  await page.getByRole("button", { name: "Mute microphone" }).click();
-  await page.getByRole("button", { name: "Turn microphone on" }).click();
-  await expect.poll(() => heard(page)).toContain("Thanks. And your gender?");
+  await page.getByRole("button", { name: "I agree, let's begin" }).click();
+  await expect.poll(() => heard(page)).toContain("To begin, how old are you?");
+  // After the pause, the spoken "34" is sent and Tathiq moves on.
+  await expect.poll(() => heard(page)).toContain("And your gender?");
   await expect(page.getByRole("button", { name: "Female" })).toBeVisible();
 
   // The transcript is the same thread as the text chat.
   await page.getByRole("button", { name: "Show transcript" }).click();
   await expect(page.getByText("34", { exact: true })).toBeVisible();
+});
+
+test("after a turn with nothing understood, it listens again", async ({
+  page,
+}) => {
+  await fakeSpeech(page);
+  await startInEnglish(page);
+  // Only punctuation comes back, which isn't an answer.
+  await say(page, ".");
+  await say(page, "34");
+  await page.getByRole("button", { name: "I agree, let's begin" }).click();
+  await expect.poll(() => heard(page)).toContain("And your gender?");
+  expect(await micStarts(page)).toBe(3);
 });
 
 test("the keyboard leads to typing, and the mic leads back", async ({

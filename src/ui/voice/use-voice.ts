@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { Message } from "@/flow/types";
 import type { SpeechLanguage } from "@/voice/language";
 import { cleanSpokenTurn, unspoken } from "@/voice/speakable";
@@ -25,6 +31,11 @@ type VoiceOptions = {
   active: boolean;
   send: (text: string) => boolean;
 };
+
+function subscribeToVisibility(onChange: () => void) {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+}
 
 function createListener(
   input: VoiceInput,
@@ -58,12 +69,21 @@ export function useVoice({
   const [heard, setHeard] = useState("");
   const [processing, setProcessing] = useState(false);
   const [problem, setProblem] = useState<VoiceProblem | null>(null);
+  // Counts turns that weren't sent (nothing understood, or the send was refused),
+  // so the microphone opens again instead of staying silently closed.
+  const [retries, setRetries] = useState(0);
+  const visible = useSyncExternalStore(
+    subscribeToVisibility,
+    () => document.visibilityState === "visible",
+    () => true,
+  );
   const sendRef = useRef(send);
   useEffect(() => {
     sendRef.current = send;
   }, [send]);
 
-  const inVoice = language !== null && mode === "voice" && active;
+  // A hidden tab neither speaks nor listens.
+  const inVoice = language !== null && mode === "voice" && active && visible;
   const lastId = messages.at(-1)?.id ?? null;
   // Worked out while rendering, so the microphone can never open while Tathiq still
   // has something to say.
@@ -74,7 +94,7 @@ export function useVoice({
   useEffect(() => {
     if (!toSay) return;
     let current = true;
-    void speak(toSay).then(() => {
+    void speak(toSay, () => current).then(() => {
       if (!current) return;
       setSaid(toSay);
       setSpokenUpTo(lastId);
@@ -93,14 +113,10 @@ export function useVoice({
     if (busy) setSpokenUpTo(lastId);
   }
 
+  // Stays true while a Wispr turn is being transcribed, so that listener lives on
+  // to deliver it. Stopping it (such as switching to typing) drops the turn.
   const listening =
-    inVoice &&
-    canListen &&
-    !muted &&
-    !busy &&
-    !speaking &&
-    !processing &&
-    problem === null;
+    inVoice && canListen && !muted && !busy && !speaking && problem === null;
 
   const fallBackToText = useCallback((reason: VoiceProblem) => {
     setProcessing(false);
@@ -119,7 +135,9 @@ export function useVoice({
         setProcessing(false);
         setHeard("");
         const answer = cleanSpokenTurn(text);
-        if (answer) sendRef.current(answer);
+        if (!answer || !sendRef.current(answer)) {
+          setRetries((count) => count + 1);
+        }
       },
       onProblem: fallBackToText,
     });
@@ -128,8 +146,12 @@ export function useVoice({
       return;
     }
     listener.start();
-    return () => listener.stop();
-  }, [listening, language, input, fallBackToText]);
+    return () => {
+      listener.stop();
+      // A turn dropped mid-transcription mustn't leave the orb "Thinking".
+      setProcessing(false);
+    };
+  }, [listening, language, input, fallBackToText, retries]);
 
   const phase: VoicePhase =
     language === null

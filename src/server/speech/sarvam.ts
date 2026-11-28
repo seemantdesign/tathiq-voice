@@ -18,6 +18,7 @@ const sarvam = () =>
   }));
 
 // One reply as MP3. Replies are English for now, read with an Indian voice.
+// The text should already be readable() and have no names.
 export async function speakWithSarvam(text: string): Promise<Buffer> {
   const response = await sarvam().textToSpeech.convert({
     text,
@@ -31,10 +32,12 @@ export async function speakWithSarvam(text: string): Promise<Buffer> {
   return Buffer.from(audio, "base64");
 }
 
-// One spoken turn (16 kHz WAV, base64) to text. Only the audio and language go.
+// One spoken turn (16 kHz WAV, base64) to text. Only the audio, the language and the
+// answer chips on screen go (as key terms, so "Male" isn't heard as "Mail").
 export async function transcribeWithSarvam(
   audioBase64: string,
   language: SpeechLanguage,
+  hints: string[],
 ): Promise<string> {
   const response = await sarvam().speechToText.transcribe({
     file: {
@@ -44,6 +47,7 @@ export async function transcribeWithSarvam(
     },
     model: LISTEN_MODEL,
     language_code: language === "hi" ? "hi-IN" : "en-IN",
+    ...(hints.length ? { keyterms: hints } : {}),
   });
   return response.transcript.trim();
 }

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { copy } from "@/copy/en";
-import type { Message, Person } from "@/flow/types";
+import type { Chip, Message, Person } from "@/flow/types";
 import { createSilenceDetector, levelOf } from "./silence";
+import { editDistance, matchChip } from "./answers";
 import {
   cleanSpokenTurn,
+  readable,
   isSaidIn,
   sentences,
   unspoken,
@@ -176,5 +178,49 @@ describe("what may be voiced by a speech service", () => {
     expect(
       withoutNames(people, "Does Asha know you're recording her history?"),
     ).toBe("Does your mother know you're recording her history?");
+  });
+});
+
+describe("spoken answers to the chips on screen", () => {
+  const chip = (label: string, action: Chip["action"] = "answer"): Chip => ({
+    label,
+    action,
+  });
+  const genders = [chip("Female"), chip("Male"), chip("Other")];
+
+  it("counts a chip said aloud, as if it were tapped", () => {
+    expect(matchChip("Male.", genders)?.label).toBe("Male");
+    expect(matchChip("female", genders)?.label).toBe("Female");
+    const ends = [chip("Nothing comes to mind", "end-period")];
+    expect(matchChip("Nothing comes to my mind.", ends)?.action).toBe(
+      "end-period",
+    );
+  });
+
+  it("forgives a misheard short word", () => {
+    expect(matchChip("Mail.", genders)?.label).toBe("Male");
+    expect(matchChip("Mile", genders)?.label).toBe("Male");
+  });
+
+  it("leaves anything else as a normal answer", () => {
+    expect(matchChip("I had polio as a child", genders)).toBeNull();
+    expect(matchChip("No", [chip("Yes"), chip("No")])?.label).toBe("No");
+    expect(matchChip("Na", [chip("Yes"), chip("No")])).toBeNull();
+    expect(matchChip("", genders)).toBeNull();
+  });
+
+  it("counts letter changes", () => {
+    expect(editDistance("mail", "male")).toBe(2);
+    expect(editDistance("mile", "male")).toBe(1);
+  });
+});
+
+describe("reading aloud naturally", () => {
+  it("says decades as words", () => {
+    expect(readable("What about your 20s?")).toBe("What about your twenties?");
+    expect(readable("In your 60s and 90s")).toBe(
+      "In your sixties and nineties",
+    );
+    expect(readable("Aged 20, in 2020s")).toBe("Aged 20, in 2020s");
   });
 });

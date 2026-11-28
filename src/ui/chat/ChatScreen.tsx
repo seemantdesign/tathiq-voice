@@ -119,7 +119,8 @@ export function ChatScreen({
       state.consentVersion === copy.chat.consent.version &&
       !composerLocked(state),
     active: !gate && view === "chat" && dialog === null && !feedbackPrompt.open,
-    send: (text) => chat.send({ text }),
+    chips: state.chips,
+    send: chat.send,
   });
   // Typing starts straight away after leaving voice.
   useEffect(() => {

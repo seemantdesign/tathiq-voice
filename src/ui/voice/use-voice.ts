@@ -7,7 +7,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { Message } from "@/flow/types";
+import type { Answer, Chip, Message } from "@/flow/types";
+import { hintsFor, matchChip } from "@/voice/answers";
 import type { SpeechLanguage } from "@/voice/language";
 import { cleanSpokenTurn, unspoken } from "@/voice/speakable";
 import type { Listener, ListenerEvents, VoiceProblem } from "./listener";
@@ -35,7 +36,9 @@ type VoiceOptions = {
   canListen: boolean;
   // The chat is on screen with nothing over it.
   active: boolean;
-  send: (text: string) => boolean;
+  // The answer chips on screen. Saying one counts as tapping it.
+  chips: Chip[];
+  send: (answer: Answer) => boolean;
 };
 
 function subscribeToVisibility(onChange: () => void) {
@@ -47,10 +50,11 @@ function createListener(
   input: VoiceInput,
   language: SpeechLanguage,
   events: ListenerEvents,
+  hints: string[],
 ): Listener | null {
   if (input !== "browser") {
     return recordingSupported()
-      ? createRecordingListener(language, events, MAX_TURN_MS[input])
+      ? createRecordingListener(language, events, MAX_TURN_MS[input], hints)
       : null;
   }
   return webSpeechSupported()
@@ -67,6 +71,7 @@ export function useVoice({
   busy,
   canListen,
   active,
+  chips,
   send,
 }: VoiceOptions) {
   const [language, setLanguage] = useState<SpeechLanguage | null>(null);
@@ -90,9 +95,11 @@ export function useVoice({
     () => true,
   );
   const sendRef = useRef(send);
+  const chipsRef = useRef(chips);
   useEffect(() => {
     sendRef.current = send;
-  }, [send]);
+    chipsRef.current = chips;
+  }, [send, chips]);
 
   // A hidden tab neither speaks nor listens.
   const inVoice = language !== null && mode === "voice" && active && visible;
@@ -140,22 +147,35 @@ export function useVoice({
   // The microphone is only open while it's the person's turn to speak.
   useEffect(() => {
     if (!listening || !language) return;
-    const listener = createListener(input, language, {
-      onHeard: setHeard,
-      onLevel: (loudness) => {
-        voiceLevel.current = loudness;
+    const listener = createListener(
+      input,
+      language,
+      {
+        onHeard: setHeard,
+        onLevel: (loudness) => {
+          voiceLevel.current = loudness;
+        },
+        onProcessing: () => setProcessing(true),
+        onTurn: (text) => {
+          setProcessing(false);
+          setHeard("");
+          const answer = cleanSpokenTurn(text);
+          const chip = matchChip(answer, chipsRef.current);
+          const sent =
+            answer !== "" &&
+            sendRef.current(
+              chip
+                ? { text: chip.label, action: chip.action }
+                : { text: answer },
+            );
+          if (!sent) {
+            setRetries((count) => count + 1);
+          }
+        },
+        onProblem: fallBackToText,
       },
-      onProcessing: () => setProcessing(true),
-      onTurn: (text) => {
-        setProcessing(false);
-        setHeard("");
-        const answer = cleanSpokenTurn(text);
-        if (!answer || !sendRef.current(answer)) {
-          setRetries((count) => count + 1);
-        }
-      },
-      onProblem: fallBackToText,
-    });
+      hintsFor(chipsRef.current),
+    );
     if (!listener) {
       queueMicrotask(() => fallBackToText("unsupported"));
       return;

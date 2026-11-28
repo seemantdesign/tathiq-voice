@@ -35,11 +35,15 @@ async function toWav(blob: Blob) {
   }
 }
 
-async function transcribe(audio: string, language: SpeechLanguage) {
+async function transcribe(
+  audio: string,
+  language: SpeechLanguage,
+  hints: string[],
+) {
   const response = await fetch("/api/transcribe", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ audio, language }),
+    body: JSON.stringify({ audio, language, hints }),
   });
   const body = (await response.json().catch(() => ({}))) as {
     text?: string;
@@ -59,6 +63,8 @@ export function createRecordingListener(
   events: ListenerEvents,
   // The longest single turn the speech service accepts.
   maxTurnMs: number,
+  // The answers on screen, which help the speech service hear short words right.
+  hints: string[],
 ): Listener {
   let stream: MediaStream | null = null;
   let recorder: MediaRecorder | null = null;
@@ -116,7 +122,7 @@ export function createRecordingListener(
       events.onProcessing();
       try {
         const audio = await toWav(new Blob(chunks, { type }));
-        const text = (await transcribe(audio, language)).trim();
+        const text = (await transcribe(audio, language, hints)).trim();
         // Empty means nothing was understood: the page simply listens again.
         if (!disposed) events.onTurn(text);
       } catch (problem) {

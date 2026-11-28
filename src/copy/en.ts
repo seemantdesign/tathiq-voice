@@ -712,6 +712,7 @@ export const voiceCopy = {
     tap: "Tap to answer",
     // The pause ended and the answer is being turned into text.
     gotIt: "Got it",
+    allowMic: "Allow the microphone in your browser to talk to Tathiq",
   },
   bar: {
     keyboard: "Type instead",

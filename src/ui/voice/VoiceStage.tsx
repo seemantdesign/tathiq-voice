@@ -84,10 +84,12 @@ export function VoiceStage({
                     : copy.chat.thinking.noReply
                   : voice.processing
                     ? copy.voice.states.gotIt
-                    : showPolicyLink && voice.phase === "tap"
-                      ? copy.chat.placeholders.consent
-                      : voice.phase !== "choose" &&
-                        copy.voice.states[voice.phase]}
+                    : voice.waitingForMic
+                      ? copy.voice.states.allowMic
+                      : showPolicyLink && voice.phase === "tap"
+                        ? copy.chat.placeholders.consent
+                        : voice.phase !== "choose" &&
+                          copy.voice.states[voice.phase]}
               </p>
               <p className={styles.caption}>{voice.caption}</p>
               {failed && (

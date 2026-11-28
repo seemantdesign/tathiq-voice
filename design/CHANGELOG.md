@@ -4,6 +4,17 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-29 (build) — Asking for the microphone at a clear moment
+
+**Found in Seemant's own test:** saying "I agree" got no reminder, and after tapping it, saying "34" did nothing, while the screen said "Listening". Nothing reached the server. In a reproduction with a stand-in microphone the whole flow worked, so the likely cause is Chrome's "Allow microphone?" box. The listener before consent now asks for the mic while the privacy note is read, and until that box is answered no sound reaches the page.
+- **The mic is requested on the language tap,** so the browser's box appears at the moment someone has just chosen to speak. Nothing is recorded: the stream is closed at once.
+- **While the browser is still waiting for permission,** the label under the orb says "Allow the microphone in your browser to talk to Tathiq" instead of "Listening".
+
+Question for design:
+- If the person blocks the microphone before agreeing, nothing is said until listening really starts, which then switches to typing with "The microphone is blocked". Fine, or say it straight away?
+
+---
+
 ## 2026-11-28 (build) — After a pause: anything more, or move on?
 
 **Decided (Seemant, in chat):** when someone pauses mid-story, Tathiq takes what was said, then asks whether there's anything more or whether to move on to the next period, naming it. The conversation goes ahead from there. The 2-second pause stays.

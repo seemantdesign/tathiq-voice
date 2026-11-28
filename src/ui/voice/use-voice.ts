@@ -16,9 +16,12 @@ import type { Listener, ListenerEvents, VoiceProblem } from "./listener";
 import { speak, stopSpeaking, unlockSpeech, type VoiceOutput } from "./speaker";
 import { createWebSpeechListener, webSpeechSupported } from "./web-speech";
 import {
+  askForMicrophone,
   createRecordingListener,
   createSpeechNoticer,
   recordingSupported,
+  watchMicrophoneAccess,
+  type MicrophoneAccess,
 } from "./recorder";
 
 // Wispr Flow (with Sarvam as its backup on the server), Sarvam alone, or the browser.
@@ -92,6 +95,10 @@ export function useVoice({
   const [processing, setProcessing] = useState(false);
   // Someone spoke before agreeing, so Tathiq reminds them to tap "I agree".
   const [nudging, setNudging] = useState(false);
+  // Until the browser's "Allow microphone?" box is answered, nothing can be heard,
+  // so the page says so instead of "Listening".
+  const [micAccess, setMicAccess] = useState<MicrophoneAccess>("unknown");
+  useEffect(() => watchMicrophoneAccess(setMicAccess), []);
   // How loud the person is, updated ten times a second. Kept out of state so the
   // whole chat doesn't redraw; the orb reads it on each animation frame.
   const voiceLevel = useRef(0);
@@ -236,9 +243,13 @@ export function useVoice({
     // The pause ended and the turn is being turned into text.
     processing,
     voiceLevel,
-    // The tap that chooses a language also lets the browser speak.
+    // Waiting for the browser's microphone permission.
+    waitingForMic: (listening || noticing) && micAccess === "prompt",
+    // The tap that chooses a language also lets the browser speak, and asks for the
+    // microphone at a moment people will notice.
     chooseLanguage: (chosen: SpeechLanguage) => {
       unlockSpeech(output);
+      askForMicrophone();
       setLanguage(chosen);
     },
     toText: () => setMode("text"),

@@ -112,6 +112,38 @@ test("speaking before agreeing gets a reminder to tap, and nothing is sent", asy
   expect(sent).toEqual([]);
 });
 
+test("asks for the mic on the language tap, and says so while it waits", async ({
+  page,
+}) => {
+  await fakeSpeech(page);
+  // The browser's "Allow microphone?" box is open and hasn't been answered.
+  await page.addInitScript(() => {
+    const scope = window as unknown as { __micAsks: number };
+    scope.__micAsks = 0;
+    navigator.mediaDevices.getUserMedia = () => {
+      scope.__micAsks += 1;
+      return new Promise(() => undefined);
+    };
+    navigator.permissions.query = async () =>
+      ({
+        state: "prompt",
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as PermissionStatus;
+  });
+  await startInEnglish(page);
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __micAsks: number }).__micAsks,
+    ),
+  ).toBeGreaterThan(0);
+  await expect(
+    page
+      .getByRole("region", { name: "Voice conversation" })
+      .getByText("Allow the microphone in your browser to talk to Tathiq"),
+  ).toBeVisible();
+});
+
 test("a spoken answer is sent after the pause, like a typed one", async ({
   page,
 }) => {

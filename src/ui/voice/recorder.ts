@@ -207,3 +207,38 @@ export function createSpeechNoticer(onSpoke: () => void): Listener {
 
   return { start: () => void start(), stop };
 }
+
+// Asks the browser for the microphone straight away, from the language tap, so its
+// "Allow microphone?" box appears at a clear moment rather than later, unnoticed.
+// Nothing is recorded: the stream is closed at once.
+export function askForMicrophone() {
+  if (!recordingSupported()) return;
+  navigator.mediaDevices
+    .getUserMedia({ audio: true })
+    .then((stream) => stream.getTracks().forEach((track) => track.stop()))
+    .catch(() => undefined);
+}
+
+export type MicrophoneAccess = "granted" | "prompt" | "denied" | "unknown";
+
+// Follows whether the browser has allowed the microphone, where it can say.
+export function watchMicrophoneAccess(
+  onChange: (access: MicrophoneAccess) => void,
+) {
+  let status: PermissionStatus | null = null;
+  let stopped = false;
+  const report = () => status && onChange(status.state);
+  navigator.permissions
+    ?.query({ name: "microphone" as PermissionName })
+    .then((found) => {
+      if (stopped) return;
+      status = found;
+      status.addEventListener("change", report);
+      report();
+    })
+    .catch(() => onChange("unknown"));
+  return () => {
+    stopped = true;
+    status?.removeEventListener("change", report);
+  };
+}

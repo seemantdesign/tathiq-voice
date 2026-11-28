@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { copy } from "@/copy/en";
 import type { Chip } from "@/flow/types";
 import { ChatButton } from "@/ui/chat/ChatButton";
@@ -19,6 +19,7 @@ type VoiceStageProps = {
   thread: ReactNode;
   composer: ReactNode;
   chips: Chip[];
+  started: boolean;
   showPolicyLink: boolean;
   // The Review button, when the latest message offers it.
   review: { onReview: () => void; onAddPerson: () => void } | null;
@@ -39,6 +40,7 @@ export function VoiceStage({
   thread,
   composer,
   chips,
+  started,
   showPolicyLink,
   review,
   onChip,
@@ -48,6 +50,13 @@ export function VoiceStage({
   const inVoice = current !== "text";
   const chosen = voice.language !== null;
   const answers = chosen && voice.phase !== "thinking";
+  const micRef = useRef<HTMLButtonElement>(null);
+
+  // The button that was tapped (a language, or the composer's mic) disappears when
+  // voice starts, so focus moves to the mic instead of being lost.
+  useEffect(() => {
+    if (inVoice && chosen) micRef.current?.focus();
+  }, [inVoice, chosen]);
 
   return (
     <div className={styles.stage} data-view={current}>
@@ -63,7 +72,7 @@ export function VoiceStage({
           muted={voice.muted}
         />
         {!chosen ? (
-          <LanguagePicker onChoose={voice.chooseLanguage} />
+          <LanguagePicker started={started} onChoose={voice.chooseLanguage} />
         ) : (
           inVoice && (
             <div className={styles.say}>
@@ -136,6 +145,7 @@ export function VoiceStage({
         <div className={styles.bottomVoice} inert={!inVoice || !chosen}>
           {chosen && (
             <VoiceBar
+              micRef={micRef}
               muted={voice.muted}
               transcript={voice.transcript}
               onKeyboard={voice.toText}

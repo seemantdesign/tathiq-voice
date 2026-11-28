@@ -4,14 +4,17 @@ import styles from "./Voice.module.css";
 
 const { language: text } = copy.voice;
 
-export function LanguagePicker({
-  onChoose,
-}: {
+type LanguagePickerProps = {
+  // Once the conversation has started, the page already has its h1.
+  started: boolean;
   onChoose: (language: SpeechLanguage) => void;
-}) {
+};
+
+export function LanguagePicker({ started, onChoose }: LanguagePickerProps) {
+  const Heading = started ? "h2" : "h1";
   return (
     <div className={styles.picker}>
-      <h1 className={styles.pickerTitle}>{text.title}</h1>
+      <Heading className={styles.pickerTitle}>{text.title}</Heading>
       <div className={styles.pickerOptions}>
         {text.options.map((option) => (
           <button

@@ -198,6 +198,7 @@ export function ChatScreen({
               <VoiceStage
                 voice={voice}
                 chips={state.chips}
+                started={started}
                 showPolicyLink={state.phase === "consent"}
                 review={
                   latest?.kind === "review"

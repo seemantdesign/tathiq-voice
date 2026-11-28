@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { copy } from "@/copy/en";
 import {
   KeyboardIcon,
@@ -10,6 +11,8 @@ import styles from "./Voice.module.css";
 const { bar } = copy.voice;
 
 type VoiceBarProps = {
+  // The mic button, which takes focus whenever voice starts.
+  micRef: Ref<HTMLButtonElement>;
   muted: boolean;
   transcript: boolean;
   onKeyboard: () => void;
@@ -19,6 +22,7 @@ type VoiceBarProps = {
 
 // Three buttons and no Send: a pause ends each turn. The keyboard is the way out.
 export function VoiceBar({
+  micRef,
   muted,
   transcript,
   onKeyboard,
@@ -37,6 +41,7 @@ export function VoiceBar({
         <KeyboardIcon />
       </button>
       <button
+        ref={micRef}
         type="button"
         className={styles.micButton}
         data-muted={muted}

@@ -38,30 +38,42 @@
   grid-area: orb;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: var(--space-24);
   min-height: 0;
   padding: var(--space-16);
-  overflow: hidden;
+  /* Large text or a long caption scrolls rather than being cut off. */
+  overflow-x: hidden;
+  overflow-y: auto;
   transition:
     opacity var(--duration-mode) var(--ease-mode),
     transform var(--duration-mode) var(--ease-mode);
 }
 
 .stage[data-view="text"] .orbArea {
+  overflow: hidden;
   opacity: 0;
   transform: scale(var(--scale-orb-hidden));
 }
 
+/* Centred while it fits, and starting from the top once it doesn't. */
+.say,
+.picker {
+  margin-bottom: auto;
+}
+
 .stage[data-view="voice-transcript"] .orbArea {
-  justify-content: flex-start;
   padding-top: var(--space-12);
+}
+
+.stage[data-view="voice-transcript"] .orb {
+  margin-top: 0;
 }
 
 /* Orb */
 .orb {
   position: relative;
   flex: none;
+  margin-top: auto;
   width: var(--orb-size);
   height: var(--orb-size);
   transition:
@@ -82,8 +94,8 @@
     height: var(--orb-size);
   }
 
-  .stage[data-view="voice-transcript"] .orbArea {
-    justify-content: center;
+  .stage[data-view="voice-transcript"] .orb {
+    margin-top: auto;
   }
 }
 

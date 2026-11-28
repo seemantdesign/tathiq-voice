@@ -11,6 +11,8 @@ import { SPEECH_LANGUAGES } from "@/voice/language";
 
 // About 60 seconds of 16 kHz audio, base64-encoded, the longest turn the page records.
 const MAX_AUDIO_CHARS = 2_700_000;
+// The audio plus a little room for the rest of the JSON.
+const MAX_BODY_BYTES = MAX_AUDIO_CHARS + 1_000;
 
 const requestSchema = z.object({
   audio: z.string().min(1).max(MAX_AUDIO_CHARS),
@@ -23,6 +25,9 @@ const problem = (name: string, status: number) =>
 // The page posts one spoken turn here, so the Wispr key never reaches a browser.
 export async function POST(request: Request) {
   if (!wisprAvailable()) return problem("key-not-set", 501);
+  // Checked before reading the body, which would otherwise be read whatever its size.
+  const size = Number(request.headers.get("content-length") ?? NaN);
+  if (!(size <= MAX_BODY_BYTES)) return problem("too-large", 413);
   // Audio is only sent once this browser has agreed to the current privacy notice.
   const keyHash = await readSessionKeyHash();
   const session = keyHash ? await findSession(keyHash) : null;

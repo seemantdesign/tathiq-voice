@@ -27,6 +27,10 @@ export default defineConfig({
       CRON_SECRET: "test-cron-secret",
       // Without .env.local the tests run on the in-memory store.
       TATHIQ_KEYLESS: "1",
+      // Speech is faked in the browser, so no paid speech service is ever called,
+      // even when a key is in .env.
+      SARVAM_API_KEY: "",
+      WISPR_API_KEY: "",
     },
     command: "npm run build && npm run start",
     url: "http://localhost:3000",

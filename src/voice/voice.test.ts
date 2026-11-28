@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { copy } from "@/copy/en";
+import type { Message } from "@/flow/types";
+import { createSilenceDetector, levelOf } from "./silence";
+import { unspoken } from "./speakable";
+import { encodeWav, toBase64 } from "./wav";
+
+describe("silence detector", () => {
+  it("waits until someone has spoken", () => {
+    const detector = createSilenceDetector(2000, 0.1);
+    expect(detector.feed(0, 0)).toBe("waiting");
+    expect(detector.feed(0, 5000)).toBe("waiting");
+  });
+
+  it("ends the turn after 2 seconds of quiet", () => {
+    const detector = createSilenceDetector(2000, 0.1);
+    expect(detector.feed(0.5, 1000)).toBe("speaking");
+    expect(detector.feed(0, 2500)).toBe("speaking");
+    // Speaking again restarts the pause.
+    expect(detector.feed(0.5, 2900)).toBe("speaking");
+    expect(detector.feed(0, 4800)).toBe("speaking");
+    expect(detector.feed(0, 4900)).toBe("done");
+  });
+
+  it("measures loudness", () => {
+    expect(levelOf(new Float32Array([0, 0]))).toBe(0);
+    expect(levelOf(new Float32Array([0.5, -0.5]))).toBeCloseTo(0.5);
+  });
+});
+
+describe("WAV encoding", () => {
+  it("writes a 16 kHz mono header and clamps samples", () => {
+    const wav = encodeWav(new Float32Array([0, 1, -1, 2]));
+    const view = new DataView(wav.buffer);
+    expect(String.fromCharCode(...wav.subarray(0, 4))).toBe("RIFF");
+    expect(view.getUint32(24, true)).toBe(16_000);
+    expect(view.getUint16(22, true)).toBe(1);
+    expect(wav.length).toBe(44 + 4 * 2);
+    expect(view.getInt16(46, true)).toBe(0x7fff);
+    expect(view.getInt16(48, true)).toBe(-0x8000);
+    expect(view.getInt16(50, true)).toBe(0x7fff);
+  });
+
+  it("base64-encodes bytes", () => {
+    expect(toBase64(new Uint8Array([104, 105]))).toBe("aGk=");
+  });
+});
+
+describe("what Tathiq says aloud", () => {
+  const tathiq = (id: string, text: string): Message => ({
+    id,
+    kind: "tathiq",
+    text,
+  });
+  const messages: Message[] = [
+    { id: "m1", kind: "consent" },
+    { id: "m2", kind: "user", text: "I agree" },
+    tathiq("m3", "How old are you?"),
+    { id: "m4", kind: "user", text: "34" },
+    tathiq("m5", "Thanks."),
+    { id: "m6", kind: "divider", text: "Growing up" },
+    tathiq("m7", "Anything from childhood?"),
+  ];
+
+  it("reads only the latest line on a first look", () => {
+    expect(unspoken(messages, null)).toEqual(["Anything from childhood?"]);
+    expect(unspoken(messages.slice(0, 1), null)).toEqual([
+      copy.chat.consent.notice,
+    ]);
+  });
+
+  it("reads every reply after the last answer", () => {
+    expect(unspoken(messages, "m3")).toEqual([
+      "Thanks.",
+      "Anything from childhood?",
+    ]);
+    expect(unspoken(messages, "m7")).toEqual([]);
+  });
+
+  it("reads nothing old when the last spoken line was removed", () => {
+    expect(unspoken(messages, "gone")).toEqual([]);
+  });
+});

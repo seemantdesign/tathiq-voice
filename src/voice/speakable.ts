@@ -21,3 +21,9 @@ export function unspoken(messages: Message[], spokenUpTo: string | null) {
 
 const texts = (messages: Message[]) =>
   messages.map(spokenText).filter((text): text is string => text !== null);
+
+// Speech services add sentence punctuation ("Female."), which steps that match exact
+// answers wouldn't recognise. Typed answers are left exactly as typed.
+export function cleanSpokenTurn(text: string) {
+  return text.trim().replace(/[\s.!?,।]+$/u, "");
+}

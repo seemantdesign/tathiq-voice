@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Message } from "@/flow/types";
 import type { SpeechLanguage } from "@/voice/language";
-import { unspoken } from "@/voice/speakable";
+import { cleanSpokenTurn, unspoken } from "@/voice/speakable";
 import type { Listener, ListenerEvents, VoiceProblem } from "./listener";
 import { speak, stopSpeaking, unlockSpeech } from "./speaker";
 import { createWebSpeechListener, webSpeechSupported } from "./web-speech";
@@ -118,7 +118,8 @@ export function useVoice({
       onTurn: (text) => {
         setProcessing(false);
         setHeard("");
-        sendRef.current(text);
+        const answer = cleanSpokenTurn(text);
+        if (answer) sendRef.current(answer);
       },
       onProblem: fallBackToText,
     });

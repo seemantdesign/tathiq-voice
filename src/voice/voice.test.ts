@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { copy } from "@/copy/en";
 import type { Message } from "@/flow/types";
 import { createSilenceDetector, levelOf } from "./silence";
-import { unspoken } from "./speakable";
+import { cleanSpokenTurn, unspoken } from "./speakable";
 import { encodeWav, toBase64 } from "./wav";
 
 describe("silence detector", () => {
@@ -79,5 +79,15 @@ describe("what Tathiq says aloud", () => {
 
   it("reads only the latest line when the last spoken one was removed", () => {
     expect(unspoken(messages, "gone")).toEqual(["Anything from childhood?"]);
+  });
+});
+
+describe("spoken turns", () => {
+  it("drop the full stop a speech service adds", () => {
+    expect(cleanSpokenTurn(" Female. ")).toBe("Female");
+    expect(cleanSpokenTurn("नहीं।")).toBe("नहीं");
+    expect(cleanSpokenTurn("I had my appendix out, age 8.")).toBe(
+      "I had my appendix out, age 8",
+    );
   });
 });

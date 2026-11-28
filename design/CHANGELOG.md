@@ -4,6 +4,28 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-28 (build) — Voice mode: talk to Tathiq
+
+**Decided (Seemant, in chat, for the Scaler x Wispr Flow "Build for Bharat" hackathon):** voice is the default way to use the disclosure chat. Reference prototype: https://claude.ai/artifact/CdeHvj6JDNBqxHT8TAP8Au. Built with existing tokens plus new voice tokens (orb sizes, bar sizes, timings) in `src/ui/tokens.css`.
+- **Language first:** English or हिन्दी, before the privacy note. That tap also unlocks the browser's speech.
+- **One conversation, three views:** voice (orb, state, caption, bar with keyboard, mute and transcript), voice with transcript (orb shrinks to the top on phones; a side panel on desktop; off by default), and text (the usual thread and composer, plus a dark mic button back to voice). The keyboard button is the only way out of voice. Switching takes about 0.4s; no motion under reduced motion.
+- **No Send in voice:** a turn is sent after about 2 seconds of silence, through the same path as a typed answer, so the transcript is the text chat's thread.
+- **Consent stays a tap.** The microphone doesn't open until "I agree, let's begin" is tapped, because browser speech and Wispr Flow receive the audio. It also never listens while Tathiq is speaking.
+- **Speech in:** Wispr Flow when `WISPR_API_KEY` is set (the key stays on the server); otherwise the browser's Web Speech (en-IN or hi-IN). **Speech out:** the browser's own voice, in Indian English.
+- **Headphones hint:** "Use headphones if others are around.", once per browser, dismissible, fades after 7 seconds.
+- **Mic blocked or unsupported:** switches to typing with a message and "Try voice again".
+
+Questions for design:
+- **Answer chips in voice:** the prototype shows none, but some steps need a tap (consent, gender, "Nothing comes to mind", Review). They're shown as pills under the caption, and the privacy-policy link sits under the consent caption. Is that the right place?
+- **Hindi replies:** Hindi speech is accepted, but Tathiq replies in English until the prompt and evals are changed and approved. The voice that reads replies is Indian English even when Hindi was chosen. Ready to plan the Hindi prompt and evals?
+- **Spoken Hindi vs. chips:** a spoken "हाँ" or "महिला" doesn't match the English chips ("Yes", "Female"), so code-owned steps (age, gender, yes/no) may ask again. Should those steps learn Hindi words, or should voice ask people to tap?
+- **The privacy note doesn't mention speech services.** Google or Apple (browser speech) and Wispr Flow now receive audio. The notice, `PRIVACY_AND_CONSENT.md` and `PRIVACY_POLICY.md` need a line, and changing the notice means a new version people agree to again. Wording?
+- **The 2-second pause** may cut off slower or older speakers mid-thought. Test it with people over 45, or offer a longer pause?
+- **Language every visit:** the picker shows on every visit, because browsers only allow speech after a tap. Fine, or remember the language and ask for a single "Start" tap instead?
+- **Email links in a keyless copy:** without a database and email key, "Email me a link" says "key not set". Only affects demos and local runs.
+
+---
+
 ## 2026-11-13 (build) — Feedback form: menu, declaration and a one-time ask
 
 **Decided (Seemant, in chat):** people who arrive by word of mouth need a way to the feedback form (https://forms.gle/o7vyX7ynSYKxbezw6). Styled with existing tokens and components; visual pending.

@@ -327,6 +327,8 @@ export const chatCopy = {
     done: "Done",
     sendFailed: "Couldn't send the email. Please try again.",
     tooMany: "Too many emails sent. Please try again in an hour.",
+    keyNotSet:
+      "Email links are off on this copy of Tathiq: key not set. Your answers stay in this browser until the server restarts.",
   },
   linkSentDivider: (email: string) =>
     `Link sent to ${email}. It works for 30 days.`,

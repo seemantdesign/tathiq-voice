@@ -37,7 +37,9 @@ export type SavedSummary = {
   daysAgo: number;
 };
 
-export type Problem = "conflict" | "no-session" | "failed" | "limit";
+// "key-not-set": a feature this copy of the app has no key for, such as email links.
+export type Problem =
+  "conflict" | "no-session" | "failed" | "limit" | "key-not-set";
 
 export type SaveResult =
   { ok: true; revision: string } | { ok: false; problem: Problem };

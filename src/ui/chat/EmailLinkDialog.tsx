@@ -46,7 +46,13 @@ export function EmailLinkDialog({
     setSending(false);
     if (result.ok) setSentTo(value);
     else
-      setSendError(result.problem === "limit" ? text.tooMany : text.sendFailed);
+      setSendError(
+        result.problem === "limit"
+          ? text.tooMany
+          : result.problem === "key-not-set"
+            ? text.keyNotSet
+            : text.sendFailed,
+      );
   };
 
   return (

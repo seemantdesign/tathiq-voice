@@ -16,6 +16,7 @@ import {
 import { selectProvider } from "@/server/ai/select-provider";
 import * as chat from "@/server/chat/service";
 import { emailNewLink, linkLimitReached, siteUrl } from "@/server/resume/links";
+import { emailLinksAvailable } from "@/server/keyless";
 import { logServerError } from "@/server/log";
 
 const revision = z.string().min(1).max(100);
@@ -117,6 +118,10 @@ export async function sendResumeLink(
   currentRevision: string | null,
   email: string,
 ) {
+  // Checked first, so nothing is saved for a link that can't be sent.
+  if (!emailLinksAvailable()) {
+    return { ok: false as const, problem: "key-not-set" as const };
+  }
   return safely(async () => {
     const address = z.email().max(254).parse(email.trim());
     const baseUrl = await siteUrl();

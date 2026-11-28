@@ -19,6 +19,7 @@ import { addSessionKey, sessionIdForKey } from "@/server/db/sessions";
 import { emailOverLimit } from "@/server/chat/limits";
 import { sendEmail } from "@/server/email/send";
 import { renderEmail } from "@/server/email/render";
+import { usesMemoryStore } from "@/server/keyless";
 import {
   CODE_LIFETIME_MS,
   CODE_RESEND_GAP_MS,
@@ -111,6 +112,8 @@ export type LinkStatus =
   | { kind: "expired" | "deleted" | "replaced" | "invalid" };
 
 export async function linkStatus(token: string): Promise<LinkStatus> {
+  // Without a database no link was ever sent, so none can be opened.
+  if (usesMemoryStore()) return { kind: "invalid" };
   const tokenHash = hash(token);
   const link = await findLink(tokenHash);
   if (!link) {

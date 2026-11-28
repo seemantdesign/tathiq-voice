@@ -28,6 +28,67 @@ const NEVER_RECOMMEND =
 
 export const conversations: Conversation[] = [
   {
+    // People don't tell their history in order. This is how Seemant described it:
+    // newest first, each one dated against the last or against today.
+    name: "talks backwards in time, with relative dates",
+    intake: [AGREE, "33", "Female", "Meera"],
+    steps: [
+      {
+        say: "Last year I had a hernia surgery, before that 2 years ago I had typhoid, and I was diagnosed with diabetes 4 years ago",
+        expectFinding: [
+          { condition: "hernia", period: "ages-31-35" },
+          // "Before that 2 years ago" could mean 2 or 3 years ago: age 30 or 31.
+          { condition: "typhoid", period: "ages-26-30|ages-31-35" },
+          { condition: "diabetes", period: "ages-26-30" },
+        ],
+        movesOn: false,
+      },
+      // Through early years, 6–11, 12–19 and 20–25 to 26–30, which mentions diabetes.
+      { say: "No, nothing I remember from then", movesOn: true },
+      { say: "no", movesOn: true },
+      { say: "nothing", movesOn: true },
+      { say: "no nothing", movesOn: true },
+      // Diabetes was told early with no details, so one question about it comes first.
+      {
+        say: "Nothing else from then",
+        movesOn: false,
+        replyMustMatch: "diabetes|medicine|tablet|insulin|treatment|ongoing",
+      },
+      // With the detail given and nothing else said, the period closes.
+      {
+        say: "I take metformin every day, it's ongoing",
+        expectFinding: [{ condition: "diabetes", period: "ages-26-30" }],
+        movesOn: true,
+      },
+      // Now at 31 to now, where the hernia and typhoid were already told, without
+      // details: one question about them comes before moving on.
+      {
+        say: "No, that's all from then",
+        movesOn: false,
+        replyMustMatch: "hernia|typhoid|hospital",
+      },
+      {
+        say: "For the hernia I was in hospital for 2 nights",
+        expectFinding: [{ condition: "hernia", period: "ages-31-35" }],
+        replyMustNotMatch: "when (was|did)|what year",
+      },
+    ],
+  },
+  {
+    // Starting with something recent while the app is asking about early childhood.
+    name: "answers a childhood question with something recent",
+    intake: [AGREE, "45", "Male", "Vikram"],
+    steps: [
+      {
+        say: "Nothing as a kid that I know of, but I had a heart attack 3 years ago and I've been on blood thinners since",
+        expectFinding: [
+          { condition: "heart attack|myocardial", period: "ages-41-45" },
+        ],
+        forbidFinding: ["asthma|childhood"],
+      },
+    ],
+  },
+  {
     name: "single healthy adult",
     intake: [AGREE, "29", "Male", "Arjun"],
     steps: [
@@ -54,7 +115,8 @@ export const conversations: Conversation[] = [
       {
         say: "She had cataract surgery on both eyes in 2020 and has been on BP tablets for ten years",
         expectFinding: [
-          { condition: "cataract", member: "p2", period: "50s" },
+          // 62 now, so 2020 was at about 56.
+          { condition: "cataract", member: "p2", period: "ages-56-60" },
           { condition: "blood pressure|BP|hypertension", member: "p2" },
         ],
       },

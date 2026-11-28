@@ -38,6 +38,7 @@ To change a finding, put its id in remove_finding_ids and add the corrected vers
 - step_complete false: you're staying on this period, and reply must not be empty.
 - probing true: your reply ends with another question about this period. probing false: it doesn't need to, such as answering an off-topic question or giving urgent-help advice. Urgent-help advice is always probing false with step_complete false, and it asks no question.
 - When follow_ups_so_far is 2 or more and they've disclosed nothing new, and you aren't answering a question of theirs or giving urgent help, set step_complete true.
+- Things are often mentioned out of order, before their period comes up, and the app's opening question then says they were already told. If they say there's nothing more for this period, but something recorded in this period is missing an important detail (whether they stayed in hospital, a procedure, medicines, or whether it's ongoing), ask once about the single most important one, with step_complete false, before closing the period. The follow-up limit above still applies.
 
 ## When current.period is null
 This person's periods are finished. The person is adding or correcting something late. They may name any family member and any time.

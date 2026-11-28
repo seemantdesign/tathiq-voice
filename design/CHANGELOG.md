@@ -4,6 +4,20 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-28 (build) — Answers told out of order
+
+**Raised by Seemant:** people don't tell their history in order: "last year I had a surgery, before that 2 years ago typhoid, diabetes 4 years ago."
+- **Tested with Claude first:** it already files each one under the right age range from relative dates ("last year", "4 years ago"), even while being asked about early childhood, and says it will come back to them.
+- **The opening question now acknowledges them:** on reaching a period that already has lines, Tathiq says so: "Now, when you were 26 to 30, around 2019 to 2023. You've already told me about diabetes. Anything else from then, big or small?" Before, it asked as if nothing were known, which made people repeat themselves.
+- **Details aren't skipped:** if they say there's nothing more, but something mentioned earlier for that period is missing an important detail (hospital stay, procedure, medicines, whether it's ongoing), Claude asks once about the most important one before moving on. For example: "Before we move on, are you taking any medicines for your diabetes?"
+- **New evals:** the example above, carried through to its last period, and a recent event told during the childhood question. All 20 evals pass, and the new one passed three runs in a row.
+
+Questions for design:
+- Is "Now, when you were…" right for the acknowledging opener, or should it stay a question ("What about when you were…? You've already told me about diabetes.")?
+- With voice, a pause of 2 seconds mid-story ("…before that, um…") sends what was said so far. Tathiq handles the rest as the next answer, but it may ask about the first part in between. Longer pauses after long answers?
+
+---
+
 ## 2026-11-28 (build) — 5-year periods with calendar years
 
 **Decided (Seemant, in chat):** "smaller chunks are easier to remember and recall." Each person's history now goes **0–5, 6–11, 12–19, 20–25, 26–30, 31–35, 36–40**, and on in fives, then "right now". Seemant wrote "30–35" after "26–30"; built as **31–35** so no age falls in two periods.

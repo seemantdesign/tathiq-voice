@@ -1,0 +1,491 @@
+/* One conversation, three views: voice, voice with its transcript, and text. The
+   stage moves between them by changing its rows, so nothing reloads. */
+.stage {
+  display: grid;
+  flex: 1;
+  grid-template-areas:
+    "orb"
+    "thread"
+    "bottom";
+  grid-template-rows: minmax(0, 1fr) minmax(0, 0fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  transition: grid-template-rows var(--duration-mode) var(--ease-mode);
+}
+
+.stage[data-view="voice-transcript"] {
+  grid-template-rows: var(--orb-area-small) minmax(0, 1fr) auto;
+}
+
+.stage[data-view="text"] {
+  grid-template-rows: minmax(0, 0fr) minmax(0, 1fr) auto;
+}
+
+/* On a computer the transcript sits beside the orb instead of under it. */
+@media (min-width: 820px) {
+  .stage[data-view="voice-transcript"] {
+    grid-template-areas:
+      "orb thread"
+      "bottom thread";
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) var(--voice-panel-width);
+  }
+}
+
+.orbArea {
+  position: relative;
+  display: flex;
+  grid-area: orb;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-24);
+  min-height: 0;
+  padding: var(--space-16);
+  overflow: hidden;
+  transition:
+    opacity var(--duration-mode) var(--ease-mode),
+    transform var(--duration-mode) var(--ease-mode);
+}
+
+.stage[data-view="text"] .orbArea {
+  opacity: 0;
+  transform: scale(var(--scale-orb-hidden));
+}
+
+.stage[data-view="voice-transcript"] .orbArea {
+  justify-content: flex-start;
+  padding-top: var(--space-12);
+}
+
+/* Orb */
+.orb {
+  position: relative;
+  flex: none;
+  width: var(--orb-size);
+  height: var(--orb-size);
+  transition:
+    width var(--duration-mode) var(--ease-mode),
+    height var(--duration-mode) var(--ease-mode),
+    opacity var(--duration-mode) var(--ease-mode);
+}
+
+.orb[data-small="true"] {
+  width: var(--orb-size-small);
+  height: var(--orb-size-small);
+}
+
+/* The desktop side panel leaves room for the full-size orb. */
+@media (min-width: 820px) {
+  .orb[data-small="true"] {
+    width: var(--orb-size);
+    height: var(--orb-size);
+  }
+
+  .stage[data-view="voice-transcript"] .orbArea {
+    justify-content: center;
+  }
+}
+
+.orb[data-muted="true"] {
+  opacity: var(--opacity-muted);
+}
+
+.orb i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: var(--radius-full);
+}
+
+.ringOuter {
+  width: 100%;
+  height: 100%;
+  background: var(--accent-tint);
+}
+
+.ringMid {
+  width: var(--orb-ring-mid);
+  height: var(--orb-ring-mid);
+  background: var(--aura-peach);
+  animation-delay: var(--delay-ring-mid) !important;
+}
+
+.ringCore {
+  width: var(--orb-ring-core);
+  height: var(--orb-ring-core);
+  background: var(--aura-lilac);
+  animation-delay: var(--delay-ring-core) !important;
+}
+
+.orb[data-phase="listening"] i,
+.orb[data-phase="choose"] i {
+  animation: breathe var(--duration-breathe) ease-in-out infinite;
+}
+
+.orb[data-phase="speaking"] i {
+  animation: speak var(--duration-speak) ease-in-out infinite;
+}
+
+.orb[data-phase="thinking"] i {
+  animation: think var(--duration-think) ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(var(--scale-breathe));
+  }
+}
+
+@keyframes speak {
+  50% {
+    transform: scale(var(--scale-speak));
+  }
+}
+
+@keyframes think {
+  0%,
+  100% {
+    transform: scale(var(--scale-think));
+    opacity: var(--opacity-pressed);
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* What's happening, and the words */
+.say {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: var(--caption-measure);
+  text-align: center;
+  transition: opacity var(--duration-swap) ease-out;
+}
+
+.stage[data-view="voice-transcript"] .say {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  .stage[data-view="voice-transcript"] .say {
+    display: flex;
+  }
+}
+
+.state {
+  min-height: var(--space-16);
+  margin: 0;
+  line-height: var(--line-height-18);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-12);
+}
+
+.caption {
+  min-height: var(--caption-min-height);
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-22);
+  font-weight: var(--weight-light);
+  line-height: var(--line-height-30);
+  overflow-wrap: anywhere;
+}
+
+.policy {
+  color: var(--color-text);
+  font-size: var(--font-size-14);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.pill {
+  min-height: var(--control-height-md);
+  padding: 0 var(--space-16);
+  border: var(--border-width) solid var(--color-border-chip);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-15);
+  cursor: pointer;
+  transition: border-color var(--duration-colour);
+}
+
+.pill:hover {
+  border-color: var(--color-border-chip-hover);
+}
+
+/* Thread */
+.threadArea {
+  display: flex;
+  grid-area: thread;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  transition:
+    opacity var(--duration-mode) var(--ease-mode),
+    transform var(--duration-mode) var(--ease-mode);
+}
+
+.stage[data-view="voice"] .threadArea {
+  opacity: 0;
+  transform: translateY(var(--space-32));
+}
+
+@media (min-width: 820px) {
+  .stage[data-view="voice-transcript"] .threadArea {
+    border-left: var(--border-width) solid var(--color-border);
+  }
+}
+
+/* Bottom: the voice bar and the composer share one place and swap shape. */
+.bottom {
+  display: grid;
+  grid-area: bottom;
+  align-items: end;
+}
+
+.bottomVoice,
+.bottomText {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--duration-swap) ease-out,
+    transform var(--duration-mode) var(--ease-mode);
+}
+
+.stage[data-view="text"] .bottomVoice,
+.stage:not([data-view="text"]) .bottomText {
+  opacity: 0;
+  transform: scale(var(--press-scale));
+  pointer-events: none;
+}
+
+.stage:not([data-view="text"]) .bottomText {
+  visibility: hidden;
+  transition:
+    opacity var(--duration-swap) ease-out,
+    transform var(--duration-mode) var(--ease-mode),
+    visibility 0s var(--duration-mode);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  max-width: var(--composer-max);
+  height: var(--voice-bar-height);
+  margin: 0 auto var(--space-16);
+  padding: 0 var(--space-14);
+}
+
+.barButton,
+.micButton {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition:
+    background var(--duration-colour),
+    color var(--duration-colour),
+    transform var(--duration-press);
+}
+
+.barButton {
+  width: var(--voice-button);
+  height: var(--voice-button);
+  background: var(--surface-sunken);
+  color: var(--color-text);
+}
+
+.barButton svg {
+  width: var(--voice-icon);
+  height: var(--voice-icon);
+}
+
+.barButton:hover {
+  background: var(--surface-sunken-hover);
+}
+
+.barButton[aria-pressed="true"],
+.micButton {
+  background: var(--button-primary);
+  color: var(--color-text-inverse);
+}
+
+.micButton {
+  width: var(--voice-button-main);
+  height: var(--voice-button-main);
+}
+
+.micButton svg {
+  width: var(--voice-icon-main);
+  height: var(--voice-icon-main);
+}
+
+.micButton:hover {
+  background: var(--button-primary-hover);
+}
+
+.micButton[data-muted="true"] {
+  background: var(--surface-sunken);
+  color: var(--color-text);
+}
+
+.barButton:active,
+.micButton:active {
+  transform: scale(var(--press-scale));
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-12);
+  max-width: var(--composer-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-12) 0;
+  font-size: var(--font-size-14);
+}
+
+.problem p {
+  flex: 1 1 var(--caption-measure);
+  margin: 0;
+  line-height: var(--line-height-20);
+}
+
+/* Headphones hint */
+.hint {
+  position: absolute;
+  top: var(--space-8);
+  left: 50%;
+  z-index: var(--z-pill);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: calc(100% - var(--space-32));
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border-radius: var(--radius-full);
+  background: var(--button-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-13);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition:
+    opacity var(--duration-mode),
+    transform var(--duration-mode);
+}
+
+.hint[data-shown="false"] {
+  opacity: 0;
+  transform: translate(-50%, calc(-1 * var(--space-8)));
+  pointer-events: none;
+}
+
+.hintClose {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar);
+  height: var(--avatar);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-on-dark);
+  color: inherit;
+  cursor: pointer;
+}
+
+.hintClose svg {
+  width: var(--icon-14);
+  height: var(--icon-14);
+}
+
+/* Language picker */
+.picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  max-width: var(--caption-measure);
+  text-align: center;
+}
+
+.pickerTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-24);
+  font-weight: var(--weight-light);
+}
+
+.pickerOptions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-12);
+}
+
+.pickerOption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-120);
+  min-height: var(--control-height-lg);
+  padding: var(--space-8) var(--space-20);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--button-primary);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-size: var(--font-size-17);
+  cursor: pointer;
+  transition: background var(--duration-colour);
+}
+
+.pickerOption:hover {
+  background: var(--button-primary-hover);
+}
+
+.pickerHint {
+  font-size: var(--font-size-12);
+  opacity: var(--opacity-hint);
+}
+
+.pickerNote {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-20);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .orbArea,
+  .orb,
+  .say,
+  .threadArea,
+  .bottomVoice,
+  .bottomText,
+  .hint {
+    transition: none;
+  }
+
+  .orb i {
+    animation: none !important;
+  }
+}

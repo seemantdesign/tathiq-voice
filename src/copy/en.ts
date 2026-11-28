@@ -608,7 +608,52 @@ export const errorCopy = {
   },
 };
 
+// Voice mode: talking to Tathiq instead of typing. Replies stay in English for now.
+export const voiceCopy = {
+  region: "Voice conversation",
+  language: {
+    title: "Which language will you speak?",
+    note: "Tathiq replies in English for now. You can switch to typing at any time.",
+    speechNote:
+      "Your speech is turned into text by a speech service, then handled like typing.",
+    options: [
+      { value: "en", label: "English", lang: "en" },
+      { value: "hi", label: "हिन्दी", lang: "hi", hint: "Hindi" },
+    ],
+  },
+  states: {
+    listening: "Listening",
+    thinking: "Thinking",
+    speaking: "Speaking",
+    muted: "Mic is off",
+    tap: "Tap to answer",
+  },
+  bar: {
+    keyboard: "Type instead",
+    mute: "Mute microphone",
+    unmute: "Turn microphone on",
+    transcript: "Show transcript",
+  },
+  backToVoice: "Back to voice",
+  hint: {
+    text: "Use headphones if others are around.",
+    dismiss: "Dismiss",
+  },
+  problems: {
+    denied:
+      "The microphone is blocked, so you're typing for now. Allow it in your browser's settings, then try again.",
+    unsupported:
+      "This browser can't listen, so you're typing for now. Chrome or Safari work best.",
+    failed: "Couldn't hear that clearly, so you're typing for now.",
+    "key-not-set":
+      "Voice isn't available on this copy of Tathiq: key not set. You can type instead.",
+    limit: "Too many spoken answers this hour. You can type instead.",
+    retry: "Try voice again",
+  },
+};
+
 export const copy = {
+  voice: voiceCopy,
   chat: chatCopy,
   resume: resumeCopy,
   review: reviewCopy,

@@ -313,4 +313,33 @@
   --press-scale-subtle: 0.99;
   --arrow-nudge: 3px;
   --opacity-pressed: 0.6;
+
+  /* Voice mode */
+  --orb-size: 10rem;
+  --orb-size-small: 3.75rem;
+  --orb-ring-mid: 70%;
+  --orb-ring-core: 40%;
+  --orb-area-small: 6rem;
+  --voice-bar-height: 4.25rem;
+  --voice-button: 3.125rem;
+  --voice-button-main: 4.125rem;
+  --voice-icon: 1.375rem;
+  --voice-icon-main: 1.75rem;
+  --voice-panel-width: 22.5rem;
+  --caption-measure: 19rem;
+  --caption-min-height: 3.5rem;
+  --surface-on-dark: rgba(255, 255, 255, 0.15);
+  --opacity-muted: 0.45;
+  --opacity-hint: 0.8;
+  --scale-breathe: 1.04;
+  --scale-speak: 1.1;
+  --scale-think: 0.94;
+  --scale-orb-hidden: 0.3;
+  --duration-mode: 400ms;
+  --duration-breathe: 3.6s;
+  --duration-speak: 1.1s;
+  --duration-think: 1.8s;
+  --delay-ring-mid: 0.15s;
+  --delay-ring-core: 0.3s;
+  --ease-mode: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

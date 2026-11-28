@@ -104,3 +104,30 @@ export const DownloadIcon = () => (
     <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
   </Icon>
 );
+
+export const MicIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" />
+    <path d="M19 11a7 7 0 0 1-14 0M12 18v3" />
+  </Icon>
+);
+
+export const MicOffIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" />
+    <path d="M19 11a7 7 0 0 1-14 0M12 18v3M3.5 3.5l17 17" />
+  </Icon>
+);
+
+export const KeyboardIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <rect x="2.5" y="6" width="19" height="12" rx="2" />
+    <path d="M6.5 10h.01M10.5 10h.01M14.5 10h.01M17.5 10h.01M7.5 14h9" />
+  </Icon>
+);
+
+export const TranscriptIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M4 5h16v11H9.5L5 20v-4H4z" />
+  </Icon>
+);

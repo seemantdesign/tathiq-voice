@@ -1,5 +1,7 @@
 import "server-only";
+import { usesMemoryStore } from "@/server/keyless";
 import { db } from "./client";
+import * as memory from "./sessions-memory";
 
 // Returns how many of this kind the network has made since the given time, this one included.
 export async function recordRateEvent(
@@ -7,6 +9,8 @@ export async function recordRateEvent(
   kind: string,
   since: Date,
 ) {
+  if (usesMemoryStore())
+    return memory.recordRateEvent(networkHash, kind, since);
   const { error } = await db()
     .from("rate_events")
     .insert({ network_hash: networkHash, kind });

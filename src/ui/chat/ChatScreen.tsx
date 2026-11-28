@@ -21,7 +21,11 @@ import { StartScreen } from "./StartScreen";
 import { Thread } from "./Thread";
 import { useChat, type ChatProblem } from "./use-chat";
 import { WelcomeBack } from "./WelcomeBack";
-import { useVoice, type VoiceInput } from "@/ui/voice/use-voice";
+import {
+  useVoice,
+  type VoiceInput,
+  type VoiceOutput,
+} from "@/ui/voice/use-voice";
 import { VoiceStage } from "@/ui/voice/VoiceStage";
 import styles from "./ChatScreen.module.css";
 
@@ -46,14 +50,16 @@ type ChatScreenProps = {
   saved: SavedSummary | null;
   // The saved declaration couldn't be looked up, so "nothing saved" isn't known.
   lookupFailed: boolean;
-  // Wispr Flow when its key is set on the server, otherwise the browser's own.
+  // Which speech services have keys on the server; otherwise the browser's own.
   voiceInput: VoiceInput;
+  voiceOutput: VoiceOutput;
 };
 
 export function ChatScreen({
   saved,
   lookupFailed,
   voiceInput,
+  voiceOutput,
 }: ChatScreenProps) {
   const composerRef = useRef<ComposerHandle>(null);
   const focusComposer = useCallback(() => composerRef.current?.focus(), []);
@@ -106,6 +112,7 @@ export function ChatScreen({
 
   const voice = useVoice({
     input: voiceInput,
+    output: voiceOutput,
     messages: state.messages,
     busy: Boolean(pending),
     canListen:

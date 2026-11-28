@@ -11,17 +11,23 @@ import type { Message } from "@/flow/types";
 import type { SpeechLanguage } from "@/voice/language";
 import { cleanSpokenTurn, unspoken } from "@/voice/speakable";
 import type { Listener, ListenerEvents, VoiceProblem } from "./listener";
-import { speak, stopSpeaking, unlockSpeech } from "./speaker";
+import { speak, stopSpeaking, unlockSpeech, type VoiceOutput } from "./speaker";
 import { createWebSpeechListener, webSpeechSupported } from "./web-speech";
-import { createWisprListener, recordingSupported } from "./wispr";
+import { createRecordingListener, recordingSupported } from "./recorder";
 
-export type VoiceInput = "wispr" | "browser";
+// Wispr Flow (with Sarvam as its backup on the server), Sarvam alone, or the browser.
+export type VoiceInput = "wispr" | "sarvam" | "browser";
+export type { VoiceOutput };
+
+// The longest turn each service takes: Sarvam's quick speech-to-text stops at 30s.
+const MAX_TURN_MS = { wispr: 60_000, sarvam: 30_000 };
 export type VoiceMode = "voice" | "text";
 export type VoicePhase =
   "choose" | "listening" | "thinking" | "speaking" | "muted" | "tap";
 
 type VoiceOptions = {
   input: VoiceInput;
+  output: VoiceOutput;
   messages: Message[];
   // An answer is on its way, or waiting for Tathiq's reply.
   busy: boolean;
@@ -42,8 +48,10 @@ function createListener(
   language: SpeechLanguage,
   events: ListenerEvents,
 ): Listener | null {
-  if (input === "wispr") {
-    return recordingSupported() ? createWisprListener(language, events) : null;
+  if (input !== "browser") {
+    return recordingSupported()
+      ? createRecordingListener(language, events, MAX_TURN_MS[input])
+      : null;
   }
   return webSpeechSupported()
     ? createWebSpeechListener(language, events)
@@ -54,6 +62,7 @@ function createListener(
 // listens; every answer still goes through the chat's own send, like a typed one.
 export function useVoice({
   input,
+  output,
   messages,
   busy,
   canListen,
@@ -94,7 +103,7 @@ export function useVoice({
   useEffect(() => {
     if (!toSay) return;
     let current = true;
-    void speak(toSay, () => current).then(() => {
+    void speak(toSay, () => current, output).then(() => {
       if (!current) return;
       setSaid(toSay);
       setSpokenUpTo(lastId);
@@ -103,7 +112,7 @@ export function useVoice({
       current = false;
       stopSpeaking();
     };
-  }, [toSay, lastId]);
+  }, [toSay, lastId, output]);
 
   // Answering by tap while Tathiq talks counts as heard, so it isn't read again.
   // Updated while rendering, React's pattern for state that follows a prop.
@@ -177,7 +186,7 @@ export function useVoice({
     problem,
     // The tap that chooses a language also lets the browser speak.
     chooseLanguage: (chosen: SpeechLanguage) => {
-      unlockSpeech();
+      unlockSpeech(output);
       setLanguage(chosen);
     },
     toText: () => setMode("text"),

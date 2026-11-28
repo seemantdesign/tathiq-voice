@@ -7,8 +7,6 @@ import type {
   VoiceProblem,
 } from "./listener";
 
-// The longest single turn, which keeps the upload within the server's limit.
-const MAX_TURN_MS = 60_000;
 const LEVEL_CHECK_MS = 100;
 
 export const recordingSupported = () =>
@@ -55,10 +53,12 @@ async function transcribe(audio: string, language: SpeechLanguage) {
 }
 
 // Records one turn in the browser, notices the 2-second pause itself, then sends the
-// audio to this app's server, which passes it to Wispr Flow with the secret key.
-export function createWisprListener(
+// audio to this app's server, which passes it to Wispr Flow or Sarvam with the key.
+export function createRecordingListener(
   language: SpeechLanguage,
   events: ListenerEvents,
+  // The longest single turn the speech service accepts.
+  maxTurnMs: number,
 ): Listener {
   let stream: MediaStream | null = null;
   let recorder: MediaRecorder | null = null;
@@ -139,7 +139,7 @@ export function createWisprListener(
     timer = setInterval(() => {
       analyser.getFloatTimeDomainData(frame);
       const state = detector.feed(levelOf(frame), Date.now());
-      const tooLong = Date.now() - startedAt > MAX_TURN_MS;
+      const tooLong = Date.now() - startedAt > maxTurnMs;
       if ((state === "done" || tooLong) && recorder?.state === "recording") {
         clearInterval(timer);
         recorder.stop();

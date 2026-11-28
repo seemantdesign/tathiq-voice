@@ -117,8 +117,15 @@ function askCurrentPeriod(state: FlowState): FlowState {
     personId: person.id,
     periodKey: period.key,
   });
+  // Things already said about this period, out of order, are acknowledged.
+  const mentioned = state.findings
+    .filter(
+      (finding) =>
+        finding.personId === person.id && finding.periodKey === period.key,
+    )
+    .map(({ condition }) => condition);
   return {
-    ...say(withDivider, chat.periodQuestion(person, period)),
+    ...say(withDivider, chat.periodQuestion(person, period, mentioned)),
     phase: "period",
     followUps: 0,
     chips: endPeriodChip(chat.nothingComesToMind),

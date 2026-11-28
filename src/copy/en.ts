@@ -102,21 +102,49 @@ const refer = (name: string | null, relationship: Relationship) => {
     : `your ${relationship.toLowerCase()}`;
 };
 
-const periodQuestion = (person: Person, period: Period) => {
+// "diabetes", "hernia surgery and typhoid", "BP, asthma and a fracture". Kept as said,
+// with only an ordinary capital lowered ("Hernia" but not "BP").
+const listed = (conditions: string[]) => {
+  const words = conditions.map((condition) =>
+    /^[A-Z][a-z]/.test(condition)
+      ? condition[0].toLowerCase() + condition.slice(1)
+      : condition,
+  );
+  return words.length < 2
+    ? words.join("")
+    : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+};
+
+// What Tathiq says on reaching a period of someone's life. When something from this
+// period was already mentioned earlier (people don't tell their history in order),
+// it says so, rather than asking as if nothing were known.
+const periodQuestion = (
+  person: Person,
+  period: Period,
+  mentioned: string[] = [],
+) => {
   const self = person.relationship === null;
   const name = person.relationship
     ? refer(person.name, person.relationship)
     : "";
   const { subject, be } = pronouns(person.relationship);
-  if (period.kind === "growing-up") {
-    return self
-      ? "Let's start with when you were growing up. Anything health-related come to mind, big or small?"
-      : `Let's start with when ${name} was growing up. Anything health-related, big or small?`;
-  }
+  const told = mentioned.length
+    ? `You've already told me about ${listed(mentioned)}.`
+    : "";
+  const anythingElse = "Anything else from then, big or small?";
   if (period.kind === "right-now") {
-    return self
+    const question = self
       ? "Last one for you: are you taking any medicines right now, having ongoing treatment, or waiting on any test results?"
       : `Last one for ${name}: ${be} ${subject} taking any medicines right now, having ongoing treatment, or waiting on any test results?`;
+    return told ? `${told} ${question}` : question;
+  }
+  if (period.kind === "growing-up") {
+    const start = self
+      ? "Let's start with when you were growing up."
+      : `Let's start with when ${name} was growing up.`;
+    return told
+      ? `${start} ${told} ${anythingElse}`
+      : `${start} ${self ? "Anything health-related come to mind, big or small?" : "Anything health-related, big or small?"}`;
   }
   if (period.kind === "ages") {
     // Calendar years help people place things ("around 2006 to 2010").
@@ -129,17 +157,26 @@ const periodQuestion = (person: Person, period: Period) => {
       : "Anything health-related, big or small?";
     if (from === 0) {
       const upTo = untilNow ? "up to now" : `up to age ${to}`;
-      return self
-        ? `Let's start with your early years, ${upTo}, ${around}. ${ask}`
-        : `Let's start with ${name}'s early years, ${upTo}, ${around}. ${ask}`;
+      const start = self
+        ? `Let's start with your early years, ${upTo}, ${around}.`
+        : `Let's start with ${name}'s early years, ${upTo}, ${around}.`;
+      return told ? `${start} ${told} ${anythingElse}` : `${start} ${ask}`;
     }
     const who = self ? "you were" : `${name} was`;
+    if (told) {
+      const now = untilNow
+        ? `Now, from age ${from} until now, ${around}.`
+        : `Now, when ${who} ${from} to ${to}, ${around}.`;
+      return `${now} ${told} ${anythingElse}`;
+    }
     return untilNow
       ? `What about from age ${from} until now, ${around}? ${ask}`
       : `What about when ${who} ${from} to ${to}, ${around}? ${ask}`;
   }
   const whose = self ? "your" : `${name}'s`;
-  return `What about ${whose} ${period.decade}s? Anything health-related, big or small?`;
+  return told
+    ? `Now, ${whose} ${period.decade}s. ${told} ${anythingElse}`
+    : `What about ${whose} ${period.decade}s? Anything health-related, big or small?`;
 };
 
 export const chatCopy = {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { copy } from "@/copy/en";
-import { answerStep, createInitialState } from "./engine";
+import { answerStep, applyTurn, createInitialState } from "./engine";
+import type { Answer, FlowState, NewFinding } from "./types";
 import { keyHoldingAge, periodKeyForWhen, periodsForAge } from "./periods";
 
 const { chat } = copy;
@@ -84,5 +85,64 @@ describe("questions for age ranges", () => {
     expect(lastLine(state)).toMatchObject({
       text: `What about when you were 6 to 11, around ${born + 6} to ${born + 11}? Anything health-related come to mind, big or small?`,
     });
+  });
+});
+
+describe("answers given out of order", () => {
+  const thisYear = new Date().getFullYear();
+  const lastLine = (state: FlowState) =>
+    state.messages.findLast((message) => message.kind === "tathiq");
+  const recorded = (condition: string, periodKey: string): NewFinding => ({
+    personId: "p1",
+    periodKey,
+    condition,
+    when: "",
+    notes: "",
+    needsDetail: false,
+  });
+
+  it("acknowledges what was already said when it reaches that period", () => {
+    let state = answerStep(createInitialState(), { text: chat.consent.agree });
+    for (const text of ["33", "Female", "Meera"]) {
+      state = answerStep(state, { text });
+    }
+    // Asked about early childhood, they talk about recent years instead.
+    state = applyTurn(
+      state,
+      "Last year a hernia surgery, 2 years ago typhoid, diabetes 4 years ago",
+      {
+        reply:
+          "Noted, we'll come back to those. Anything from your early years?",
+        newFindings: [
+          recorded("Hernia surgery", "ages-31-35"),
+          recorded("Typhoid", "ages-31-35"),
+          recorded("Diabetes", "ages-26-30"),
+        ],
+        removeFindingIds: [],
+        stepComplete: false,
+        probing: true,
+      },
+    );
+    const nothing = { text: chat.nothingComesToMind, action: "end-period" };
+    const born = thisYear - 33;
+    // Early years, 6–11, 12–19 and 20–25.
+    for (let range = 0; range < 4; range++) {
+      state = answerStep(state, nothing as Answer);
+    }
+    expect(lastLine(state)).toMatchObject({
+      text: `Now, when you were 26 to 30, around ${born + 26} to ${born + 30}. You've already told me about diabetes. Anything else from then, big or small?`,
+    });
+    state = answerStep(state, nothing as Answer);
+    expect(lastLine(state)).toMatchObject({
+      text: `Now, from age 31 until now, since around ${born + 31}. You've already told me about hernia surgery and typhoid. Anything else from then, big or small?`,
+    });
+  });
+
+  it("asks as usual when nothing was said about the period yet", () => {
+    let state = answerStep(createInitialState(), { text: chat.consent.agree });
+    for (const text of ["33", "Female", "Meera"]) {
+      state = answerStep(state, { text });
+    }
+    expect(lastLine(state)?.text).not.toContain("already told me");
   });
 });

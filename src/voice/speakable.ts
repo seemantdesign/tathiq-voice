@@ -69,3 +69,22 @@ export function withoutNames(people: Person[], text: string) {
       .join(copy.chat.referTo(null, person.relationship));
   }, text);
 }
+
+const DECADES: Record<string, string> = {
+  "2": "twenties",
+  "3": "thirties",
+  "4": "forties",
+  "5": "fifties",
+  "6": "sixties",
+  "7": "seventies",
+  "8": "eighties",
+  "9": "nineties",
+};
+
+// Written so a voice reads it naturally: "your 20s" would be read as "two zeroes".
+export function readable(text: string) {
+  return text.replace(
+    /\b([2-9])0s\b/g,
+    (written, digit: string) => DECADES[digit] ?? written,
+  );
+}

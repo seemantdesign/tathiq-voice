@@ -1,5 +1,5 @@
 import { encodeWav, toBase64, WAV_RATE } from "@/voice/wav";
-import { sentences } from "@/voice/speakable";
+import { readable, sentences } from "@/voice/speakable";
 
 // Replies are read by Sarvam in a natural Indian voice when its key is set, and by
 // the browser's own voice otherwise, or whenever Sarvam can't.
@@ -137,7 +137,7 @@ export async function speak(
   if (!browserVoiceAvailable()) return;
   // Chrome stops long readings part-way without saying so, so each sentence is read
   // on its own.
-  for (const sentence of sentences(text)) {
+  for (const sentence of sentences(readable(text))) {
     if (!stillWanted()) return;
     await speakOne(sentence);
   }

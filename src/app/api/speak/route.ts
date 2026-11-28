@@ -7,7 +7,7 @@ import { loadSession } from "@/server/db/sessions";
 import { sarvamAvailable } from "@/server/keyless";
 import { logServerError } from "@/server/log";
 import { speakWithSarvam } from "@/server/speech/sarvam";
-import { isSaidIn, withoutNames } from "@/voice/speakable";
+import { isSaidIn, readable, withoutNames } from "@/voice/speakable";
 
 // Sarvam's limit for one request.
 const MAX_TEXT_LENGTH = 2500;
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   if (await speakOverLimit()) return problem("limit", 429);
 
   try {
-    const audio = await speakWithSarvam(spoken);
+    const audio = await speakWithSarvam(readable(spoken));
     return new Response(new Uint8Array(audio), {
       headers: { "content-type": "audio/mpeg", "cache-control": "no-store" },
     });

@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { copy } from "@/copy/en";
 import { composerLocked, dividerTitle, placeholderFor } from "@/flow/engine";
+import type { Chip } from "@/flow/types";
 import type { SavedSummary } from "@/server/chat/service";
 import { ChatHeader } from "./ChatHeader";
 import { Composer, type ComposerHandle } from "./Composer";
@@ -20,6 +21,8 @@ import { StartScreen } from "./StartScreen";
 import { Thread } from "./Thread";
 import { useChat, type ChatProblem } from "./use-chat";
 import { WelcomeBack } from "./WelcomeBack";
+import { useVoice, type VoiceInput } from "@/ui/voice/use-voice";
+import { VoiceStage } from "@/ui/voice/VoiceStage";
 import styles from "./ChatScreen.module.css";
 
 const { confirm, heading } = copy.chat;
@@ -43,9 +46,15 @@ type ChatScreenProps = {
   saved: SavedSummary | null;
   // The saved declaration couldn't be looked up, so "nothing saved" isn't known.
   lookupFailed: boolean;
+  // Wispr Flow when its key is set on the server, otherwise the browser's own.
+  voiceInput: VoiceInput;
 };
 
-export function ChatScreen({ saved, lookupFailed }: ChatScreenProps) {
+export function ChatScreen({
+  saved,
+  lookupFailed,
+  voiceInput,
+}: ChatScreenProps) {
   const composerRef = useRef<ComposerHandle>(null);
   const focusComposer = useCallback(() => composerRef.current?.focus(), []);
   const chat = useChat(saved, focusComposer);
@@ -94,6 +103,28 @@ export function ChatScreen({ saved, lookupFailed }: ChatScreenProps) {
     !gate && started && !state.declaredOn && dialog === null,
     Boolean(pending),
   );
+
+  const voice = useVoice({
+    input: voiceInput,
+    messages: state.messages,
+    busy: Boolean(pending),
+    canListen:
+      state.consentVersion === copy.chat.consent.version &&
+      !composerLocked(state),
+    active: !gate && view === "chat" && dialog === null && !feedbackPrompt.open,
+    send: (text) => chat.send({ text }),
+  });
+  // Typing starts straight away after leaving voice.
+  useEffect(() => {
+    if (voice.mode === "text") focusComposer();
+  }, [voice.mode, focusComposer]);
+  const latest = state.messages.at(-1);
+
+  const sendChip = (chip: Chip) =>
+    chat.send({ text: chip.label, action: chip.action });
+  const openReview = () => showView("review");
+  const addPerson = () =>
+    chat.send({ text: copy.chat.review.addSomeone, action: "add-person" });
 
   const closePanel = () => {
     setPanelOpen(false);
@@ -164,35 +195,44 @@ export function ChatScreen({ saved, lookupFailed }: ChatScreenProps) {
           ) : (
             <>
               {started && <h1 className="sr-only">{heading}</h1>}
-              <Thread
-                greeting={started ? null : <StartScreen />}
-                messages={state.messages}
-                unsaved={chat.unsaved}
+              <VoiceStage
+                voice={voice}
                 chips={state.chips}
-                pending={pending}
-                colourIndexOf={colourIndexOf}
-                titleOf={(message) => dividerTitle(state, message)}
-                onChip={(chip) =>
-                  chat.send({ text: chip.label, action: chip.action })
+                showPolicyLink={state.phase === "consent"}
+                review={
+                  latest?.kind === "review"
+                    ? { onReview: openReview, onAddPerson: addPerson }
+                    : null
                 }
-                onRetry={chat.retry}
-                onEmailLink={() => setDialog("email")}
-                onReview={() => showView("review")}
-                onAddPerson={() =>
-                  chat.send({
-                    text: copy.chat.review.addSomeone,
-                    action: "add-person",
-                  })
+                onChip={sendChip}
+                thread={
+                  <Thread
+                    greeting={started ? null : <StartScreen />}
+                    messages={state.messages}
+                    unsaved={chat.unsaved}
+                    chips={state.chips}
+                    pending={pending}
+                    colourIndexOf={colourIndexOf}
+                    titleOf={(message) => dividerTitle(state, message)}
+                    onChip={sendChip}
+                    onRetry={chat.retry}
+                    onEmailLink={() => setDialog("email")}
+                    onReview={openReview}
+                    onAddPerson={addPerson}
+                  />
                 }
-              />
-              <Composer
-                key={chat.restarts}
-                ref={composerRef}
-                placeholder={placeholderFor(state)}
-                busy={Boolean(pending)}
-                locked={composerLocked(state)}
-                onSend={(text) => chat.send({ text })}
-                onDelete={() => setDialog("delete")}
+                composer={
+                  <Composer
+                    key={chat.restarts}
+                    ref={composerRef}
+                    placeholder={placeholderFor(state)}
+                    busy={Boolean(pending)}
+                    locked={composerLocked(state)}
+                    onSend={(text) => chat.send({ text })}
+                    onDelete={() => setDialog("delete")}
+                    onVoice={voice.toVoice}
+                  />
+                }
               />
             </>
           )}

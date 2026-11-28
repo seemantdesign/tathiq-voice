@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { copy } from "@/copy/en";
 import { getSavedSummary, type SavedSummary } from "@/server/chat/service";
+import { wisprAvailable } from "@/server/keyless";
 import { logServerError } from "@/server/log";
 import { ChatLoading } from "@/ui/chat/ChatLoading";
 import { ChatScreen } from "@/ui/chat/ChatScreen";
@@ -21,7 +22,13 @@ async function SavedChat() {
     // Starting fresh is safe: the first save finds the session and reports the mismatch.
     lookupFailed = true;
   }
-  return <ChatScreen saved={saved} lookupFailed={lookupFailed} />;
+  return (
+    <ChatScreen
+      saved={saved}
+      lookupFailed={lookupFailed}
+      voiceInput={wisprAvailable() ? "wispr" : "browser"}
+    />
+  );
 }
 
 export default function StartPage() {

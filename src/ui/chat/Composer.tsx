@@ -11,7 +11,7 @@ import {
 } from "react";
 import { copy } from "@/copy/en";
 import { MAX_ANSWER_LENGTH } from "@/flow/types";
-import { LockIcon, SendIcon } from "./Icons";
+import { LockIcon, MicIcon, SendIcon } from "./Icons";
 import styles from "./Composer.module.css";
 
 const { composer: text, deleteMyData } = copy.chat;
@@ -26,6 +26,8 @@ type ComposerProps = {
   locked: boolean;
   onSend: (text: string) => boolean;
   onDelete: () => void;
+  // Back to talking, when voice mode is on.
+  onVoice?: () => void;
 };
 
 export function Composer({
@@ -35,6 +37,7 @@ export function Composer({
   locked,
   onSend,
   onDelete,
+  onVoice,
 }: ComposerProps) {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -100,6 +103,17 @@ export function Composer({
             onChange={(event) => setValue(event.target.value)}
             onKeyDown={onKeyDown}
           />
+          {onVoice && (
+            <button
+              type="button"
+              className={styles.voice}
+              aria-label={copy.voice.backToVoice}
+              title={copy.voice.backToVoice}
+              onClick={onVoice}
+            >
+              <MicIcon />
+            </button>
+          )}
           <button
             type="submit"
             className={styles.send}

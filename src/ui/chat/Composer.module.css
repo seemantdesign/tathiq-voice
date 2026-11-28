@@ -85,7 +85,8 @@
   opacity: 1;
 }
 
-.send {
+.send,
+.voice {
   display: flex;
   flex: none;
   align-items: center;
@@ -102,12 +103,19 @@
     transform var(--duration-press);
 }
 
-.send:hover {
+.send:hover,
+.voice:hover {
   background: var(--button-primary-hover);
 }
 
-.send:active {
+.send:active,
+.voice:active {
   transform: scale(var(--press-scale));
+}
+
+/* Round, to match the voice bar it returns to. */
+.voice {
+  border-radius: var(--radius-full);
 }
 
 .send[aria-disabled="true"] {
@@ -130,7 +138,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .send {
+  .send,
+  .voice {
     transition: none;
   }
 

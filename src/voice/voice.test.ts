@@ -77,7 +77,7 @@ describe("what Tathiq says aloud", () => {
     expect(unspoken(messages, "m7")).toEqual([]);
   });
 
-  it("reads nothing old when the last spoken line was removed", () => {
-    expect(unspoken(messages, "gone")).toEqual([]);
+  it("reads only the latest line when the last spoken one was removed", () => {
+    expect(unspoken(messages, "gone")).toEqual(["Anything from childhood?"]);
   });
 });

@@ -21,6 +21,7 @@
 ## 0:50–1:50 · Just talk
 
 **Do:** answer out loud and pause after each answer.
+
 - "Thirty-four." (Speech services usually write this as 34. If Tathiq asks again, say "34" or type it.)
 - "Female." (Or tap the **Female** pill, since taps still work.)
 - "Skip." (for the name)

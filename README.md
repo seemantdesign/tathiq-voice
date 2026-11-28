@@ -51,14 +51,14 @@ Then open http://localhost:3000. To use real services, copy `.env.example` to `.
 
 Every one is optional. Without a key, the app uses a stand-in, and the stand-ins refuse to run when `VERCEL_ENV=production`, so they can never serve real people.
 
-| Variable | With it | Without it |
-|---|---|---|
+| Variable                              | With it                                        | Without it                                            |
+| ------------------------------------- | ---------------------------------------------- | ----------------------------------------------------- |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Answers saved in Supabase (Mumbai) for 30 days | Answers kept in the server's memory until it restarts |
-| `ANTHROPIC_API_KEY` | Claude runs each turn of the conversation | A scripted AI answers, so the whole flow can be tried |
-| `WISPR_API_KEY` | Speech is turned into text by Wispr Flow | The browser's own speech recognition |
-| `RESEND_API_KEY` | "Email me a link" sends a resume link | The email dialog says "key not set" |
-| `AI_PROVIDER` | `claude` or `fake`, to choose explicitly | Chosen from whether `ANTHROPIC_API_KEY` is set |
-| `CRON_SECRET` | Protects the daily reminder job | The job refuses every call |
+| `ANTHROPIC_API_KEY`                   | Claude runs each turn of the conversation      | A scripted AI answers, so the whole flow can be tried |
+| `WISPR_API_KEY`                       | Speech is turned into text by Wispr Flow       | The browser's own speech recognition                  |
+| `RESEND_API_KEY`                      | "Email me a link" sends a resume link          | The email dialog says "key not set"                   |
+| `AI_PROVIDER`                         | `claude` or `fake`, to choose explicitly       | Chosen from whether `ANTHROPIC_API_KEY` is set        |
+| `CRON_SECRET`                         | Protects the daily reminder job                | The job refuses every call                            |
 
 ## When a service is unavailable
 

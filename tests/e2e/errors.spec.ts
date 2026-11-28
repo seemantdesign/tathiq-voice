@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("an unknown address shows Tathiq's own 404 page", async ({ page }) => {
   const response = await page.goto("/no-such-page");

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("has one h1 and no horizontal scroll", async ({ page }) => {
   await page.goto("/");

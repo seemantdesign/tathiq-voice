@@ -59,50 +59,52 @@ export function VoiceStage({
           small={current === "voice-transcript"}
           muted={voice.muted}
         />
-        {chosen ? (
-          <div className={styles.say}>
-            <p className={styles.state} role="status">
-              {voice.phase !== "choose" && copy.voice.states[voice.phase]}
-            </p>
-            <p className={styles.caption}>{voice.caption}</p>
-            {showPolicyLink && (
-              <a
-                href={copy.links.privacy}
-                className={styles.policy}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {copy.chat.consent.policyLink}
-                <span className="sr-only"> {copy.links.opensInNewTab}</span>
-              </a>
-            )}
-            {answers && chips.length > 0 && (
-              <div className={styles.pills}>
-                {chips.map((chip) => (
-                  <button
-                    key={chip.label}
-                    type="button"
-                    className={styles.pill}
-                    onClick={() => onChip(chip)}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
-              </div>
-            )}
-            {answers && review && (
-              <div className={styles.pills}>
-                <ChatButton onClick={review.onReview}>
-                  {copy.chat.review.button}
-                </ChatButton>
-                <ChatButton variant="ghost" onClick={review.onAddPerson}>
-                  {copy.chat.review.addSomeone}
-                </ChatButton>
-              </div>
-            )}
-          </div>
-        ) : (
+        {!chosen ? (
           <LanguagePicker onChoose={voice.chooseLanguage} />
+        ) : (
+          inVoice && (
+            <div className={styles.say}>
+              <p className={styles.state} role="status">
+                {voice.phase !== "choose" && copy.voice.states[voice.phase]}
+              </p>
+              <p className={styles.caption}>{voice.caption}</p>
+              {showPolicyLink && (
+                <a
+                  href={copy.links.privacy}
+                  className={styles.policy}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {copy.chat.consent.policyLink}
+                  <span className="sr-only"> {copy.links.opensInNewTab}</span>
+                </a>
+              )}
+              {answers && chips.length > 0 && (
+                <div className={styles.pills}>
+                  {chips.map((chip) => (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      className={styles.pill}
+                      onClick={() => onChip(chip)}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {answers && review && (
+                <div className={styles.pills}>
+                  <ChatButton onClick={review.onReview}>
+                    {copy.chat.review.button}
+                  </ChatButton>
+                  <ChatButton variant="ghost" onClick={review.onAddPerson}>
+                    {copy.chat.review.addSomeone}
+                  </ChatButton>
+                </div>
+              )}
+            </div>
+          )
         )}
       </section>
       <div

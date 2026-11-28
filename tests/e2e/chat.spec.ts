@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { savedSessionText } from "./database";
 
 const answerBox = (page: Page) => page.getByLabel("Your answer");

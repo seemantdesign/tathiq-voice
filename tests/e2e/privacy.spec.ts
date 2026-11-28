@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("the privacy policy reads in full, with nothing left to fill in", async ({
   page,

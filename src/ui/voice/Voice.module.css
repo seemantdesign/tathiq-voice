@@ -269,6 +269,8 @@
   pointer-events: none;
 }
 
+/* Hidden once faded, so the inactive one can't be reached at all. */
+.stage[data-view="text"] .bottomVoice,
 .stage:not([data-view="text"]) .bottomText {
   visibility: hidden;
   transition:

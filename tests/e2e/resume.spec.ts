@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, typingPage, type Page } from "./fixtures";
 import {
   checkCodeDirectly,
   linksFor,
@@ -92,7 +92,7 @@ test("a new device needs the emailed code, then continues", async ({
   const address = uniqueAddress("device");
   const email = await startWithLink(page, address);
 
-  const other = await (await browser.newContext()).newPage();
+  const other = await typingPage(browser);
   await other.goto(linkIn(email));
   await expect(
     other.getByText(/Enter the code we sent to de••••@tathiq\.test/),
@@ -120,7 +120,7 @@ test("five wrong codes lock it, even for the right one", async ({
 }) => {
   const address = uniqueAddress("lock");
   const email = await startWithLink(page, address);
-  const other = await (await browser.newContext()).newPage();
+  const other = await typingPage(browser);
   await other.goto(linkIn(email));
   const code = codeIn(await latestEmail(address, /Tathiq code/));
   const wrong = code === "000000" ? "111111" : "000000";
@@ -145,7 +145,7 @@ test("guesses sent all at once still count one by one, and lock the link", async
   const address = uniqueAddress("race");
   const email = await startWithLink(page, address);
   // Opening the link on another device is what sends a code to guess against.
-  const other = await (await browser.newContext()).newPage();
+  const other = await typingPage(browser);
   await other.goto(linkIn(email));
   await latestEmail(address, /Tathiq code/);
   const [link] = await linksFor(await sessionIdFor(context));
@@ -173,7 +173,7 @@ test("a new code doesn't reset the count, and 15 wrong tries end the link", asyn
   const sessionId = await sessionIdFor(context);
   await updateLinks(sessionId, { total_failed_attempts: 14 });
 
-  const other = await (await browser.newContext()).newPage();
+  const other = await typingPage(browser);
   await other.goto(linkIn(email));
   const code = codeIn(await latestEmail(address, /Tathiq code/));
   const input = other.getByLabel(/Enter the code we sent to/);
@@ -192,7 +192,7 @@ test("opening a link in a browser with another declaration says so first", async
 }) => {
   const address = uniqueAddress("other");
   const email = await startWithLink(page, address);
-  const other = await (await browser.newContext()).newPage();
+  const other = await typingPage(browser);
   await other.goto("/start");
   await log(other)
     .getByRole("button", { name: "I agree, let's begin" })
@@ -215,7 +215,7 @@ test("a newer link replaces the older one", async ({ page, browser }) => {
     .poll(() => emailsTo(address).filter((e) => /link/.test(e.subject)).length)
     .toBe(2);
 
-  const other = await (await browser.newContext()).newPage();
+  const other = await typingPage(browser);
   await other.goto(linkIn(first));
   await expect(
     other.getByText("This link was replaced by a newer one."),
@@ -235,7 +235,7 @@ test("after Delete my data, the link says the declaration was deleted", async ({
     .click();
   await expect(page.getByRole("heading", { name: "Hello" })).toBeVisible();
 
-  const other = await (await browser.newContext()).newPage();
+  const other = await typingPage(browser);
   await other.goto(linkIn(email));
   await expect(other.getByText("This declaration was deleted.")).toBeVisible();
 });
@@ -251,7 +251,7 @@ test("an expired link says the answers were deleted as promised", async ({
   const past = new Date(Date.now() - 60_000).toISOString();
   await updateLinks(sessionId, { expires_at: past });
 
-  const other = await (await browser.newContext()).newPage();
+  const other = await typingPage(browser);
   await other.goto(linkIn(email));
   await expect(
     other.getByText(

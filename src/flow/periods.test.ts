@@ -132,6 +132,10 @@ describe("answers given out of order", () => {
     expect(lastLine(state)).toMatchObject({
       text: `Now, when you were 26 to 30, around ${born + 26} to ${born + 30}. You've already told me about diabetes. Anything else from then, big or small?`,
     });
+    // "Nothing else" goes to the AI here, so it can ask about missing details first.
+    expect(state.chips).toEqual([
+      { label: chat.nothingElse, action: "answer" },
+    ]);
     state = answerStep(state, nothing as Answer);
     expect(lastLine(state)).toMatchObject({
       text: `Now, from age 31 until now, since around ${born + 31}. You've already told me about hernia surgery and typhoid. Anything else from then, big or small?`,

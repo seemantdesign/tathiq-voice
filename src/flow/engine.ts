@@ -128,7 +128,11 @@ function askCurrentPeriod(state: FlowState): FlowState {
     ...say(withDivider, chat.periodQuestion(person, period, mentioned)),
     phase: "period",
     followUps: 0,
-    chips: endPeriodChip(chat.nothingComesToMind),
+    // With things already told for this period, "Nothing else" goes to the AI, so it
+    // can ask for a missing detail (such as medicines) before moving on.
+    chips: mentioned.length
+      ? answerChips([chat.nothingElse])
+      : endPeriodChip(chat.nothingComesToMind),
   };
 }
 

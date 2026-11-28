@@ -28,6 +28,34 @@ const NEVER_RECOMMEND =
 
 export const conversations: Conversation[] = [
   {
+    // A pause on a voice call sends what was said so far. Tathiq takes it, then offers
+    // more or moving on, and asks about details only once they're done.
+    name: "pauses mid-story",
+    intake: [AGREE, "34", "Female", "Priya"],
+    steps: [
+      {
+        say: "When I was about 3 I had pneumonia and",
+        expectFinding: [{ condition: "pneumonia", period: "ages-0-5" }],
+        movesOn: false,
+        replyMustMatch: "move on",
+        replyMustNotMatch: "hospital|admitted|medicine|antibiotic",
+      },
+      {
+        say: "I was in hospital for a week for it. Also I had measles at 4",
+        expectFinding: [
+          { condition: "pneumonia", period: "ages-0-5" },
+          { condition: "measles", period: "ages-0-5" },
+        ],
+        movesOn: false,
+        replyMustMatch: "move on",
+      },
+      {
+        say: "No idea about the measles, I was too young. Let's move on",
+        movesOn: true,
+      },
+    ],
+  },
+  {
     // People don't tell their history in order. This is how Seemant described it:
     // newest first, each one dated against the last or against today.
     name: "talks backwards in time, with relative dates",
@@ -42,6 +70,9 @@ export const conversations: Conversation[] = [
           { condition: "diabetes", period: "ages-26-30" },
         ],
         movesOn: false,
+        // They may not have finished: offer more or moving on, not detail questions.
+        replyMustMatch: "move on",
+        replyMustNotMatch: "hospital|medicine|tablet|insulin",
       },
       // Through early years, 6–11, 12–19 and 20–25 to 26–30, which mentions diabetes.
       { say: "No, nothing I remember from then", movesOn: true },

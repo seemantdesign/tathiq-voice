@@ -4,6 +4,20 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-28 (build) — After a pause: anything more, or move on?
+
+**Decided (Seemant, in chat):** when someone pauses mid-story, Tathiq takes what was said, then asks whether there's anything more or whether to move on to the next period, naming it. The conversation goes ahead from there. The 2-second pause stays.
+- **After someone tells Tathiq something,** Claude confirms it in a few words and asks: "Got it, pneumonia around age 3. Anything more from then, or shall we move on to when you were 6 to 11?" It no longer jumps into detail questions that would cut the story short. A **"Move on"** chip comes with it, which can be tapped or said.
+- **Details come at the end:** when they say there's nothing more or to move on, Claude asks about anything important still missing (hospital stay, procedure, medicines, whether it's ongoing), one at a time, then moves on.
+- **Chips that end a period:** "Move on", and "Nothing else" under an opening that acknowledges earlier answers, go to Claude so it can ask for missing details first. "Nothing comes to mind" on a period with nothing told still moves on straight away.
+- **Vague times:** "in her 50s" or "as a child" spans several age ranges, so Claude uses the range holding the middle (55, or 8) and keeps the person's words.
+- **New eval:** "pauses mid-story". All 21 evals pass, and the three about this passed three runs in a row.
+
+Question for design:
+- "Move on" is a plain label. Should it name the period, such as "Move on to 6–11"? It would be clearer, but longer on a phone.
+
+---
+
 ## 2026-11-28 (build) — Answers told out of order
 
 **Raised by Seemant:** people don't tell their history in order: "last year I had a surgery, before that 2 years ago typhoid, diabetes 4 years ago."
@@ -14,7 +28,7 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 Questions for design:
 - Is "Now, when you were…" right for the acknowledging opener, or should it stay a question ("What about when you were…? You've already told me about diabetes.")?
-- With voice, a pause of 2 seconds mid-story ("…before that, um…") sends what was said so far. Tathiq handles the rest as the next answer, but it may ask about the first part in between. Longer pauses after long answers?
+- ~~With voice, a pause of 2 seconds mid-story sends what was said so far, and Tathiq may ask about the first part in between.~~ Answered below.
 
 ---
 

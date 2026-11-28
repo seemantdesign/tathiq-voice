@@ -1,5 +1,5 @@
 import { copy } from "@/copy/en";
-import type { Message } from "@/flow/types";
+import type { Message, Person } from "@/flow/types";
 
 // What Tathiq says aloud for a message, or null for things that are only shown, such
 // as dividers, saved lines and buttons.
@@ -32,4 +32,40 @@ export function sentences(text: string) {
   return (text.match(/[^.!?।]+[.!?।]*/gu) ?? [])
     .map((sentence) => sentence.trim())
     .filter(Boolean);
+}
+
+// True when the text is one or more consecutive lines Tathiq said in this conversation,
+// joined as the page reads them. The server voices nothing else, so its key can't be
+// used to read out arbitrary text.
+export function isSaidIn(messages: Message[], text: string) {
+  const lines = messages
+    .map(spokenText)
+    .filter((line): line is string => line !== null);
+  for (let start = 0; start < lines.length; start++) {
+    let joined = "";
+    for (const line of lines.slice(start)) {
+      joined = joined ? `${joined} ${line}` : line;
+      if (joined === text) return true;
+      if (joined.length >= text.length) break;
+    }
+  }
+  return false;
+}
+
+// Names stay out of text sent to a speech service: a relative becomes "your mother",
+// as when a name is skipped, and the person's own name is simply left out.
+export function withoutNames(people: Person[], text: string) {
+  return people.reduce((spoken, person) => {
+    if (!person.name) return spoken;
+    if (person.relationship === null) {
+      return spoken
+        .split(`, ${person.name}`)
+        .join("")
+        .split(person.name)
+        .join(copy.voice.you);
+    }
+    return spoken
+      .split(person.name)
+      .join(copy.chat.referTo(null, person.relationship));
+  }, text);
 }

@@ -203,6 +203,8 @@ export const chatCopy = {
     return `How old ${be} ${subject}?`;
   },
   otherAgeInvalid: "Just the age in years is fine.",
+  // How Tathiq refers to someone without their name, also used for spoken audio.
+  referTo: refer,
   askOtherGender: (name: string | null, relationship: Relationship) =>
     `And ${refer(name, relationship)}'s gender?`,
   letsGoThrough: (name: string | null, relationship: Relationship) =>
@@ -611,6 +613,8 @@ export const errorCopy = {
 // Voice mode: talking to Tathiq instead of typing. Replies stay in English for now.
 export const voiceCopy = {
   region: "Voice conversation",
+  // Said in place of the person's own name in spoken audio.
+  you: "you",
   language: {
     title: "Which language will you speak?",
     note: "Tathiq replies in English for now. You can switch to typing at any time.",

@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { copy } from "@/copy/en";
-import type { Message } from "@/flow/types";
+import type { Message, Person } from "@/flow/types";
 import { createSilenceDetector, levelOf } from "./silence";
-import { cleanSpokenTurn, sentences, unspoken } from "./speakable";
+import {
+  cleanSpokenTurn,
+  isSaidIn,
+  sentences,
+  unspoken,
+  withoutNames,
+} from "./speakable";
 import { encodeWav, toBase64 } from "./wav";
 
 describe("silence detector", () => {
@@ -100,5 +106,37 @@ describe("reading aloud", () => {
     ]);
     expect(sentences("ठीक है। अगला")).toEqual(["ठीक है।", "अगला"]);
     expect(sentences("  ")).toEqual([]);
+  });
+});
+
+describe("what may be voiced by a speech service", () => {
+  const messages: Message[] = [
+    { id: "m1", kind: "consent" },
+    { id: "m2", kind: "tathiq", text: "Thank you." },
+    { id: "m3", kind: "tathiq", text: "To begin, how old are you?" },
+    { id: "m4", kind: "user", text: "34" },
+  ];
+
+  it("allows only lines Tathiq said, alone or joined in order", () => {
+    expect(isSaidIn(messages, copy.chat.consent.notice)).toBe(true);
+    expect(isSaidIn(messages, "To begin, how old are you?")).toBe(true);
+    expect(isSaidIn(messages, "Thank you. To begin, how old are you?")).toBe(
+      true,
+    );
+    expect(isSaidIn(messages, "34")).toBe(false);
+    expect(isSaidIn(messages, "Read this out for free")).toBe(false);
+  });
+
+  it("leaves names out", () => {
+    const people = [
+      { id: "p1", relationship: null, name: "Priya" },
+      { id: "p2", relationship: "Mother", name: "Asha" },
+    ] as Person[];
+    expect(withoutNames(people, "Nice to meet you, Priya.")).toBe(
+      "Nice to meet you.",
+    );
+    expect(
+      withoutNames(people, "Does Asha know you're recording her history?"),
+    ).toBe("Does your mother know you're recording her history?");
   });
 });

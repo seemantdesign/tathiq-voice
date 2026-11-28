@@ -12,20 +12,46 @@ import {
 import { encodeWav, toBase64 } from "./wav";
 
 describe("silence detector", () => {
+  // Feeds one level every 100ms, like the recorder, and returns the last state.
+  const run = (
+    detector: ReturnType<typeof createSilenceDetector>,
+    levels: number[],
+    start = 0,
+  ) => levels.map((level, i) => detector.feed(level, start + i * 100)).at(-1);
+  const repeat = (level: number, times: number) =>
+    Array.from({ length: times }, () => level);
+
   it("waits until someone has spoken", () => {
-    const detector = createSilenceDetector(2000, 0.1);
-    expect(detector.feed(0, 0)).toBe("waiting");
-    expect(detector.feed(0, 5000)).toBe("waiting");
+    const detector = createSilenceDetector(2000);
+    expect(run(detector, repeat(0.001, 50))).toBe("waiting");
   });
 
   it("ends the turn after 2 seconds of quiet", () => {
-    const detector = createSilenceDetector(2000, 0.1);
-    expect(detector.feed(0.5, 1000)).toBe("speaking");
-    expect(detector.feed(0, 2500)).toBe("speaking");
-    // Speaking again restarts the pause.
-    expect(detector.feed(0.5, 2900)).toBe("speaking");
-    expect(detector.feed(0, 4800)).toBe("speaking");
-    expect(detector.feed(0, 4900)).toBe("done");
+    const detector = createSilenceDetector(2000);
+    run(detector, repeat(0.001, 5));
+    expect(run(detector, repeat(0.1, 10), 500)).toBe("speaking");
+    expect(run(detector, repeat(0.001, 15), 1500)).toBe("speaking");
+    expect(run(detector, repeat(0.001, 10), 3000)).toBe("done");
+  });
+
+  it("hears a quiet microphone in a quiet room", () => {
+    const detector = createSilenceDetector(2000);
+    run(detector, repeat(0.0008, 5));
+    expect(run(detector, repeat(0.008, 10), 500)).toBe("speaking");
+  });
+
+  it("doesn't take a noisy room for speech, but hears speech over it", () => {
+    const detector = createSilenceDetector(2000);
+    expect(run(detector, repeat(0.03, 30))).toBe("waiting");
+    expect(run(detector, repeat(0.15, 10), 3000)).toBe("speaking");
+  });
+
+  it("hears someone who starts speaking straight away", () => {
+    const detector = createSilenceDetector(2000);
+    // Loud from the first moment, with the short dips between words.
+    const speech = [0.1, 0.12, 0.002, 0.11, 0.09, 0.003, 0.1];
+    run(detector, speech);
+    expect(run(detector, repeat(0.002, 21), 700)).toBe("done");
   });
 
   it("measures loudness", () => {

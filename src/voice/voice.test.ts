@@ -233,7 +233,9 @@ describe("spoken answers to the chips on screen", () => {
   it("leaves anything else as a normal answer", () => {
     expect(matchChip("I had polio as a child", genders)).toBeNull();
     expect(matchChip("No", [chip("Yes"), chip("No")])?.label).toBe("No");
-    expect(matchChip("Na", [chip("Yes"), chip("No")])).toBeNull();
+    // "Na" is Hindi for no.
+    expect(matchChip("Na", [chip("Yes"), chip("No")])?.label).toBe("No");
+    expect(matchChip("Maybe later", [chip("Yes"), chip("No")])).toBeNull();
     expect(matchChip("", genders)).toBeNull();
   });
 

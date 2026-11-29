@@ -4,6 +4,7 @@
 
 - Chrome on a laptop (or phone), with headphones on so Tathiq's voice doesn't feed back into the mic.
 - Run the app with your keys in `.env`: `ANTHROPIC_API_KEY` for Claude, plus `SARVAM_API_KEY` and/or `AZURE_SPEECH_KEY` with `AZURE_SPEECH_REGION`. With Sarvam out of credit, Azure takes over by itself. `WISPR_API_KEY` is used first when set.
+- Have the Wispr Flow app installed and signed in, and try one dictation into Tathiq's answer box before recording.
 - Open `/start`. If it says **Welcome back**, tap **Start a new one**, so the demo starts clean.
 - Keep a second tab on the landing page.
 - Do one practice run first: the first reply of the day is a little slower.
@@ -46,17 +47,19 @@
 
 **Do:** tap the **declaration** button in the header and show jaundice under **Childhood (0–12)** and the appendix with its hospital stay. Close it.
 
-## 2:15–2:40 · Built not to break
+## 2:15–2:45 · Wispr Flow, and built not to break
 
-**Do:** tap the **transcript** button to show the conversation as text, then the **keyboard** button, and type one answer.
+**Do:** tap the **keyboard** button to switch to typing. Click into the answer box, switch on the Wispr Flow app and say: "I also had dengue in 2019." Let Wispr paste it, then press Enter.
 
-**Say:** "Typing is always one tap away, in the same conversation. Behind the voice, every paid service has a backup. Speech goes to Wispr Flow first, then Sarvam, then Azure, then the browser's own speech. When Sarvam ran out of credit during testing, Tathiq switched to Azure and kept talking. And `docker compose up` runs the whole app with no keys at all."
+**Say:** "On a laptop, Wispr Flow works right in the answer box: I speak, Wispr cleans it up and fills it in, and it's saved like anything else, here under my 20s. Behind Tathiq's own voice mode, every paid service has a backup: Sarvam, then Azure, then the browser's own speech, and Wispr's API slots in first once it's open to us. When Sarvam ran out of credit during testing, Tathiq switched to Azure and kept talking. And `docker compose up` runs the whole app with no keys at all."
 
-## 2:40–3:00 · Close
+**Note:** use Wispr only in the typing view. In voice mode Tathiq's own mic is already listening, so both would hear you.
+
+## 2:45–3:00 · Close
 
 **Do:** say "Nothing else" until **Review your declaration** appears, then say "Let's review it" (or tap it).
 
-**Say:** "Before anything is final, you check every line, then copy, download or print your declaration and take it to any insurer. Tathiq never recommends a plan and never shares your data with insurers. Hindi replies are next."
+**Say:** "You check every line, then copy, download or print your declaration for any insurer. Tathiq never recommends a plan or shares your data. Hindi replies are next."
 
 ---
 

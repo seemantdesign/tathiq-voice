@@ -4,6 +4,21 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-29 (build) — The voice orb is React Bits' Crystalized Ball
+
+**Decided (Seemant, in chat):** use React Bits' [Crystalized Ball](https://reactbits.dev/animations/crystalized-ball) for the orb, colour #f97316, with Seemant's settings: preset plasma, size 0.7, crackle 0.85, fill 0.5, interactive, hover strength 0.7.
+- **Added as published** (the TypeScript + CSS variant), with a CSS module in place of its global CSS, in `src/ui/voice/CrystalizedBall.tsx`. New dependency: `ogl`, the small WebGL library the ball draws with.
+- **States:** calm and slow while waiting; fast and energetic while thinking; dim when the mic is off. The colour is a token, `--orb-ball-color`.
+- **Moves with the voice (Seemant: "it should feel like someone is speaking"):** while Tathiq speaks, the ball swells, brightens, crackles and flares with each syllable of its actual voice. The loudness is measured from the Sarvam clip about 30 times a second, without changing how the audio plays. The browser's own voice can't be measured, so the ball follows a speech-like rhythm instead. While listening, it moves with the person's voice the same way, or pulses as each word is recognised with the browser's recognition. The whole orb also grows slightly with the voice.
+- **Fallbacks:** where WebGL2 isn't available, the three soft circles are shown instead. The ball stops moving under reduced motion, and pauses when it's off-screen or the tab is hidden.
+- **Theme:** built with the ball's "dark" theme, which glows like the React Bits demo. On Tathiq's light page, its "light" theme draws a deeper, more defined orange instead.
+
+Questions for design:
+- Dark theme (glowing, like the demo, but its top fades into the light page) or light theme (deeper orange, clearer edge)?
+- Hovering or tapping makes the ball react (interactive). Fine during a health conversation, or calmer without it?
+
+---
+
 ## 2026-11-29 (build) — Consent stays a tap: one prompt, no early button
 
 **Decided (Seemant, in chat):** consent stays a tap. Voice consent was considered and set aside: understanding a spoken "I agree" would send audio to a speech service before agreement, and it can be misheard (including Tathiq's own voice saying "I agree").

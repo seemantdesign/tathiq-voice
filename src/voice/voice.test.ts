@@ -3,6 +3,7 @@ import { copy } from "@/copy/en";
 import type { Chip, Message, Person } from "@/flow/types";
 import { createSilenceDetector, levelOf } from "./silence";
 import { editDistance, matchChip } from "./answers";
+import { envelopeOf, levelAt, speechLikeLevel } from "./envelope";
 import {
   cleanSpokenTurn,
   readable,
@@ -245,5 +246,36 @@ describe("reading aloud naturally", () => {
       "In your sixties and nineties",
     );
     expect(readable("Aged 20, in 2020s")).toBe("Aged 20, in 2020s");
+  });
+});
+
+describe("how loud Tathiq's voice is over time", () => {
+  it("measures each step relative to the loudest", () => {
+    // One second at 100 samples a second: quiet, then loud, then silent.
+    const samples = new Float32Array(100);
+    samples.fill(0.1, 0, 30);
+    samples.fill(0.4, 30, 60);
+    const envelope = envelopeOf(samples, 100, 10);
+    expect(envelope.length).toBe(10);
+    expect(envelope[0]).toBeCloseTo(0.25);
+    expect(envelope[4]).toBeCloseTo(1);
+    expect(envelope[8]).toBe(0);
+    expect(levelAt(envelope, 0.45, 10)).toBeCloseTo(1);
+    expect(levelAt(envelope, 5, 10)).toBe(0);
+  });
+
+  it("gives silence as all zeros", () => {
+    expect([...envelopeOf(new Float32Array(50), 100, 10)]).toEqual([
+      0, 0, 0, 0, 0,
+    ]);
+  });
+
+  it("rises and falls like speech for the browser voice", () => {
+    const levels = Array.from({ length: 40 }, (_, i) =>
+      speechLikeLevel(i * 50),
+    );
+    expect(Math.min(...levels)).toBeGreaterThanOrEqual(0.25);
+    expect(Math.max(...levels)).toBeLessThanOrEqual(1);
+    expect(Math.max(...levels) - Math.min(...levels)).toBeGreaterThan(0.4);
   });
 });

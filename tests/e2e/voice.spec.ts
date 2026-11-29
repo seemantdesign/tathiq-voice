@@ -223,10 +223,39 @@ test("a reply that fails can be retried without leaving voice", async ({
   ).toBeVisible();
 });
 
-test("no motion when reduced motion is on", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("the orb is the crystal ball where WebGL2 works", async ({ page }) => {
   await fakeSpeech(page);
   await startInEnglish(page);
-  const orb = page.locator("[data-phase] i").first();
-  await expect(orb).toHaveCSS("animation-name", "none");
+  const webgl2 = await page.evaluate(() =>
+    Boolean(document.createElement("canvas").getContext("webgl2")),
+  );
+  test.skip(!webgl2, "This test browser has no WebGL2");
+  await expect(page.locator('[data-ball="true"] canvas')).toHaveCount(1);
+});
+
+test("without WebGL2 the plain orb is used, with no motion when reduced", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // A phone without WebGL2.
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...rest: unknown[]
+    ) {
+      if (type === "webgl2") return null;
+      return (getContext as (...args: unknown[]) => unknown).call(
+        this,
+        type,
+        ...rest,
+      );
+    } as typeof getContext;
+  });
+  await fakeSpeech(page);
+  await startInEnglish(page);
+  await expect(page.locator('[data-ball="true"]')).toHaveCount(0);
+  const ring = page.locator("[data-phase] i").first();
+  await expect(ring).toHaveCSS("animation-name", "none");
 });

@@ -26,6 +26,11 @@ import {
 export type VoiceInput = "wispr" | "sarvam" | "browser";
 export type { VoiceOutput };
 
+// With the browser's recognition, how strongly and for how long a new word pulses the
+// orb.
+const WORD_PULSE = 0.8;
+const WORD_PULSE_MS = 250;
+
 // The longest turn each service takes: Sarvam's quick speech-to-text stops at 30s.
 const MAX_TURN_MS = { wispr: 60_000, sarvam: 30_000 };
 export type VoiceMode = "voice" | "text";
@@ -157,11 +162,23 @@ export function useVoice({
   // The microphone is only open while it's the person's turn to speak.
   useEffect(() => {
     if (!listening || !language) return;
+    let pulseTimer: ReturnType<typeof setTimeout> | undefined;
     const listener = createListener(
       input,
       language,
       {
-        onHeard: setHeard,
+        onHeard: (words) => {
+          setHeard(words);
+          // The browser's recognition gives words, not loudness, so each new word
+          // makes the orb pulse.
+          if (input === "browser") {
+            voiceLevel.current = WORD_PULSE;
+            clearTimeout(pulseTimer);
+            pulseTimer = setTimeout(() => {
+              voiceLevel.current = 0;
+            }, WORD_PULSE_MS);
+          }
+        },
         onLevel: (loudness) => {
           voiceLevel.current = loudness;
         },
@@ -192,6 +209,7 @@ export function useVoice({
     }
     listener.start();
     return () => {
+      clearTimeout(pulseTimer);
       listener.stop();
       voiceLevel.current = 0;
       // A turn dropped mid-transcription mustn't leave the orb "Thinking".

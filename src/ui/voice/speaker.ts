@@ -1,3 +1,4 @@
+import { envelopeOf, levelAt, speechLikeLevel } from "@/voice/envelope";
 import { encodeWav, toBase64, WAV_RATE } from "@/voice/wav";
 import { readable, sentences } from "@/voice/speakable";
 
@@ -24,6 +25,33 @@ const browserVoiceAvailable = () =>
 // played once from a tap, which the language tap does with a moment of silence.
 let player: HTMLAudioElement | null = null;
 let stopPlayback: (() => void) | null = null;
+
+// What's being said right now, for the orb: the loudness of the clip that's playing,
+// or a speech-like rhythm while the browser's own voice talks.
+let playingEnvelope: Float32Array | null = null;
+let browserTalkingSince: number | null = null;
+
+export function speakingLevel() {
+  if (playingEnvelope && player) {
+    return levelAt(playingEnvelope, player.currentTime);
+  }
+  if (browserTalkingSince !== null) {
+    return speechLikeLevel(performance.now() - browserTalkingSince);
+  }
+  return 0;
+}
+
+// Measured from the clip itself, so the audio plays exactly as normal. If it can't
+// be measured, the orb uses the speech-like rhythm instead.
+async function measure(clip: Blob) {
+  try {
+    const context = new OfflineAudioContext(1, 1, WAV_RATE);
+    const decoded = await context.decodeAudioData(await clip.arrayBuffer());
+    return envelopeOf(decoded.getChannelData(0), decoded.sampleRate);
+  } catch {
+    return null;
+  }
+}
 const silence = () =>
   `data:audio/wav;base64,${toBase64(encodeWav(new Float32Array(WAV_RATE / 10)))}`;
 
@@ -63,12 +91,16 @@ async function playFromService(text: string, stillWanted: () => boolean) {
   if (!clip || !stillWanted()) return Boolean(clip);
   player ??= new Audio();
   const audio = player;
+  const envelope = await measure(clip);
+  if (!stillWanted()) return true;
   const url = URL.createObjectURL(clip);
   try {
     return await new Promise<boolean>((resolve) => {
       let limit = setTimeout(() => finish(false), START_WAIT_MS);
       function finish(played: boolean) {
         clearTimeout(limit);
+        playingEnvelope = null;
+        browserTalkingSince = null;
         audio.onended = null;
         audio.onerror = null;
         audio.onplaying = null;
@@ -81,6 +113,9 @@ async function playFromService(text: string, stillWanted: () => boolean) {
       };
       audio.onplaying = () => {
         clearTimeout(limit);
+        if (envelope) playingEnvelope = envelope;
+        // No measurement: move in a speech-like rhythm rather than not at all.
+        else browserTalkingSince = performance.now();
         const length = Number.isFinite(audio.duration)
           ? audio.duration * 1000
           : MAX_CLIP_MS;
@@ -109,11 +144,13 @@ function speakOne(text: string): Promise<void> {
       if (settled) return;
       settled = true;
       clearTimeout(limit);
+      browserTalkingSince = null;
       resolve();
     };
     let limit = setTimeout(done, START_WAIT_MS);
     utterance.onstart = () => {
       clearTimeout(limit);
+      browserTalkingSince = performance.now();
       limit = setTimeout(
         () => {
           speechSynthesis.cancel();

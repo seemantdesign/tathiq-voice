@@ -106,6 +106,16 @@
   opacity: var(--opacity-muted);
 }
 
+/* The crystal ball draws its own states, so it doesn't fade when muted. */
+.orb[data-ball="true"][data-muted="true"] {
+  opacity: 1;
+}
+
+.ballFrame {
+  position: absolute;
+  inset: var(--orb-ball-bleed);
+}
+
 .orb i {
   position: absolute;
   inset: 0;

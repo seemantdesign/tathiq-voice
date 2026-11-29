@@ -17,6 +17,7 @@ import {
   encodeWav,
   toBase64,
   withoutTrailingBreath,
+  withoutTrailingSilence,
   withSilenceAfter,
 } from "./wav";
 
@@ -138,6 +139,19 @@ describe("WAV encoding", () => {
       expect(withoutTrailingBreath(loud)).toEqual(loud);
       const soft = clip(tone(1, 0.8), tone(0.3, 0), tone(0.2, 0.12));
       expect(withoutTrailingBreath(soft)).toEqual(soft);
+    });
+
+    it("cuts a long quiet ending back to just after the last sound", () => {
+      const long = clip(tone(1, 0.8), tone(0.85, 0));
+      const cut = withoutTrailingSilence(long);
+      const view = new DataView(cut.buffer);
+      // 1s of sound plus 60ms, at 2 bytes a sample.
+      expect(cut.length).toBe(44 + 2 * Math.round(RATE * 1.06));
+      expect(view.getUint32(40, true)).toBe(cut.length - 44);
+      expect(view.getUint32(4, true)).toBe(cut.length - 8);
+      expect(cut.subarray(44, 44 + 2000)).toEqual(long.subarray(44, 44 + 2000));
+      const tight = clip(tone(1, 0.8));
+      expect(withoutTrailingSilence(tight)).toEqual(tight);
     });
 
     it("keeps hiss that's part of a word, with no pause before it", () => {

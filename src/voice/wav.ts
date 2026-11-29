@@ -115,30 +115,40 @@ const BREATH = {
 };
 const SOUND_LEVEL = 0.05;
 
-export function withoutTrailingBreath(wav: Uint8Array) {
-  const audio = audioIn(wav);
-  // Only plain 16-bit mono, which is what the voice service sends.
-  if (!audio || audio.bits !== 16 || audio.blockAlign !== 2) return wav;
-  const frame = Math.round((audio.sampleRate * FRAME_MS) / 1000);
+type Audio = NonNullable<ReturnType<typeof audioIn>>;
+
+// The clip in 20ms frames: how loud each is, and how noisy (hiss crosses zero far
+// more often than a voice). Only plain 16-bit mono, which is what the voice services
+// send; null for anything else.
+function framesOf(audio: Audio | null) {
+  if (!audio || audio.bits !== 16 || audio.blockAlign !== 2) return null;
+  const size = Math.round((audio.sampleRate * FRAME_MS) / 1000);
   const samples = (audio.end - audio.start) >> 1;
   const sample = (index: number) =>
     audio.view.getInt16(audio.start + 2 * index, true);
   const frames: { level: number; noisiness: number }[] = [];
-  for (let from = 0; from + frame <= samples; from += frame) {
+  for (let from = 0; from + size <= samples; from += size) {
     let sum = 0;
     let crossings = 0;
-    for (let k = from; k < from + frame; k++) {
+    for (let k = from; k < from + size; k++) {
       const value = sample(k);
       sum += value * value;
       if (k > from && value >= 0 !== sample(k - 1) >= 0) crossings++;
     }
     frames.push({
-      level: Math.sqrt(sum / frame),
-      noisiness: crossings / frame,
+      level: Math.sqrt(sum / size),
+      noisiness: crossings / size,
     });
   }
   const peak = Math.max(0, ...frames.map(({ level }) => level));
-  if (!peak) return wav;
+  return peak ? { frames, size, peak } : null;
+}
+
+export function withoutTrailingBreath(wav: Uint8Array) {
+  const audio = audioIn(wav);
+  const measured = framesOf(audio);
+  if (!audio || !measured) return wav;
+  const { frames, size, peak } = measured;
   const runs: { from: number; to: number; loudest: number; noise: number }[] =
     [];
   frames.forEach(({ level, noisiness }, index) => {
@@ -162,6 +172,28 @@ export function withoutTrailingBreath(wav: Uint8Array) {
     last.noise / frameCount >= BREATH.minNoisiness;
   if (!isBreath) return wav;
   const quiet = new Uint8Array(wav);
-  quiet.fill(0, audio.start + 2 * last.from * frame, audio.end);
+  quiet.fill(0, audio.start + 2 * last.from * size, audio.end);
   return quiet;
+}
+
+// Some voices end a clip with most of a second of silence. With the pause added
+// after each clip, that left long gaps between the parts of a reply, so the quiet end
+// is cut back to just after the last sound first.
+const KEEP_AFTER_LAST_SOUND_MS = 60;
+
+export function withoutTrailingSilence(wav: Uint8Array) {
+  const audio = audioIn(wav);
+  const measured = framesOf(audio);
+  if (!audio || !measured) return wav;
+  const { frames, size, peak } = measured;
+  let last = frames.length - 1;
+  while (last >= 0 && frames[last].level <= peak * SOUND_LEVEL) last--;
+  const keep = Math.round((audio.sampleRate * KEEP_AFTER_LAST_SOUND_MS) / 1000);
+  const end = Math.min(audio.end, audio.start + 2 * ((last + 1) * size + keep));
+  if (end >= audio.end) return wav;
+  const cut = new Uint8Array(wav.subarray(0, end));
+  const view = new DataView(cut.buffer);
+  view.setUint32(audio.sizeAt, end - audio.start, true);
+  view.setUint32(4, cut.length - 8, true);
+  return cut;
 }

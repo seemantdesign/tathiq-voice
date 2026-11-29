@@ -1,7 +1,7 @@
 import "server-only";
 import { SarvamAIClient } from "sarvamai";
 import type { SpeechLanguage } from "@/voice/language";
-import { withSilenceAfter } from "@/voice/wav";
+import { withoutTrailingBreath, withSilenceAfter } from "@/voice/wav";
 
 // Chosen by Seemant from samples: Ishita, styled for healthcare, at a low temperature
 // so the delivery stays steady (the expressive voice added laugh-like sounds). English
@@ -61,7 +61,10 @@ export async function speakWithSarvam(text: string): Promise<Buffer> {
   const audio = response.audios[0];
   if (!audio) throw new Error("Sarvam sent no audio");
   const clip = Buffer.from(
-    withSilenceAfter(Buffer.from(audio, "base64"), SILENCE_AFTER_MS),
+    withSilenceAfter(
+      withoutTrailingBreath(Buffer.from(audio, "base64")),
+      SILENCE_AFTER_MS,
+    ),
   );
   remember(text, clip);
   return clip;

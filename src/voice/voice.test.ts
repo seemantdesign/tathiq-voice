@@ -9,10 +9,16 @@ import {
   readable,
   isSaidIn,
   sentences,
+  speechParts,
   unspoken,
   withoutNames,
 } from "./speakable";
-import { encodeWav, toBase64, withSilenceAfter } from "./wav";
+import {
+  encodeWav,
+  toBase64,
+  withoutTrailingBreath,
+  withSilenceAfter,
+} from "./wav";
 
 describe("silence detector", () => {
   // Feeds one level every 100ms, like the recorder, and returns the last state.
@@ -103,6 +109,43 @@ describe("WAV encoding", () => {
     );
   });
 
+  describe("a breath out after the last word", () => {
+    const RATE = 22_050;
+    const tone = (seconds: number, loudness: number) =>
+      Array.from(
+        { length: Math.round(RATE * seconds) },
+        (_, i) => loudness * Math.sin((2 * Math.PI * 180 * i) / RATE),
+      );
+    // Deterministic hiss: alternating signs, so it crosses zero constantly.
+    const hiss = (seconds: number, loudness: number) =>
+      Array.from(
+        { length: Math.round(RATE * seconds) },
+        (_, i) => loudness * (i % 2 ? 1 : -1) * (0.5 + ((i * 7919) % 50) / 100),
+      );
+    const clip = (...parts: number[][]) =>
+      encodeWav(new Float32Array(parts.flat()), RATE);
+    const lastSamples = (wav: Uint8Array) =>
+      Array.from(new Int16Array(wav.slice(wav.length - 2000).buffer), Math.abs);
+
+    it("is silenced", () => {
+      const wav = clip(tone(1, 0.8), tone(0.3, 0), hiss(0.2, 0.12));
+      expect(Math.max(...lastSamples(wav))).toBeGreaterThan(0);
+      expect(Math.max(...lastSamples(withoutTrailingBreath(wav)))).toBe(0);
+    });
+
+    it("keeps a real last word, loud or soft", () => {
+      const loud = clip(tone(1, 0.8), tone(0.3, 0), tone(0.3, 0.8));
+      expect(withoutTrailingBreath(loud)).toEqual(loud);
+      const soft = clip(tone(1, 0.8), tone(0.3, 0), tone(0.2, 0.12));
+      expect(withoutTrailingBreath(soft)).toEqual(soft);
+    });
+
+    it("keeps hiss that's part of a word, with no pause before it", () => {
+      const wav = clip(tone(1, 0.8), hiss(0.15, 0.12));
+      expect(withoutTrailingBreath(wav)).toEqual(wav);
+    });
+  });
+
   it("base64-encodes bytes", () => {
     expect(toBase64(new Uint8Array([104, 105]))).toBe("aGk=");
   });
@@ -163,6 +206,25 @@ describe("reading aloud", () => {
     ]);
     expect(sentences("ठीक है। अगला")).toEqual(["ठीक है।", "अगला"]);
     expect(sentences("  ")).toEqual([]);
+  });
+
+  it("joins a very short sentence to the next, so it isn't drawn out", () => {
+    expect(
+      speechParts(
+        "Now, your forties. You've already told me about BP. Anything else from then, big or small?",
+      ),
+    ).toEqual([
+      "Now, your forties. You've already told me about BP.",
+      "Anything else from then, big or small?",
+    ]);
+    // A short last sentence joins the one before it.
+    expect(
+      speechParts("I can't predict premiums, sorry about that. Thanks."),
+    ).toEqual(["I can't predict premiums, sorry about that. Thanks."]);
+    expect(speechParts("Thanks.")).toEqual(["Thanks."]);
+    expect(speechParts("Thank you. To begin, how old are you?")).toEqual([
+      "Thank you. To begin, how old are you?",
+    ]);
   });
 });
 
@@ -252,6 +314,12 @@ describe("reading aloud naturally", () => {
       "In your sixties and nineties",
     );
     expect(readable("Aged 20, in 2020s")).toBe("Aged 20, in 2020s");
+    expect(readable("It's his health information")).toBe(
+      "It is his health information",
+    );
+    expect(readable("it’s their call, and it's fine")).toBe(
+      "it is their call, and it's fine",
+    );
   });
 });
 

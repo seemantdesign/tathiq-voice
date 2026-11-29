@@ -47,34 +47,121 @@ export function toBase64(bytes: Uint8Array) {
   return btoa(binary);
 }
 
-// Adds silence after a WAV clip. Speech services end right on the last syllable, and
-// players can trim the very end, so the last word sounded cut off.
-export function withSilenceAfter(wav: Uint8Array, silenceMs: number) {
+// Where the audio is in a WAV clip, or null if it isn't a WAV this can read.
+function audioIn(wav: Uint8Array) {
   const view = new DataView(wav.buffer, wav.byteOffset, wav.byteLength);
   const text = (offset: number) =>
     String.fromCharCode(...wav.subarray(offset, offset + 4));
-  if (text(0) !== "RIFF" || text(8) !== "WAVE") return wav;
+  if (wav.length < 12 || text(0) !== "RIFF" || text(8) !== "WAVE") return null;
   let blockAlign = 0;
   let sampleRate = 0;
+  let bits = 0;
   // Walk the chunks to the audio data, reading the format on the way.
   for (let offset = 12; offset + 8 <= wav.length;) {
     const size = view.getUint32(offset + 4, true);
     if (text(offset) === "fmt ") {
       sampleRate = view.getUint32(offset + 12, true);
       blockAlign = view.getUint16(offset + 20, true);
+      bits = view.getUint16(offset + 22, true);
     }
     if (text(offset) === "data") {
-      if (!blockAlign || !sampleRate) return wav;
-      const extra = Math.round((sampleRate * silenceMs) / 1000) * blockAlign;
-      const dataEnd = Math.min(wav.length, offset + 8 + size);
-      const padded = new Uint8Array(dataEnd + extra);
-      padded.set(wav.subarray(0, dataEnd));
-      const out = new DataView(padded.buffer);
-      out.setUint32(offset + 4, size + extra, true);
-      out.setUint32(4, padded.length - 8, true);
-      return padded;
+      if (!blockAlign || !sampleRate) return null;
+      const start = offset + 8;
+      return {
+        view,
+        sizeAt: offset + 4,
+        start,
+        end: Math.min(wav.length, start + size),
+        size,
+        sampleRate,
+        blockAlign,
+        bits,
+      };
     }
     offset += 8 + size + (size % 2);
   }
-  return wav;
+  return null;
+}
+
+// Adds silence after a WAV clip. Speech services end right on the last syllable, and
+// players can trim the very end, so the last word sounded cut off.
+export function withSilenceAfter(wav: Uint8Array, silenceMs: number) {
+  const audio = audioIn(wav);
+  if (!audio) return wav;
+  const extra =
+    Math.round((audio.sampleRate * silenceMs) / 1000) * audio.blockAlign;
+  const padded = new Uint8Array(audio.end + extra);
+  padded.set(wav.subarray(0, audio.end));
+  const out = new DataView(padded.buffer);
+  out.setUint32(audio.sizeAt, audio.size + extra, true);
+  out.setUint32(4, padded.length - 8, true);
+  return padded;
+}
+
+// The voice sometimes ends a sentence with an audible breath out, about one clip in a
+// hundred, which can sound like a small laugh. It's a short, soft, hiss-like sound
+// after a pause. Words are voiced (a steady tone) and a soft last word is never this
+// noisy, so only a sound like that, right at the end, is silenced.
+const FRAME_MS = 20;
+// Gaps shorter than this are within speech.
+const WORD_GAP_MS = 200;
+const BREATH = {
+  minPauseMs: 150,
+  maxLengthMs: 500,
+  // Loudness against the loudest moment of the clip.
+  maxLoudness: 0.35,
+  // Share of samples that cross zero: high for hiss, low for a voice.
+  minNoisiness: 0.18,
+};
+const SOUND_LEVEL = 0.05;
+
+export function withoutTrailingBreath(wav: Uint8Array) {
+  const audio = audioIn(wav);
+  // Only plain 16-bit mono, which is what the voice service sends.
+  if (!audio || audio.bits !== 16 || audio.blockAlign !== 2) return wav;
+  const frame = Math.round((audio.sampleRate * FRAME_MS) / 1000);
+  const samples = (audio.end - audio.start) >> 1;
+  const sample = (index: number) =>
+    audio.view.getInt16(audio.start + 2 * index, true);
+  const frames: { level: number; noisiness: number }[] = [];
+  for (let from = 0; from + frame <= samples; from += frame) {
+    let sum = 0;
+    let crossings = 0;
+    for (let k = from; k < from + frame; k++) {
+      const value = sample(k);
+      sum += value * value;
+      if (k > from && value >= 0 !== sample(k - 1) >= 0) crossings++;
+    }
+    frames.push({
+      level: Math.sqrt(sum / frame),
+      noisiness: crossings / frame,
+    });
+  }
+  const peak = Math.max(0, ...frames.map(({ level }) => level));
+  if (!peak) return wav;
+  const runs: { from: number; to: number; loudest: number; noise: number }[] =
+    [];
+  frames.forEach(({ level, noisiness }, index) => {
+    if (level <= peak * SOUND_LEVEL) return;
+    const last = runs.at(-1);
+    if (last && (index - last.to) * FRAME_MS <= WORD_GAP_MS) {
+      last.to = index;
+      last.loudest = Math.max(last.loudest, level);
+      last.noise += noisiness;
+    } else
+      runs.push({ from: index, to: index, loudest: level, noise: noisiness });
+  });
+  const last = runs.at(-1);
+  const before = runs.at(-2);
+  if (!last || !before) return wav;
+  const frameCount = last.to - last.from + 1;
+  const isBreath =
+    (last.from - before.to) * FRAME_MS >= BREATH.minPauseMs &&
+    frameCount * FRAME_MS <= BREATH.maxLengthMs &&
+    last.loudest <= peak * BREATH.maxLoudness &&
+    last.noise / frameCount >= BREATH.minNoisiness;
+  if (!isBreath) return wav;
+  const quiet = new Uint8Array(wav);
+  quiet.fill(0, audio.start + 2 * last.from * frame, audio.end);
+  return quiet;
 }

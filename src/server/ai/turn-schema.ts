@@ -34,6 +34,9 @@ export const aiTurnSchema = z.object({
   probing: z.boolean(),
   choices: z.array(z.string()),
   add_person: z.enum(ADD_PERSON).nullable(),
+  // Asked of Claude every time (see the JSON schema), but optional here, as other
+  // providers and older replies don't have it.
+  next_question: z.string().optional(),
 });
 
 const nullableString = { type: ["string", "null"] };
@@ -54,6 +57,7 @@ export const aiTurnJsonSchema = {
     "probing",
     "choices",
     "add_person",
+    "next_question",
   ],
   properties: {
     reply: { type: "string" },
@@ -95,8 +99,18 @@ export const aiTurnJsonSchema = {
     probing: { type: "boolean" },
     choices: { type: "array", items: { type: "string" } },
     add_person: oneOrNull(ADD_PERSON),
+    next_question: { type: "string" },
   },
 };
+
+// A next question is used only when it's short and asks one thing; otherwise the app
+// asks its own question for the next period.
+const MAX_NEXT_QUESTION = 300;
+function usableNextQuestion(text: string) {
+  const question = text.trim();
+  const asks = (question.match(/\?/g) ?? []).length;
+  return question.length <= MAX_NEXT_QUESTION && asks === 1 ? question : "";
+}
 
 export function parseAiTurn(raw: string): AiTurn {
   const turn = aiTurnSchema.parse(JSON.parse(raw));
@@ -116,6 +130,9 @@ export function parseAiTurn(raw: string): AiTurn {
       ? turn.choices.slice(0, MAX_CHOICES)
       : undefined,
     ...(turn.add_person ? { addPerson: turn.add_person } : {}),
+    ...(turn.step_complete && usableNextQuestion(turn.next_question ?? "")
+      ? { nextQuestion: usableNextQuestion(turn.next_question ?? "") }
+      : {}),
     newFindings: turn.new_findings.map((finding) => ({
       personId: finding.member_id,
       periodKey: finding.period_key,

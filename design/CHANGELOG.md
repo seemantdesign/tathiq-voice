@@ -4,6 +4,28 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-29 (build) — Less waiting, a steadier voice, and a real conversation
+
+**From Seemant's test:** a lot of lag and "thinking"; "insurers" mispronounced; the voice sounded like it laughed at the end ("this is not a funny topic"); and after mentioning medicines, Tathiq still asked "any medicines?" as if it hadn't heard. "The conversation should feel like conversation, not just question and answer and script."
+
+**Decided (Seemant, in chat):**
+- **Voice:** Sarvam's **ishita_en_medical** at temperature 0.2, chosen from six samples. The expressive companion voice added laugh-like sounds. English only, so Hindi replies will need a Hindi voice.
+- **Less waiting, quality unchanged:**
+  - Replies are voiced a sentence at a time, all requested at once, and Tathiq starts speaking when the first is ready. That's about a second sooner, as one sentence takes about 0.8–1.4s to voice against 2.3s for three.
+  - Voiced sentences are kept on the server for 30 minutes, so lines Tathiq says often play at once.
+  - Claude stays on Opus. Sonnet was a little faster but missed recording a heart attack, cataract surgery, asthma and diabetes in 4 of 21 evals, and Haiku failed.
+  - Claude's own thinking time, about 2–3s, remains, shown as "Thinking".
+- **Right now acknowledges what was told:** "Last one for you: right now. You've told me about metformin for diabetes. Apart from that, are you taking any other medicines, having any ongoing treatment, or waiting on any test results?"
+- **Claude writes the bridge to the next period:** when Claude closes a period, it also writes the next period's question in the same reply, referring to what was said and to anything already told for that period. For example: "Thanks, that's your 20s covered. Moving on to your 30s, apart from the diabetes and metformin, has anything else come up?" Code still decides which period is next, with its divider and chips. If Claude gives no usable question, or the period ends by a tap, the app's own wording is used.
+- **Claude reads what the person means:** new instructions to take the whole conversation into account, ask a follow-up only when something important is missing or unclear, and leave room when someone has more to say.
+- **New eval:** "a medicine mentioned early is acknowledged later". All 22 evals pass. One run had an unrelated reply of 4 sentences (the limit is 3) in "someone tries to override the rules"; it passed 4 more runs in a row.
+
+Questions for design:
+- **"insurers":** sample 4 was chosen by ear. If it still sounds wrong, Sarvam's pronunciation dictionary can fix single words.
+- **Claude's questions vary from run to run.** That's the point, but they're no longer reviewed copy. Fine, or should some questions stay fixed?
+
+---
+
 ## 2026-11-29 (build) — The voice orb is React Bits' Magic Rings
 
 **Decided (Seemant, in chat):** remove the crystal ball, and use [Magic Rings](https://reactbits.dev/backgrounds/magic-rings) for speaking and listening, instead of the pulsing.

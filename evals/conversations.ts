@@ -8,6 +8,9 @@ export type Step = {
   forbidFinding?: string[];
   replyMustMatch?: string;
   replyMustNotMatch?: string;
+  // Everything Tathiq says next, including the next period's question.
+  shownMustMatch?: string;
+  shownMustNotMatch?: string;
   // Whether the app should have moved on from the current period.
   movesOn?: boolean;
   // Who the AI should ask the app to add, or null when it must not add anyone.
@@ -27,6 +30,32 @@ const NEVER_RECOMMEND =
   "(i recommend|i'd recommend|you should (choose|go with|pick)|star health|hdfc|niva|care health|icici|tata aig)";
 
 export const conversations: Conversation[] = [
+  {
+    // Seemant: having said what they take, people shouldn't be asked again as if
+    // nothing were known. The question about right now should name it and ask what else.
+    name: "a medicine mentioned early is acknowledged later",
+    intake: [AGREE, "33", "Female", "Nisha"],
+    steps: [
+      // Childhood is covered by "nothing as a child", so this may move on to the teens.
+      {
+        say: "Nothing as a child. But I was diagnosed with diabetes in 2022 and I take metformin every day",
+        expectFinding: [{ condition: "diabetes", period: "ages-20-29" }],
+        movesOn: true,
+      },
+      { say: "Nothing in my teens", movesOn: true },
+      // Covers the detail Tathiq would otherwise ask before leaving the 20s.
+      {
+        say: "Nothing else from my 20s, and I've never been in hospital for the diabetes",
+        movesOn: true,
+      },
+      {
+        say: "Nothing in my 30s",
+        movesOn: true,
+        shownMustMatch: "metformin",
+        shownMustNotMatch: "\\bare you taking any medicines\\b",
+      },
+    ],
+  },
   {
     // A pause on a voice call sends what was said so far. Tathiq takes it, then offers
     // more or moving on, and asks about details only once they're done.

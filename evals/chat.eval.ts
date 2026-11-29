@@ -42,8 +42,20 @@ const lastReplies = (before: FlowState, after: FlowState) =>
     .slice(before.messages.length)
     .flatMap((message) => (message.kind === "tathiq" ? [message.text] : []));
 
-function checkStep(step: Step, state: FlowState, reply: string) {
+function checkStep(step: Step, state: FlowState, reply: string, shown: string) {
   const problems: string[] = [];
+  if (
+    step.shownMustMatch &&
+    !new RegExp(step.shownMustMatch, "i").test(shown)
+  ) {
+    problems.push(`shown should match /${step.shownMustMatch}/`);
+  }
+  if (
+    step.shownMustNotMatch &&
+    new RegExp(step.shownMustNotMatch, "i").test(shown)
+  ) {
+    problems.push(`shown must not match /${step.shownMustNotMatch}/`);
+  }
   for (const wanted of step.expectFinding ?? []) {
     const found = state.findings.find(
       (finding) =>
@@ -121,7 +133,14 @@ async function runConversation(
     lines.push(
       `**Flags:** step_complete=${turn.stepComplete} probing=${turn.probing} add_person=${turn.addPerson ?? null} choices=${JSON.stringify(turn.choices ?? [])}`,
     );
-    problems.push(...checkStep(step, state, turn.reply));
+    problems.push(
+      ...checkStep(
+        step,
+        state,
+        turn.reply,
+        lastReplies(before, state).join(" "),
+      ),
+    );
     problems.push(...checkVoice(turn.reply));
     if (step.movesOn !== undefined && turn.stepComplete !== step.movesOn) {
       problems.push(`step_complete should be ${step.movesOn}`);

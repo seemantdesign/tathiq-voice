@@ -77,6 +77,29 @@ describe("parseAiTurn", () => {
   });
 });
 
+describe("the AI's question for the next period", () => {
+  const closing = (next_question: string) =>
+    parseAiTurn(reply({ reply: "", step_complete: true, next_question }));
+
+  it("is used when it closes a period with one short question", () => {
+    expect(
+      closing("Thanks. Now, your 20s: anything from then?").nextQuestion,
+    ).toBe("Thanks. Now, your 20s: anything from then?");
+  });
+
+  it("is ignored when empty, not a question, more than one, or too long", () => {
+    expect(closing("").nextQuestion).toBeUndefined();
+    expect(closing("Moving on to your 20s.").nextQuestion).toBeUndefined();
+    expect(closing("Teens? Or 20s?").nextQuestion).toBeUndefined();
+    expect(closing(`${"word ".repeat(80)}?`).nextQuestion).toBeUndefined();
+  });
+
+  it("is ignored while the period is still open", () => {
+    const open = parseAiTurn(reply({ next_question: "What about your 20s?" }));
+    expect(open.nextQuestion).toBeUndefined();
+  });
+});
+
 describe("aiTurnJsonSchema", () => {
   // Claude rejects a list of allowed words declared with a type list such as
   // ["string", "null"], which failed every call. Each list must be plain strings.

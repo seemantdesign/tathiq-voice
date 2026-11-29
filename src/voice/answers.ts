@@ -396,6 +396,15 @@ export function matchChip(spoken: string, chips: Chip[]): Chip | null {
     choices.some(({ intent }) => intent === wanted);
   if (meant.has("no") && !offered("no")) meant.add("move-on");
   if (meant.has("move-on") && !offered("move-on")) meant.add("no");
+  // Where skipping is the only way past ("What should we call you?"), moving on or no
+  // means skip, so "no, move on" is never taken as a name.
+  if (
+    (meant.has("move-on") || meant.has("no")) &&
+    !offered("move-on") &&
+    !offered("no")
+  ) {
+    meant.add("skip");
+  }
   for (const intent of PRIORITY) {
     if (!meant.has(intent)) continue;
     const fits = choices.filter((choice) => choice.intent === intent);

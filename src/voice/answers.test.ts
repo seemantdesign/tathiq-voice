@@ -96,6 +96,28 @@ describe("every chip can be answered by voice", () => {
     expect(said("never mind", other)).toBe(chat.dontAdd);
   });
 
+  it("moving on from the name question means skipping it, never a name", () => {
+    for (const spoken of ["No, no, move on", "no", "next", "let's go"]) {
+      expect(said(spoken, [answer(chat.skip)]), spoken).toBe(chat.skip);
+      expect(
+        said(spoken, [answer(chat.skipName), answer(chat.dontAdd)]),
+        spoken,
+      ).toBe(chat.skipName);
+    }
+  });
+
+  it("a no about whether they know stays a no, not skipping them", () => {
+    const chips = [
+      answer(chat.aware.yes("Mother")),
+      answer(chat.aware.notYet),
+      answer(chat.aware.skip(null, "Mother")),
+    ];
+    expect(said("no", chips)).toBe(chat.aware.notYet);
+    expect(said("skip her for now", chips)).toBe(
+      chat.aware.skip(null, "Mother"),
+    );
+  });
+
   it("who someone is", () => {
     const chips = [...chat.relationships.map(answer), answer(chat.dontAdd)];
     expect(said("my mom", chips)).toBe("Mother");

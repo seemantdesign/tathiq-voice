@@ -9,7 +9,7 @@ export const privacyCopy: PolicyDocument = {
   meta: { title: "Privacy policy · Tathiq" },
   label: "Privacy",
   title: "Privacy policy",
-  version: "Version 1.2 · Effective 29 November 2026",
+  version: "Version 1.3 · Effective 29 November 2026",
   contentsLabel: "On this page",
   short: {
     id: "the-short-version",
@@ -159,6 +159,11 @@ export const privacyCopy: PolicyDocument = {
               "India",
             ],
             [
+              "Microsoft Azure",
+              "Reads Tathiq's replies aloud when Sarvam AI is unavailable",
+              "Central India",
+            ],
+            [
               "Your browser's speech service (Google in Chrome, Apple in Safari)",
               "Turns your voice into text, or reads replies aloud, when the services above aren't available",
               "Depends on your browser",
@@ -175,7 +180,7 @@ export const privacyCopy: PolicyDocument = {
           "**About the AI service.** It receives your answers, the person's relationship, age and gender, and the life period you're talking about. It doesn't receive names or your email. We only use paid AI services whose terms don't allow them to train their models on your answers. The AI service may keep a copy for up to 30 days for safety checks, and then deletes it. If its automated safety systems flag a conversation, it may keep it for up to 2 years.",
         ),
         p(
-          "**About speech services.** They're used only when you choose to talk instead of type. Your voice goes to one of them to be turned into text, and the text of Tathiq's replies, with names left out, goes to Sarvam AI to be read aloud. Tathiq doesn't send them your name or email, but they hear anything you say aloud. Before you agree to this policy, nothing you say is sent anywhere: only this privacy note is read aloud. We're still confirming how long each speech service keeps what it receives, and whether it may use it to improve its own models. We'll update this policy before Tathiq's voice mode is open to the public.",
+          "**About speech services.** They're used only when you choose to talk instead of type. Your voice goes to one of them to be turned into text, and the text of Tathiq's replies, with names left out, goes to Sarvam AI, or Microsoft Azure if Sarvam is unavailable, to be read aloud. Tathiq doesn't send them your name or email, but they hear anything you say aloud. Before you agree to this policy, nothing you say is sent anywhere: only this privacy note is read aloud. We're still confirming how long each speech service keeps what it receives, and whether it may use it to improve its own models. We'll update this policy before Tathiq's voice mode is open to the public.",
         ),
         p(
           "**Feedback.** If you choose to send us feedback, the form is a Google Form, separate from your declaration. Google stores those answers for us. The form doesn't ask for health details, and we delete the answers when our testing ends.",

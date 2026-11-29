@@ -11,7 +11,7 @@ It's built on the existing Tathiq app (the guided disclosure chat, review screen
 - **One conversation, three views:** voice (a calm orb, a caption and three buttons), voice with the transcript, and text. They're all the same thread.
 - **No Send button in voice.** After about 2 seconds of silence, the turn is sent through the same path as a typed answer. The flow logic, the AI prompt and the saved data don't change.
 - **Speech in:** [Wispr Flow](https://wisprflow.ai) when `WISPR_API_KEY` is set, with Sarvam's `saaras:v4` as its backup. The browser records one turn, finds the pause itself, and posts 16 kHz WAV to `/api/transcribe`, which adds the key on the server. With only `SARVAM_API_KEY`, Sarvam listens (turns up to 30 seconds). With neither, the browser's own Web Speech API (`en-IN` or `hi-IN`) is used.
-- **Speech out:** [Sarvam AI](https://www.sarvam.ai)'s Bulbul voice (`simran_enhi_companion`, Indian English and Hindi) when `SARVAM_API_KEY` is set, through `/api/speak`. The server only voices lines Tathiq said in that conversation, and swaps names for "your mother" (or leaves out the person's own) before text goes to Sarvam. Without the key, or if Sarvam fails, the browser's own voice reads replies.
+- **Speech out:** [Sarvam AI](https://www.sarvam.ai)'s Bulbul voice (`ishita_en_medical`, Indian English) when `SARVAM_API_KEY` is set, through `/api/speak`. [Azure AI Speech](https://azure.microsoft.com/en-in/products/ai-services/text-to-speech)'s Neerja (`en-IN-NeerjaNeural`, empathetic style) is the backup: after Sarvam fails, Azure reads for the next 10 minutes, so a reply never switches voices halfway. The server only voices lines Tathiq said in that conversation, and swaps names for "your mother" (or leaves out the person's own) before text goes to either. Without either key, or if both fail, the browser's own voice reads replies.
 - **Privacy:** the microphone only opens after "I agree, let's begin" is tapped. With Wispr or Sarvam it then stays open during the voice conversation, so quick answers aren't missed, but sound is only kept during the person's turn (from a second before they speak) and only that turn is sent. It closes when muted, when typing, or when the tab is hidden. Browser speech and Wispr Flow both process audio on their servers, so this app doesn't claim that nothing leaves the device. Only the text of each answer is saved, and the AI still never receives names or email.
 - **Hindi:** Hindi speech is accepted. Tathiq replies in English until the Hindi prompt and evals are approved.
 
@@ -51,20 +51,22 @@ Then open http://localhost:3000. To use real services, copy `.env.example` to `.
 
 Every one is optional. Without a key, the app uses a stand-in. Stand-ins never run when `VERCEL_ENV=production`, and a production build anywhere else only uses them with `TATHIQ_KEYLESS=1`, so a fake can't serve real people by accident. `npm run dev` needs neither.
 
-| Variable                              | With it                                        | Without it                                            |
-| ------------------------------------- | ---------------------------------------------- | ----------------------------------------------------- |
-| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Answers saved in Supabase (Mumbai) for 30 days | Answers kept in the server's memory until it restarts |
-| `ANTHROPIC_API_KEY`                   | Claude runs each turn of the conversation      | A scripted AI answers, so the whole flow can be tried |
-| `WISPR_API_KEY`                       | Speech is turned into text by Wispr Flow       | The browser's own speech recognition                  |
-| `RESEND_API_KEY`                      | "Email me a link" sends a resume link          | The email dialog says "key not set"                   |
-| `AI_PROVIDER`                         | `claude` or `fake`, to choose explicitly       | Chosen from whether `ANTHROPIC_API_KEY` is set        |
-| `CRON_SECRET`                         | Protects the daily reminder job                | The job refuses every call                            |
+| Variable                                  | With it                                        | Without it                                            |
+| ----------------------------------------- | ---------------------------------------------- | ----------------------------------------------------- |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY`     | Answers saved in Supabase (Mumbai) for 30 days | Answers kept in the server's memory until it restarts |
+| `ANTHROPIC_API_KEY`                       | Claude runs each turn of the conversation      | A scripted AI answers, so the whole flow can be tried |
+| `WISPR_API_KEY`                           | Speech is turned into text by Wispr Flow       | The browser's own speech recognition                  |
+| `SARVAM_API_KEY`                          | Sarvam reads replies, and backs up Wispr       | Azure reads replies, or the browser's own voice       |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Azure reads replies when Sarvam can't          | No backup voice; the browser's own voice steps in     |
+| `RESEND_API_KEY`                          | "Email me a link" sends a resume link          | The email dialog says "key not set"                   |
+| `AI_PROVIDER`                             | `claude` or `fake`, to choose explicitly       | Chosen from whether `ANTHROPIC_API_KEY` is set        |
+| `CRON_SECRET`                             | Protects the daily reminder job                | The job refuses every call                            |
 
 ## When a service is unavailable
 
 - **Wispr Flow fails or times out:** Sarvam transcribes that turn instead, if its key is set. If both fail, that turn switches to typing with "Couldn't hear that clearly" and a **Try voice again** button. Nothing is lost.
 - **Wispr Flow key not set:** Sarvam listens instead, or the browser's own speech if Sarvam isn't set either.
-- **Sarvam fails or isn't set:** the browser's own voice reads that reply. It sounds robotic on many computers, but the caption and transcript are always there.
+- **Sarvam fails, runs out of credit, or isn't set:** Azure reads replies, if its key is set, for the next 10 minutes before Sarvam is tried again. If Azure fails too, the browser's own voice reads that reply. It sounds robotic on many computers, but the caption and transcript are always there.
 - **Claude fails:** the existing chat shows "Couldn't get a reply. Your answer is saved." with **Try again**. The answer is already saved, so retrying is safe.
 - **No Claude key:** the scripted AI answers.
 - **Microphone blocked, or a browser that can't listen (such as Firefox):** the chat switches to typing with a clear message and a retry.
@@ -115,6 +117,6 @@ Tables and access rules live in `supabase/migrations/`. Nothing is configured on
 - `src/voice/`: pure logic, with tests: silence detection, WAV encoding, what's read aloud
 - `src/ui/voice/`: the orb, voice bar, language picker, headphones hint, the three-view stage and the `useVoice` hook
 - `src/app/api/transcribe/route.ts`, `src/server/speech/wispr.ts` and `src/server/speech/sarvam.ts`: speech to text (Wispr first, Sarvam as backup)
-- `src/app/api/speak/route.ts`: Sarvam reads replies aloud
+- `src/app/api/speak/route.ts` and `src/server/speech/voice.ts`: replies read aloud (Sarvam first, Azure as backup; `src/server/speech/azure.ts`)
 - `scripts/sarvam-first-call.mjs`: one Sarvam call to check a key (`node --env-file=.env scripts/sarvam-first-call.mjs`)
 - `src/server/keyless.ts`: which stand-ins run when a key isn't set

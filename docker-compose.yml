@@ -3,7 +3,9 @@
 #   SUPABASE_URL      unset: answers kept in memory until the container stops
 #   ANTHROPIC_API_KEY unset: the scripted AI answers
 #   WISPR_API_KEY     unset: Sarvam, or the browser's own speech recognition
-#   SARVAM_API_KEY    unset: the browser's own voice reads replies
+#   SARVAM_API_KEY    unset: Azure, or the browser's own voice reads replies
+#   AZURE_SPEECH_KEY, AZURE_SPEECH_REGION
+#                     unset: no backup voice when Sarvam is unavailable
 #   RESEND_API_KEY    unset: emailed links are off ("key not set")
 services:
   tathiq:
@@ -18,4 +20,6 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       WISPR_API_KEY: ${WISPR_API_KEY:-}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY:-}
+      AZURE_SPEECH_REGION: ${AZURE_SPEECH_REGION:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}

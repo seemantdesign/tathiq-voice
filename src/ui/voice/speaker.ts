@@ -78,21 +78,22 @@ export function unlockSpeech(output: VoiceOutput) {
   speechSynthesis.speak(quiet);
 }
 
-// Plays one reply from Sarvam. Says whether it was played, so the browser's voice
-// can step in when it wasn't.
-async function playFromService(
-  text: string,
-  stillWanted: () => boolean,
-  onStart: () => void,
-) {
+async function fetchClip(sentence: string) {
   const response = await fetch("/api/speak", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ text }),
+    body: JSON.stringify({ text: sentence }),
   }).catch(() => null);
-  if (!response?.ok) return false;
-  const clip = await response.blob().catch(() => null);
-  if (!clip || !stillWanted()) return Boolean(clip);
+  if (!response?.ok) return null;
+  return response.blob().catch(() => null);
+}
+
+// Plays one clip. Says whether it played, so the browser's voice can step in.
+async function playClip(
+  clip: Blob,
+  stillWanted: () => boolean,
+  onStart: () => void,
+) {
   player ??= new Audio();
   const audio = player;
   const envelope = await measure(clip);
@@ -139,6 +140,26 @@ async function playFromService(
   }
 }
 
+// Plays a reply from Sarvam a sentence at a time. Every sentence is requested at
+// once and played in order as it arrives, so Tathiq starts speaking after the first,
+// not after the whole reply. Says how many sentences were played, so the browser's
+// voice can read any it couldn't.
+async function playFromService(
+  parts: string[],
+  stillWanted: () => boolean,
+  onStart: () => void,
+) {
+  const clips = parts.map(fetchClip);
+  let played = 0;
+  for (const pending of clips) {
+    const clip = await pending;
+    if (!stillWanted()) return parts.length;
+    if (!clip || !(await playClip(clip, stillWanted, onStart))) return played;
+    played += 1;
+  }
+  return played;
+}
+
 function speakOne(text: string, onStart: () => void): Promise<void> {
   return new Promise((resolve) => {
     const utterance = new SpeechSynthesisUtterance(text);
@@ -179,21 +200,23 @@ export async function speak(
   output: VoiceOutput,
   onStart: () => void,
 ) {
-  if (
-    output === "sarvam" &&
-    (await playFromService(text, stillWanted, onStart))
-  ) {
-    return;
-  }
+  const parts = sentences(text);
+  // Sarvam reads what it can; the browser's own voice reads anything left.
+  const played =
+    output === "sarvam"
+      ? await playFromService(parts, stillWanted, onStart)
+      : 0;
+  const rest = parts.slice(played);
+  if (!rest.length) return;
   if (!browserVoiceAvailable()) {
     onStart();
     return;
   }
   // Chrome stops long readings part-way without saying so, so each sentence is read
   // on its own.
-  for (const sentence of sentences(readable(text))) {
+  for (const sentence of rest) {
     if (!stillWanted()) return;
-    await speakOne(sentence, onStart);
+    await speakOne(readable(sentence), onStart);
   }
 }
 

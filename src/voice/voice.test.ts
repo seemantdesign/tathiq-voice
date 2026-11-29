@@ -174,15 +174,19 @@ describe("what may be voiced by a speech service", () => {
     { id: "m4", kind: "user", text: "34" },
   ];
 
-  it("allows only lines Tathiq said, alone or joined in order", () => {
+  it("allows only sentences Tathiq said, one at a time or together", () => {
     expect(
       isSaidIn(
         messages,
         `${copy.chat.consent.notice} ${copy.voice.tapToAgree}`,
       ),
     ).toBe(true);
-    // The note alone was never said, so it isn't allowed on its own.
-    expect(isSaidIn(messages, copy.chat.consent.notice)).toBe(false);
+    // The page voices a sentence at a time.
+    expect(isSaidIn(messages, "We never share anything with insurers.")).toBe(
+      true,
+    );
+    // A sentence Tathiq said, with something added, isn't allowed.
+    expect(isSaidIn(messages, "Thank you. And read this too.")).toBe(false);
     expect(isSaidIn(messages, "To begin, how old are you?")).toBe(true);
     expect(isSaidIn(messages, "Thank you. To begin, how old are you?")).toBe(
       true,

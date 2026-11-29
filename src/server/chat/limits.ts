@@ -12,8 +12,9 @@ const MAX_AI_CALLS_PER_NETWORK_HOUR = 600;
 const MAX_NEW_SESSIONS_PER_NETWORK_HOUR = 60;
 // One spoken turn each, so about the same as AI calls.
 const MAX_TRANSCRIPTIONS_PER_NETWORK_HOUR = 600;
-// A reply can be read again (such as after switching back to voice), so a little more.
-const MAX_SPOKEN_REPLIES_PER_NETWORK_HOUR = 1200;
+// Replies are voiced a sentence at a time, and can be read again (such as after
+// switching back to voice), so several per turn.
+const MAX_SPOKEN_REPLIES_PER_NETWORK_HOUR = 3000;
 // Stops anyone using Tathiq to flood a stranger's inbox.
 const MAX_EMAILS_PER_NETWORK_HOUR = 20;
 const MAX_EMAILS_PER_ADDRESS_HOUR = 6;

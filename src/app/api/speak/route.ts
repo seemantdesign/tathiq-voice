@@ -10,6 +10,7 @@ import { speakWithSarvam } from "@/server/speech/sarvam";
 import {
   isSaidIn,
   readable,
+  sentences,
   spokenText,
   withoutNames,
 } from "@/voice/speakable";
@@ -41,7 +42,9 @@ export async function POST(request: Request) {
   // line, which holds nothing personal. After that, only lines Tathiq said in this
   // browser's conversation, with names left out.
   let spoken = text;
-  if (text !== spokenText({ id: "", kind: "consent" })) {
+  const opening = sentences(spokenText({ id: "", kind: "consent" }) ?? "");
+  const fromOpening = sentences(text).every((part) => opening.includes(part));
+  if (!fromOpening) {
     const keyHash = await readSessionKeyHash();
     const session = keyHash ? await loadSession(keyHash) : null;
     if (session?.state.consentVersion !== copy.chat.consent.version) {

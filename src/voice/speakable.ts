@@ -37,22 +37,18 @@ export function sentences(text: string) {
     .filter(Boolean);
 }
 
-// True when the text is one or more consecutive lines Tathiq said in this conversation,
-// joined as the page reads them. The server voices nothing else, so its key can't be
-// used to read out arbitrary text.
+// True when every sentence of the text is one Tathiq said in this conversation. The
+// page voices one sentence at a time, so it can start speaking sooner. The server
+// voices nothing else, so its key can't be used to read out arbitrary text.
 export function isSaidIn(messages: Message[], text: string) {
-  const lines = messages
-    .map(spokenText)
-    .filter((line): line is string => line !== null);
-  for (let start = 0; start < lines.length; start++) {
-    let joined = "";
-    for (const line of lines.slice(start)) {
-      joined = joined ? `${joined} ${line}` : line;
-      if (joined === text) return true;
-      if (joined.length >= text.length) break;
-    }
-  }
-  return false;
+  const said = new Set(
+    messages
+      .map(spokenText)
+      .filter((line): line is string => line !== null)
+      .flatMap(sentences),
+  );
+  const asked = sentences(text);
+  return asked.length > 0 && asked.every((sentence) => said.has(sentence));
 }
 
 // Names stay out of text sent to a speech service: a relative becomes "your mother",

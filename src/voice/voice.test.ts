@@ -320,6 +320,9 @@ describe("reading aloud naturally", () => {
     expect(readable("it’s their call, and it's fine")).toBe(
       "it is their call, and it's fine",
     );
+    expect(readable("read Tathiq's replies aloud. Tathiq is for adults")).toBe(
+      "read Ta-thick's replies aloud. Ta-thick is for adults",
+    );
   });
 });
 

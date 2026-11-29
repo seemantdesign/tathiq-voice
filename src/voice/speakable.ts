@@ -105,12 +105,14 @@ const DECADES: Record<string, string> = {
 
 // Written so a voice reads it naturally: "your 20s" would be read as "two zeroes",
 // and in "It's his health information" the voice runs "It's his" together and the
-// "his" is lost, so it's read as "It is his".
+// "his" is lost, so it's read as "It is his". "Tathiq" is said "ta-thic" (Seemant);
+// spelled as written, the voice said it differently each time.
 export function readable(text: string) {
   return text
     .replace(
       /\b([2-9])0s\b/g,
       (written, digit: string) => DECADES[digit] ?? written,
     )
-    .replace(/\b(It|it)['’]s (his|her|their)\b/g, "$1 is $2");
+    .replace(/\b(It|it)['’]s (his|her|their)\b/g, "$1 is $2")
+    .replace(/\bTathiq\b/g, "Ta-thick");
 }

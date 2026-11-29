@@ -20,7 +20,7 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 - "Insurers", "diabetes", "asthma" and the decades ("twenties"…"nineties") are read correctly.
 - Earlier one-off mishearings were the transcriber, not the voice; they came back right in 3 of 3 retakes.
 
-**Question for design:** how should "Tathiq" be said? The voice says it differently each time ("Tatik", "Tathik", "Tathic"). Once there's a target sound, the voice can be given a respelling.
+**"Tathiq" is said "ta-thic"** (Seemant). Spelled as written, the voice said it differently each time ("Tatik", "Tathik", "Tathic"), so the voice is now given "Ta-thick". The text on screen is unchanged. Not checked by ear yet, as Sarvam's credit had run out.
 
 ---
 

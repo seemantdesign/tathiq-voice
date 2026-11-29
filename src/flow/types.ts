@@ -13,16 +13,14 @@ export type Relationship = (typeof RELATIONSHIPS)[number];
 export const RELATIONSHIP_NOT_SAID = "Not said";
 
 export type Period =
-  // Ages in the steps people recall best (0–5, 6–11, 12–19, 20–25, then every 5 years).
-  // `to` is the person's age when the range isn't over yet (untilNow), and `years` are
-  // the calendar years it covers, approximate since only the age is known.
+  // Childhood (0–12), the teens (13–19), then each decade. `to` is the person's age
+  // when the range isn't over yet (untilNow).
   | {
       key: string;
       kind: "ages";
       from: number;
       to: number;
       untilNow: boolean;
-      years: { from: number; to: number };
     }
   // Conversations started before 28 November 2026 keep these.
   | { key: "growing-up"; kind: "growing-up"; stillChild: boolean }

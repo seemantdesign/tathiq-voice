@@ -70,9 +70,12 @@ const pronouns = (relationship: Relationship | null) => {
   };
 };
 
-// "Ages 0–5", "Ages 26–30", "Ages 41 to now"
-const agesLabel = (from: number, to: number, untilNow: boolean) =>
-  untilNow ? `Ages ${from} to now` : `Ages ${from}–${to}`;
+// "Childhood (0–12)", "Teens (13–19)", "30s", or "Childhood so far" for a child.
+const agesLabel = (from: number, to: number, untilNow: boolean) => {
+  if (from === 0) return untilNow ? "Childhood so far" : `Childhood (0–${to})`;
+  if (from === 13) return untilNow ? "Teens so far" : `Teens (13–${to})`;
+  return `${from}s`;
+};
 
 const periodLabel = (period: Period) => {
   if (period.kind === "ages") {
@@ -147,31 +150,26 @@ const periodQuestion = (
       : `${start} ${self ? "Anything health-related come to mind, big or small?" : "Anything health-related, big or small?"}`;
   }
   if (period.kind === "ages") {
-    // Calendar years help people place things ("around 2006 to 2010").
-    const { from, to, untilNow, years } = period;
-    const around = untilNow
-      ? `since around ${years.from}`
-      : `around ${years.from} to ${years.to}`;
+    const { from, to, untilNow } = period;
     const ask = self
       ? "Anything health-related come to mind, big or small?"
       : "Anything health-related, big or small?";
+    const whose = self ? "your" : `${name}'s`;
     if (from === 0) {
-      const upTo = untilNow ? "up to now" : `up to age ${to}`;
-      const start = self
-        ? `Let's start with your early years, ${upTo}, ${around}.`
-        : `Let's start with ${name}'s early years, ${upTo}, ${around}.`;
+      const start = untilNow
+        ? `Let's start with ${whose} childhood so far.`
+        : `Let's start with ${whose} childhood, up to age ${to}.`;
       return told ? `${start} ${told} ${anythingElse}` : `${start} ${ask}`;
     }
-    const who = self ? "you were" : `${name} was`;
-    if (told) {
-      const now = untilNow
-        ? `Now, from age ${from} until now, ${around}.`
-        : `Now, when ${who} ${from} to ${to}, ${around}.`;
-      return `${now} ${told} ${anythingElse}`;
-    }
-    return untilNow
-      ? `What about from age ${from} until now, ${around}? ${ask}`
-      : `What about when ${who} ${from} to ${to}, ${around}? ${ask}`;
+    const stage =
+      from === 13
+        ? untilNow
+          ? `${whose} teens so far`
+          : `${whose} teens, 13 to ${to}`
+        : `${whose} ${from}s`;
+    return told
+      ? `Now, ${stage}. ${told} ${anythingElse}`
+      : `What about ${stage}? ${ask}`;
   }
   const whose = self ? "your" : `${name}'s`;
   return told
@@ -192,9 +190,9 @@ export const chatCopy = {
   },
   consent: {
     // Change the version whenever the notice text changes, so people agree to it again.
-    version: "2026-11-03",
+    version: "2026-11-29",
     notice:
-      "Before we begin, a quick note on privacy. Your answers are saved privately and deleted after 30 days, or sooner if you ask. To understand them, Tathiq uses an AI service that runs outside India. We never share anything with insurers.",
+      "Before we begin, a quick note on privacy. Your answers are saved privately and deleted after 30 days, or sooner if you ask. To understand them, Tathiq uses an AI service that runs outside India. When you talk, speech services turn your voice into text and read Tathiq's replies aloud. We never share anything with insurers.",
     policyLink: "Read the privacy policy",
     agree: "I agree, let's begin",
     thanksAskAge: "Thank you. To begin, how old are you?",
@@ -247,9 +245,9 @@ export const chatCopy = {
   moveOnTo: (period: Period | undefined) => {
     if (!period) return "Move on";
     if (period.kind === "ages") {
-      return period.untilNow
-        ? `Move on to ${period.from} to now`
-        : `Move on to ${period.from}–${period.to}`;
+      if (period.from === 0) return "Move on to childhood";
+      if (period.from === 13) return "Move on to teens";
+      return `Move on to ${period.from}s`;
     }
     if (period.kind === "decade") return `Move on to ${period.decade}s`;
     if (period.kind === "right-now") return "Move on to right now";
@@ -541,7 +539,7 @@ export const reviewCopy = {
     // "Your 20s", "Her 60s"
     decade: (possessive: string, decade: number) =>
       `${capitalise(possessive)} ${decade}s`,
-    // "Ages 26–30", "Ages 41 to now"
+    // "Childhood (0–12)", "Teens (13–19)", "30s"
     ages: agesLabel,
   },
   nothing: "Nothing to declare",
@@ -696,6 +694,10 @@ export const voiceCopy = {
   you: "you",
   language: {
     title: "Which language will you speak?",
+    // After the first time, the language chosen last is remembered.
+    readyTitle: "Ready to begin?",
+    startIn: (language: string) => `Start in ${language}`,
+    change: "Change language",
     note: "Tathiq replies in English for now. You can switch to typing at any time.",
     speechNote:
       "Your speech is turned into text by a speech service, then handled like typing.",

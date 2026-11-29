@@ -1,20 +1,18 @@
 import type { Period, PeriodStyle } from "./types";
 
-// The age ranges, as Seemant set them: small steps are easier to remember. After 25,
-// every five years (26–30, 31–35, ...).
+// The age ranges, as Seemant set them: childhood up to 12, the teens, then each
+// decade (20–29, 30–39, ...).
 const FIRST_RANGES = [
-  [0, 5],
-  [6, 11],
-  [12, 19],
-  [20, 25],
+  [0, 12],
+  [13, 19],
 ] as const;
-const STEP_AFTER = 5;
+const DECADE = 10;
 
 function rangeFor(age: number): [number, number] {
   const fixed = FIRST_RANGES.find(([, to]) => age <= to);
   if (fixed) return [fixed[0], fixed[1]];
-  const to = Math.ceil(age / STEP_AFTER) * STEP_AFTER;
-  return [to - STEP_AFTER + 1, to];
+  const from = Math.floor(age / DECADE) * DECADE;
+  return [from, from + DECADE - 1];
 }
 
 const agesKey = (from: number, to: number) => `ages-${from}-${to}`;
@@ -24,11 +22,7 @@ function decadeKey(age: number) {
 }
 
 // Periods come from the age, so code decides them, never the AI.
-export function periodsForAge(
-  ageYears: number,
-  style: PeriodStyle,
-  thisYear = new Date().getFullYear(),
-): Period[] {
+export function periodsForAge(ageYears: number, style: PeriodStyle): Period[] {
   const rightNow: Period = { key: "right-now", kind: "right-now" };
   if (style === "decades") {
     const decades: Period[] = [];
@@ -41,7 +35,6 @@ export function periodsForAge(
       rightNow,
     ];
   }
-  const born = thisYear - ageYears;
   const ranges: Period[] = [];
   for (let from = 0; from <= ageYears;) {
     const [start, end] = rangeFor(from);
@@ -53,7 +46,6 @@ export function periodsForAge(
       from: start,
       to,
       untilNow,
-      years: { from: born + start, to: untilNow ? thisYear : born + to },
     });
     from = end + 1;
   }

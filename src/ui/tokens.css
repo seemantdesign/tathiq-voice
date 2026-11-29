@@ -319,6 +319,8 @@
   /* The voice rings (React Bits Magic Rings): orange, fading into the old orb's lilac. */
   --orb-ring-color: #f97316;
   --orb-ring-color-two: #cfc5fa;
+  /* How far the rings' canvas reaches past the orb on each side. */
+  --orb-ring-bleed: -45%;
   --orb-size-small: 3.75rem;
   --orb-ring-mid: 70%;
   --orb-ring-core: 40%;

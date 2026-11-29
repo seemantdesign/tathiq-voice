@@ -26,12 +26,17 @@ const hasWebgl2 = () =>
   (webgl2 ??= Boolean(document.createElement("canvas").getContext("webgl2")));
 const subscribeNever = () => () => undefined;
 
-// Sized so the outermost ring stays inside the orb, drawn for Tathiq's light page.
+// The rings are drawn on a canvas larger than the orb (see .ringFrame), sized so each
+// wave fades out well before the canvas edge, so nothing looks cut off. Always
+// rippling outward at a steady size and brightness: no pulsing.
 const BASE: MagicRingsProps = {
+  motion: "ripple",
   ringCount: 4,
-  baseRadius: 0.16,
-  radiusStep: 0.07,
+  baseRadius: 0.13,
+  radiusStep: 0.06,
+  expansion: 0.06,
   lineThickness: 2,
+  glow: 1,
   taper: 1.5,
   theme: "light",
   followMouse: false,
@@ -40,42 +45,27 @@ const BASE: MagicRingsProps = {
   intro: false,
 };
 
-// `activity` is how loud the voice is right now: Tathiq's while speaking, the
-// person's while listening. Speaking sends rings rippling outward like sound;
-// listening makes them breathe open with the person's voice; thinking is a steady
-// pulse; waiting is a slow breath.
-function ringsFor(
-  phase: VoicePhase,
-  muted: boolean,
-  activity: number,
-): MagicRingsProps {
-  if (muted) return { motion: "breathe", speed: 0, glow: 0.3, opacity: 0.5 };
+// Only the speed of the waves changes. `pace` is how actively someone is speaking,
+// averaged over about half a second: Tathiq while it speaks, the person while
+// listening. Words flowing make the waves travel faster; pauses slow them down.
+function speedFor(phase: VoicePhase, muted: boolean, pace: number) {
+  if (muted) return 0;
   switch (phase) {
     case "speaking":
-      return {
-        motion: "ripple",
-        speed: 0.7 + activity * 1.6,
-        glow: 0.8 + activity * 1.4,
-        expansion: 0.1 + activity * 0.08,
-      };
+      return 0.5 + pace * 1.1;
     case "listening":
-      return {
-        motion: "breathe",
-        speed: 0.6 + activity * 1.2,
-        glow: 0.6 + activity * 1.4,
-        expansion: 0.04 + activity * 0.12,
-      };
+      return 0.4 + pace * 1.1;
     case "thinking":
-      return { motion: "pulse", speed: 1.2, glow: 1, expansion: 0.08 };
+      return 0.45;
     default:
-      return { motion: "breathe", speed: 0.35, glow: 0.6, expansion: 0.05 };
+      return 0.2;
   }
 }
 
-// How quickly the rings follow a change in loudness (0–1 per frame), and how often
-// they're redrawn with new settings.
-const FOLLOW = 0.3;
-const RING_UPDATES_MS = 50;
+// How quickly the pace follows the voice (per frame, about half a second to settle),
+// and how often the rings are given the new speed.
+const PACE_FOLLOW = 0.04;
+const RING_UPDATES_MS = 100;
 
 const reducedMotion = "(prefers-reduced-motion: reduce)";
 const subscribeToMotion = (onChange: () => void) => {
@@ -84,14 +74,15 @@ const subscribeToMotion = (onChange: () => void) => {
   return () => query.removeEventListener("change", onChange);
 };
 
-// The voice orb: React Bits' Magic Rings, which change with each state. Where WebGL2
+// The voice orb: React Bits' Magic Rings, rippling outward at a speed that follows
+// the voice. Where WebGL2
 // isn't available, three soft circles take their place. Decorative: the state is also
 // written out next to it.
 export function Orb({ phase, small, muted, level }: OrbProps) {
   const orbRef = useRef<HTMLDivElement>(null);
   const rings = useSyncExternalStore(subscribeNever, hasWebgl2, () => false);
   const [colors, setColors] = useState<[string, string] | null>(null);
-  const [activity, setActivity] = useState(0);
+  const [pace, setPace] = useState(0);
   const still = useSyncExternalStore(
     subscribeToMotion,
     () => matchMedia(reducedMotion).matches,
@@ -111,27 +102,27 @@ export function Orb({ phase, small, muted, level }: OrbProps) {
     queueMicrotask(() => setColors(found));
   }, []);
 
-  // While speaking or listening, the rings follow the voice.
+  // While speaking or listening, the waves' speed follows the voice.
   useEffect(() => {
-    const moving = phase === "speaking" || phase === "listening";
-    if (!moving || muted || still) return;
+    const voiced = phase === "speaking" || phase === "listening";
+    if (!voiced || muted || still) return;
     let frame = 0;
     let current = 0;
     let lastUpdate = 0;
     const follow = (now: number) => {
       const target =
         phase === "speaking" ? speakingLevel() : (level.current ?? 0);
-      current += (target - current) * FOLLOW;
+      current += (target - current) * PACE_FOLLOW;
       if (now - lastUpdate > RING_UPDATES_MS) {
         lastUpdate = now;
-        setActivity(current);
+        setPace(current);
       }
       frame = requestAnimationFrame(follow);
     };
     frame = requestAnimationFrame(follow);
     return () => {
       cancelAnimationFrame(frame);
-      setActivity(0);
+      setPace(0);
     };
   }, [phase, muted, still, level]);
 
@@ -147,12 +138,15 @@ export function Orb({ phase, small, muted, level }: OrbProps) {
       aria-hidden="true"
     >
       {drawn ? (
-        <MagicRings
-          {...BASE}
-          {...ringsFor(phase, muted, activity)}
-          color={colors[0]}
-          colorTwo={colors[1]}
-        />
+        <div className={styles.ringFrame}>
+          <MagicRings
+            {...BASE}
+            speed={speedFor(phase, muted, pace)}
+            opacity={muted ? 0.5 : 1}
+            color={colors[0]}
+            colorTwo={colors[1]}
+          />
+        </div>
       ) : rings ? null : (
         <>
           <i className={styles.ringOuter} />

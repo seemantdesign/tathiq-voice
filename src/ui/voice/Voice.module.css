@@ -108,6 +108,13 @@
   opacity: 1;
 }
 
+/* Larger than the orb, so the waves can travel out and fade without being cut. */
+.ringFrame {
+  position: absolute;
+  inset: var(--orb-ring-bleed);
+  pointer-events: none;
+}
+
 .orb i {
   position: absolute;
   inset: 0;

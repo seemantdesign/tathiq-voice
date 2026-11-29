@@ -80,7 +80,11 @@ export function unlockSpeech(output: VoiceOutput) {
 
 // Plays one reply from Sarvam. Says whether it was played, so the browser's voice
 // can step in when it wasn't.
-async function playFromService(text: string, stillWanted: () => boolean) {
+async function playFromService(
+  text: string,
+  stillWanted: () => boolean,
+  onStart: () => void,
+) {
   const response = await fetch("/api/speak", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -113,6 +117,7 @@ async function playFromService(text: string, stillWanted: () => boolean) {
       };
       audio.onplaying = () => {
         clearTimeout(limit);
+        onStart();
         if (envelope) playingEnvelope = envelope;
         // No measurement: move in a speech-like rhythm rather than not at all.
         else browserTalkingSince = performance.now();
@@ -134,7 +139,7 @@ async function playFromService(text: string, stillWanted: () => boolean) {
   }
 }
 
-function speakOne(text: string): Promise<void> {
+function speakOne(text: string, onStart: () => void): Promise<void> {
   return new Promise((resolve) => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = SPEECH_LANG;
@@ -150,6 +155,7 @@ function speakOne(text: string): Promise<void> {
     let limit = setTimeout(done, START_WAIT_MS);
     utterance.onstart = () => {
       clearTimeout(limit);
+      onStart();
       browserTalkingSince = performance.now();
       limit = setTimeout(
         () => {
@@ -165,18 +171,29 @@ function speakOne(text: string): Promise<void> {
   });
 }
 
+// Says when the sound actually starts (onStart), since fetching a reply's audio takes
+// a moment, and until then the page says "Thinking".
 export async function speak(
   text: string,
   stillWanted: () => boolean,
   output: VoiceOutput,
+  onStart: () => void,
 ) {
-  if (output === "sarvam" && (await playFromService(text, stillWanted))) return;
-  if (!browserVoiceAvailable()) return;
+  if (
+    output === "sarvam" &&
+    (await playFromService(text, stillWanted, onStart))
+  ) {
+    return;
+  }
+  if (!browserVoiceAvailable()) {
+    onStart();
+    return;
+  }
   // Chrome stops long readings part-way without saying so, so each sentence is read
   // on its own.
   for (const sentence of sentences(readable(text))) {
     if (!stillWanted()) return;
-    await speakOne(sentence);
+    await speakOne(sentence, onStart);
   }
 }
 

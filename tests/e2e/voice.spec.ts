@@ -40,6 +40,7 @@ async function fakeSpeech(page: Page, { denied = false, speakMs = 50 } = {}) {
       scope.webkitSpeechRecognition = FakeRecognition;
       speechSynthesis.speak = (utterance) => {
         if (utterance.text.trim()) heard.push(utterance.text);
+        setTimeout(() => utterance.onstart?.(new Event("start") as never), 0);
         setTimeout(() => utterance.onend?.(new Event("end") as never), speakMs);
       };
     },
@@ -184,6 +185,39 @@ test("the keyboard leads to typing, and the mic leads back", async ({
     page.getByRole("button", { name: "Type instead" }),
   ).toBeVisible();
   await expect(composer).toBeHidden();
+});
+
+test("a mic blocked before agreeing is said straight away", async ({
+  page,
+}) => {
+  await fakeSpeech(page);
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () =>
+      Promise.reject(new DOMException("Blocked", "NotAllowedError"));
+  });
+  await startInEnglish(page);
+  await expect(
+    page.getByRole("alert").filter({ hasText: "The microphone is blocked" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Try voice again" }),
+  ).toBeVisible();
+});
+
+test("the language is remembered, and can be changed before starting", async ({
+  page,
+}) => {
+  await fakeSpeech(page);
+  await startInEnglish(page);
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Start in English" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Change language" }).click();
+  await expect(
+    page.getByRole("button", { name: "English", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /हिन्दी/ })).toBeVisible();
 });
 
 test("a blocked mic falls back to typing with a way to retry", async ({

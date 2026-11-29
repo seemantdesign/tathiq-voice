@@ -124,11 +124,17 @@ export function useVoice({
   const toSay =
     inVoice && !busy ? unspoken(messages, spokenUpTo).join(" ") : "";
   const speaking = toSay !== "";
+  // The sound has started. Until then (while the audio is fetched) it's "Thinking".
+  const [audibleText, setAudibleText] = useState<string | null>(null);
+  const audible = speaking && audibleText === toSay;
 
   useEffect(() => {
     if (!toSay) return;
     let current = true;
-    void speak(toSay, () => current, output).then(() => {
+    const started = () => {
+      if (current) setAudibleText(toSay);
+    };
+    void speak(toSay, () => current, output, started).then(() => {
       if (!current) return;
       setSaid(toSay);
       setSpokenUpTo(lastId);
@@ -221,7 +227,9 @@ export function useVoice({
     language === null
       ? "choose"
       : speaking
-        ? "speaking"
+        ? audible
+          ? "speaking"
+          : "thinking"
         : busy || processing
           ? "thinking"
           : !canListen
@@ -248,7 +256,10 @@ export function useVoice({
     // microphone at a moment people will notice.
     chooseLanguage: (chosen: SpeechLanguage) => {
       unlockSpeech(output);
-      askForMicrophone();
+      // A blocked microphone is said straight away, not once listening starts.
+      void askForMicrophone().then((answer) => {
+        if (answer === "blocked") fallBackToText("denied");
+      });
       setLanguage(chosen);
     },
     toText: () => setMode("text"),

@@ -7,7 +7,18 @@ export default defineConfig({
   // Timers run late when many browsers share one machine, which caused false failures.
   workers: 1,
   timeout: 60_000,
-  use: { baseURL: "http://localhost:3000" },
+  use: {
+    baseURL: "http://localhost:3000",
+    // Tathiq asks for the microphone on the language tap. Tests get a fake one that's
+    // allowed, and fake speech recognition where they need words.
+    permissions: ["microphone"],
+    launchOptions: {
+      args: [
+        "--use-fake-ui-for-media-stream",
+        "--use-fake-device-for-media-stream",
+      ],
+    },
+  },
   projects: [
     {
       name: "phone",

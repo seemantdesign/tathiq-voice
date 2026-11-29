@@ -4,6 +4,31 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-29 (build) — Decisions from Seemant's review: periods, privacy, language, mic
+
+**Decided (Seemant, in chat):**
+- **Periods: childhood (0–12), teens (13–19), then each decade (20–29, 30–39, ...)** up to the person's age, then right now. **No calendar years** in the questions ("it was looking very abrupt"). The 5-year ranges are replaced. Questions: "Let's start with your childhood, up to age 12…", "What about your teens, 13 to 19?", "What about your 20s?". Labels: "Childhood (0–12)", "Teens (13–19)", "20s". Chips: "Move on to teens", "Move on to 20s".
+- **Privacy wording for each speech service.** The in-chat note (spoken too) adds: "When you talk, speech services turn your voice into text and read Tathiq's replies aloud." This is a new notice version (2026-11-29), so people agree again. The privacy policy (now 1.2) adds:
+  - a line in the short version
+  - Wispr Flow, Sarvam AI and the browser's speech service in the table of companies
+  - a paragraph on what speech services receive
+  - that Tathiq keeps no recordings
+  - that the language choice is saved in the browser
+
+  It says plainly that each service's retention and training terms are still being confirmed. **`design/PRIVACY_POLICY.md` and `design/PRIVACY_AND_CONSENT.md` need the same changes** so the specs match.
+- **"Thinking" until Tathiq's audio starts.** The label and orb say "Speaking" only once the sound begins.
+- **The language is remembered:** after the first time, one tap, "Start in English", with "Change language" beside it. Saved in the browser only.
+- **A mic blocked at the language tap is said straight away** ("The microphone is blocked, so you're typing for now…" with Try voice again), not later.
+- **Confirmed as built:** answer chips as pills under the caption; the 2-second pause with "anything more, or move on"; the statement-style acknowledging opener ("Now, your 20s. You've already told me about…").
+- **Later:** Hindi; the orb's pulsing (Seemant will share a reference).
+
+Questions for design:
+- **Ready to begin?** and **Start in English** are new copy, built plainly. Wording OK?
+- **Wispr Flow's location** is given as "Outside India (United States)", because Wispr is a US company. Their processing location still needs confirming, as does Sarvam's (its pages conflict: the trust centre says India, the privacy policy says data may go abroad).
+- The answer about the orb with the browser's speech recognition came through as unrelated dictated text, so that question is still open.
+
+---
+
 ## 2026-11-29 (build) — The voice orb is React Bits' Crystalized Ball
 
 **Decided (Seemant, in chat):** use React Bits' [Crystalized Ball](https://reactbits.dev/animations/crystalized-ball) for the orb, colour #f97316, with Seemant's settings: preset plasma, size 0.7, crackle 0.85, fill 0.5, interactive, hover strength 0.7.

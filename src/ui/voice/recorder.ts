@@ -161,13 +161,21 @@ export function createRecordingListener(
 
 // Asks the browser for the microphone straight away, from the language tap, so its
 // "Allow microphone?" box appears at a clear moment rather than later, unnoticed.
-// Nothing is recorded: the stream is closed at once.
-export function askForMicrophone() {
-  if (!recordingSupported()) return;
-  navigator.mediaDevices
-    .getUserMedia({ audio: true })
-    .then((stream) => stream.getTracks().forEach((track) => track.stop()))
-    .catch(() => undefined);
+// Nothing is recorded: the stream is closed at once. Says whether it was blocked, so
+// the page can say so straight away.
+export async function askForMicrophone(): Promise<
+  "allowed" | "blocked" | null
+> {
+  if (!recordingSupported()) return null;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((track) => track.stop());
+    return "allowed";
+  } catch (error) {
+    const blocked =
+      error instanceof DOMException && error.name === "NotAllowedError";
+    return blocked ? "blocked" : null;
+  }
 }
 
 export type MicrophoneAccess = "granted" | "prompt" | "denied" | "unknown";

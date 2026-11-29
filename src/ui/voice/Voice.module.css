@@ -484,6 +484,17 @@
   transition: background var(--duration-colour);
 }
 
+.pickerChange {
+  padding: var(--space-4) var(--space-8);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-15);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .pickerOption:hover {
   background: var(--button-primary-hover);
 }

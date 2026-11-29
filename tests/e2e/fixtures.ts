@@ -5,13 +5,14 @@ export { expect, type Page } from "@playwright/test";
 // Voice is the chat's default view. These tests are about the conversation itself,
 // so whenever the language picker appears they choose English and switch to typing.
 export async function typeByDefault(page: Page) {
-  await page.addLocatorHandler(
-    page.getByRole("button", { name: "English", exact: true }),
-    async (english) => {
-      await english.click();
-      await page.getByRole("button", { name: "Type instead" }).click();
-    },
-  );
+  // The first time it asks for a language; after that it offers "Start in English".
+  const english = page.getByRole("button", {
+    name: /^(English|Start in English)$/,
+  });
+  await page.addLocatorHandler(english, async (button) => {
+    await button.first().click();
+    await page.getByRole("button", { name: "Type instead" }).click();
+  });
 }
 
 // A page in a fresh browser, such as another device opening an emailed link.

@@ -4,6 +4,23 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-29 (build) — Azure's Neerja is the backup voice
+
+**Why:** Sarvam's credit ran out, and every reply fell back to the browser's robotic voice. Wispr isn't offering API keys to new partners. Seemant set up Azure AI Speech on its free tier (Central India) and chose **Neerja, empathetic style** (`en-IN-NeerjaNeural`) from ten Indian English voices.
+
+**Built:**
+- Sarvam's Ishita stays the main voice. When Sarvam fails or runs out of credit, Azure's Neerja reads replies for the next 10 minutes before Sarvam is tried again, so a reply never switches voices halfway. If both fail, the browser's own voice reads.
+- The same clean-up applies to both voices: a breath at the end is silenced, and the 0.4s pause is added after the last word. Azure ended every clip with about 0.85s of silence, which with the pause would have left about 1.25s of dead air between the parts of a reply, so that quiet end is now cut back first.
+- The privacy policy (now version 1.3) names Microsoft Azure, in Central India, as reading replies when Sarvam is unavailable. The privacy note itself is unchanged, so nobody is asked to agree again.
+- New keys: `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`. The automated tests blank them, like the other speech keys, so tests never use the free allowance.
+
+**Checked:**
+- 184 lines voiced by Neerja and transcribed back by Azure. "Tathiq" (sent as "Ta-thick") was heard as "Tathik" each time, matching "ta-thic". There were no breaths and no cut-off endings.
+- Live, with Sarvam out of credit, the privacy note was read by Azure in about 1.1s a part.
+- **To check by ear:** the transcriber wrote "forties" as "Fortis" in the three short "What about your spouse's forties?" questions, and "teens" as "teams" twice.
+
+---
+
 ## 2026-11-29 (build) — Voice check: no breaths at the end, no drawn-out short lines
 
 **Asked (Seemant):** "check all pronunciations are correct, no words are cutting, breaking, no laugh."

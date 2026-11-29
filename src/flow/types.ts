@@ -89,6 +89,9 @@ export type AiTurn = {
   choices?: string[];
   // They asked to add someone new to the declaration. Code then asks about them.
   addPerson?: Relationship | typeof RELATIONSHIP_NOT_SAID;
+  // When the AI closes a period, its own wording for the next period's question, so
+  // the conversation follows what was said. Code still decides which period is next.
+  nextQuestion?: string;
 };
 
 export type Chip = {

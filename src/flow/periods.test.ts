@@ -158,3 +158,69 @@ describe("the Move on chip", () => {
     ]);
   });
 });
+
+describe("the conversation moving on", () => {
+  const close = (nextQuestion?: string) => ({
+    reply: "",
+    newFindings: [],
+    removeFindingIds: [],
+    stepComplete: true,
+    probing: false,
+    ...(nextQuestion ? { nextQuestion } : {}),
+  });
+
+  it("uses the AI's own question for the next period when it gives one", () => {
+    const state = applyTurn(
+      intake("33"),
+      "nothing really",
+      close("Thanks for that. Moving on to your teens, anything from then?"),
+    );
+    expect(lastLine(state)).toMatchObject({
+      text: "Thanks for that. Moving on to your teens, anything from then?",
+    });
+    // The app still decides the period, with its divider and chip.
+    expect(
+      state.messages.some(
+        (m) => m.kind === "divider" && m.text.includes("Teens"),
+      ),
+    ).toBe(true);
+    expect(state.chips.map((chip) => chip.label)).toEqual([
+      chat.nothingComesToMind,
+    ]);
+  });
+
+  it("asks its own question when the AI gives none", () => {
+    const state = applyTurn(intake("33"), "nothing really", close());
+    expect(lastLine(state)?.text).toContain("What about your teens");
+  });
+});
+
+describe("right now, after medicines were mentioned", () => {
+  it("names them and asks what else", () => {
+    let state = applyTurn(intake("33"), "I take metformin for diabetes", {
+      reply: "Noted.",
+      newFindings: [
+        {
+          personId: "p1",
+          periodKey: "ages-20-29",
+          condition: "Diabetes",
+          when: "2022",
+          notes: "",
+          needsDetail: false,
+          medication: "Metformin, daily",
+          status: "ongoing",
+        },
+      ],
+      removeFindingIds: [],
+      stepComplete: false,
+      probing: false,
+    });
+    // Childhood, teens, 20s (diabetes told) and 30s, to right now.
+    for (let period = 0; period < 4; period++) {
+      state = answerStep(state, nothing);
+    }
+    expect(lastLine(state)?.text).toBe(
+      "Last one for you: right now. You've told me about metformin for diabetes. Apart from that, are you taking any other medicines, having any ongoing treatment, or waiting on any test results?",
+    );
+  });
+});

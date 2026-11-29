@@ -136,10 +136,14 @@ const periodQuestion = (
     : "";
   const anythingElse = "Anything else from then, big or small?";
   if (period.kind === "right-now") {
-    const question = self
+    if (told) {
+      return self
+        ? `Last one for you: right now. You've told me about ${listed(mentioned)}. Apart from that, are you taking any other medicines, having any ongoing treatment, or waiting on any test results?`
+        : `Last one for ${name}: right now. You've told me about ${listed(mentioned)}. Apart from that, ${be} ${subject} taking any other medicines, having any ongoing treatment, or waiting on any test results?`;
+    }
+    return self
       ? "Last one for you: are you taking any medicines right now, having ongoing treatment, or waiting on any test results?"
       : `Last one for ${name}: ${be} ${subject} taking any medicines right now, having ongoing treatment, or waiting on any test results?`;
-    return told ? `${told} ${question}` : question;
   }
   if (period.kind === "growing-up") {
     const start = self
@@ -236,6 +240,13 @@ export const chatCopy = {
   niceToMeet: (name: string) => `Nice to meet you, ${name}.`,
   periodLabel,
   periodQuestion,
+  // How a medicine or ongoing condition is mentioned back: "metformin for diabetes".
+  ongoingItem: (finding: { condition: string; medication?: string }) => {
+    const medicine = finding.medication?.split(",")[0].trim();
+    return medicine
+      ? `${medicine} for ${finding.condition.toLowerCase()}`
+      : finding.condition;
+  },
   dividerLabel: (name: string, period: string) => `${name} · ${period}`,
   shortAge: (years: number) => (years < 1 ? "under 1yr" : `${years}yr`),
   nothingComesToMind: "Nothing comes to mind",

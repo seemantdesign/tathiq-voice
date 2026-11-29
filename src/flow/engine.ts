@@ -111,7 +111,8 @@ function moveOnLabel(state: FlowState) {
   return chat.moveOnTo(person?.periods[state.periodIndex + 1]);
 }
 
-function askCurrentPeriod(state: FlowState): FlowState {
+// `opener` is the AI's own wording for this question, when it closed the last period.
+function askCurrentPeriod(state: FlowState, opener?: string): FlowState {
   const person = state.people[state.currentPerson];
   const period = person.periods[state.periodIndex];
   const withDivider = push(state, {
@@ -124,14 +125,26 @@ function askCurrentPeriod(state: FlowState): FlowState {
     periodKey: period.key,
   });
   // Things already said about this period, out of order, are acknowledged.
+  // For "right now", that's also any medicine or ongoing condition told about any
+  // earlier time, so Tathiq asks what else rather than asking again.
   const mentioned = state.findings
     .filter(
       (finding) =>
-        finding.personId === person.id && finding.periodKey === period.key,
+        finding.personId === person.id &&
+        (finding.periodKey === period.key ||
+          (period.kind === "right-now" &&
+            (Boolean(finding.medication) || finding.status === "ongoing"))),
     )
-    .map(({ condition }) => condition);
+    .map((finding) =>
+      period.kind === "right-now"
+        ? chat.ongoingItem(finding)
+        : finding.condition,
+    );
   return {
-    ...say(withDivider, chat.periodQuestion(person, period, mentioned)),
+    ...say(
+      withDivider,
+      opener ?? chat.periodQuestion(person, period, mentioned),
+    ),
     phase: "period",
     followUps: 0,
     // With things already told for this period, "Nothing else" goes to the AI, so it
@@ -142,11 +155,11 @@ function askCurrentPeriod(state: FlowState): FlowState {
   };
 }
 
-function finishPeriod(state: FlowState): FlowState {
+function finishPeriod(state: FlowState, opener?: string): FlowState {
   const person = state.people[state.currentPerson];
   const periodIndex = state.periodIndex + 1;
   if (periodIndex < person.periods.length) {
-    return askCurrentPeriod({ ...state, periodIndex });
+    return askCurrentPeriod({ ...state, periodIndex }, opener);
   }
   const closed = push(
     { ...state, periodIndex },
@@ -674,7 +687,10 @@ export function applyTurn(
     // The AI's words are dropped at the cap, because they'd ask one more question.
     const closing =
       !overCap && turn.reply.trim() ? say(next, turn.reply.trim()) : next;
-    return finishPeriod(closing);
+    return finishPeriod(
+      closing,
+      overCap || !turn.nextQuestion ? undefined : named(turn.nextQuestion),
+    );
   }
 
   return {

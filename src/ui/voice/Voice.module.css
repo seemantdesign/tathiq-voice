@@ -76,10 +76,7 @@
   margin-top: auto;
   width: var(--orb-size);
   height: var(--orb-size);
-  /* Grows a little with the person's voice while listening (--orb-voice, 0 to 1). */
-  transform: scale(calc(1 + var(--orb-voice, 0) * var(--scale-voice)));
   transition:
-    transform var(--duration-level) linear,
     width var(--duration-mode) var(--ease-mode),
     height var(--duration-mode) var(--ease-mode),
     opacity var(--duration-mode) var(--ease-mode);
@@ -106,14 +103,9 @@
   opacity: var(--opacity-muted);
 }
 
-/* The crystal ball draws its own states, so it doesn't fade when muted. */
-.orb[data-ball="true"][data-muted="true"] {
+/* The rings draw their own muted state, so they don't fade as well. */
+.orb[data-rings="true"][data-muted="true"] {
   opacity: 1;
-}
-
-.ballFrame {
-  position: absolute;
-  inset: var(--orb-ball-bleed);
 }
 
 .orb i {
@@ -525,9 +517,5 @@
 
   .orb i {
     animation: none !important;
-  }
-
-  .orb {
-    transform: none;
   }
 }

@@ -257,14 +257,14 @@ test("a reply that fails can be retried without leaving voice", async ({
   ).toBeVisible();
 });
 
-test("the orb is the crystal ball where WebGL2 works", async ({ page }) => {
+test("the orb is the magic rings where WebGL2 works", async ({ page }) => {
   await fakeSpeech(page);
   await startInEnglish(page);
   const webgl2 = await page.evaluate(() =>
     Boolean(document.createElement("canvas").getContext("webgl2")),
   );
   test.skip(!webgl2, "This test browser has no WebGL2");
-  await expect(page.locator('[data-ball="true"] canvas')).toHaveCount(1);
+  await expect(page.locator('[data-rings="true"] canvas')).toHaveCount(1);
 });
 
 test("without WebGL2 the plain orb is used, with no motion when reduced", async ({
@@ -289,7 +289,7 @@ test("without WebGL2 the plain orb is used, with no motion when reduced", async 
   });
   await fakeSpeech(page);
   await startInEnglish(page);
-  await expect(page.locator('[data-ball="true"]')).toHaveCount(0);
+  await expect(page.locator('[data-rings="true"]')).toHaveCount(0);
   const ring = page.locator("[data-phase] i").first();
   await expect(ring).toHaveCSS("animation-name", "none");
 });

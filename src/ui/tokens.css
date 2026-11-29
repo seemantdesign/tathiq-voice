@@ -316,10 +316,9 @@
 
   /* Voice mode */
   --orb-size: 10rem;
-  /* The crystal ball's colour (React Bits Crystalized Ball), chosen by Seemant. */
-  --orb-ball-color: #f97316;
-  /* The ball's canvas reaches past the orb, so its glow isn't cut off. */
-  --orb-ball-bleed: -30%;
+  /* The voice rings (React Bits Magic Rings): orange, fading into the old orb's lilac. */
+  --orb-ring-color: #f97316;
+  --orb-ring-color-two: #cfc5fa;
   --orb-size-small: 3.75rem;
   --orb-ring-mid: 70%;
   --orb-ring-core: 40%;
@@ -339,8 +338,6 @@
   --scale-speak: 1.1;
   --scale-think: 0.94;
   --scale-orb-hidden: 0.3;
-  --scale-voice: 0.14;
-  --duration-level: 120ms;
   --duration-mode: 400ms;
   --duration-breathe: 3.6s;
   --duration-speak: 1.1s;

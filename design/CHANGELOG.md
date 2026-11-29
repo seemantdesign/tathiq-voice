@@ -4,6 +4,23 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-29 (build) — The voice orb is React Bits' Magic Rings
+
+**Decided (Seemant, in chat):** remove the crystal ball, and use [Magic Rings](https://reactbits.dev/backgrounds/magic-rings) for speaking and listening, instead of the pulsing.
+- **Added as published** (the TypeScript + CSS variant) in `src/ui/voice/MagicRings.tsx`, with a CSS module, and one marked change for this project's React rules. It needs no extra library. The crystal ball and `ogl` are removed.
+- **States:**
+  - Speaking: rings ripple outward like sound, faster and brighter with each syllable of Tathiq's voice.
+  - Listening: rings breathe open with the person's voice.
+  - Thinking: a steady pulse.
+  - Waiting: a slow breathe.
+  - Muted: faint and still.
+- **Look:** four rings, orange (`--orb-ring-color`, #f97316) fading to the old orb's lilac (`--orb-ring-color-two`), light theme, no hover or tap effects, and no fade-in each time voice view returns.
+- **The growing and shrinking of the whole orb is removed.** The three soft circles remain as the fallback without WebGL2, and reduced motion keeps the rings still.
+
+Visual pending: ring count, sizes, colours and speeds were set by Claude Code and need Seemant's eye.
+
+---
+
 ## 2026-11-29 (build) — Decisions from Seemant's review: periods, privacy, language, mic
 
 **Decided (Seemant, in chat):**

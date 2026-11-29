@@ -26,8 +26,8 @@ const hasWebgl2 = () =>
   (webgl2 ??= Boolean(document.createElement("canvas").getContext("webgl2")));
 const subscribeNever = () => () => undefined;
 
-// Glows like the React Bits demo. "light" draws a deeper orange for light pages.
-const BALL_THEME = "dark";
+// Seemant chose the light theme: a deeper, clearer orange on Tathiq's light page.
+const BALL_THEME = "light";
 
 // Seemant's settings for the ball (preset plasma), then how each state changes them.
 // `activity` is how loud the voice is right now (Tathiq's while speaking, the

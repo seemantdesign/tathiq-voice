@@ -11,7 +11,7 @@ import {
   unspoken,
   withoutNames,
 } from "./speakable";
-import { encodeWav, toBase64 } from "./wav";
+import { encodeWav, toBase64, withSilenceAfter } from "./wav";
 
 describe("silence detector", () => {
   // Feeds one level every 100ms, like the recorder, and returns the last state.
@@ -87,6 +87,21 @@ describe("WAV encoding", () => {
     expect(view.getInt16(50, true)).toBe(0x7fff);
   });
 
+  it("adds silence after a clip", () => {
+    const clip = encodeWav(new Float32Array([0.5, 0.5]));
+    const padded = withSilenceAfter(clip, 1);
+    const view = new DataView(padded.buffer);
+    // 1ms at 16 kHz is 16 samples of 2 bytes.
+    expect(padded.length).toBe(clip.length + 32);
+    expect(view.getUint32(40, true)).toBe(4 + 32);
+    expect(view.getUint32(4, true)).toBe(padded.length - 8);
+    expect(view.getInt16(44, true)).toBe(0x3fff);
+    expect(view.getInt16(padded.length - 2, true)).toBe(0);
+    expect(withSilenceAfter(new Uint8Array([1, 2, 3]), 10)).toEqual(
+      new Uint8Array([1, 2, 3]),
+    );
+  });
+
   it("base64-encodes bytes", () => {
     expect(toBase64(new Uint8Array([104, 105]))).toBe("aGk=");
   });
@@ -111,7 +126,8 @@ describe("what Tathiq says aloud", () => {
   it("reads only the latest line on a first look", () => {
     expect(unspoken(messages, null)).toEqual(["Anything from childhood?"]);
     expect(unspoken(messages.slice(0, 1), null)).toEqual([
-      copy.chat.consent.notice,
+      // The note, then how to begin, said once.
+      `${copy.chat.consent.notice} ${copy.voice.tapToAgree}`,
     ]);
   });
 
@@ -158,7 +174,14 @@ describe("what may be voiced by a speech service", () => {
   ];
 
   it("allows only lines Tathiq said, alone or joined in order", () => {
-    expect(isSaidIn(messages, copy.chat.consent.notice)).toBe(true);
+    expect(
+      isSaidIn(
+        messages,
+        `${copy.chat.consent.notice} ${copy.voice.tapToAgree}`,
+      ),
+    ).toBe(true);
+    // The note alone was never said, so it isn't allowed on its own.
+    expect(isSaidIn(messages, copy.chat.consent.notice)).toBe(false);
     expect(isSaidIn(messages, "To begin, how old are you?")).toBe(true);
     expect(isSaidIn(messages, "Thank you. To begin, how old are you?")).toBe(
       true,

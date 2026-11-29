@@ -46,3 +46,35 @@ export function toBase64(bytes: Uint8Array) {
   }
   return btoa(binary);
 }
+
+// Adds silence after a WAV clip. Speech services end right on the last syllable, and
+// players can trim the very end, so the last word sounded cut off.
+export function withSilenceAfter(wav: Uint8Array, silenceMs: number) {
+  const view = new DataView(wav.buffer, wav.byteOffset, wav.byteLength);
+  const text = (offset: number) =>
+    String.fromCharCode(...wav.subarray(offset, offset + 4));
+  if (text(0) !== "RIFF" || text(8) !== "WAVE") return wav;
+  let blockAlign = 0;
+  let sampleRate = 0;
+  // Walk the chunks to the audio data, reading the format on the way.
+  for (let offset = 12; offset + 8 <= wav.length;) {
+    const size = view.getUint32(offset + 4, true);
+    if (text(offset) === "fmt ") {
+      sampleRate = view.getUint32(offset + 12, true);
+      blockAlign = view.getUint16(offset + 20, true);
+    }
+    if (text(offset) === "data") {
+      if (!blockAlign || !sampleRate) return wav;
+      const extra = Math.round((sampleRate * silenceMs) / 1000) * blockAlign;
+      const dataEnd = Math.min(wav.length, offset + 8 + size);
+      const padded = new Uint8Array(dataEnd + extra);
+      padded.set(wav.subarray(0, dataEnd));
+      const out = new DataView(padded.buffer);
+      out.setUint32(offset + 4, size + extra, true);
+      out.setUint32(4, padded.length - 8, true);
+      return padded;
+    }
+    offset += 8 + size + (size % 2);
+  }
+  return wav;
+}

@@ -7,7 +7,12 @@ import { loadSession } from "@/server/db/sessions";
 import { sarvamAvailable } from "@/server/keyless";
 import { logServerError } from "@/server/log";
 import { speakWithSarvam } from "@/server/speech/sarvam";
-import { isSaidIn, readable, withoutNames } from "@/voice/speakable";
+import {
+  isSaidIn,
+  readable,
+  spokenText,
+  withoutNames,
+} from "@/voice/speakable";
 
 // Sarvam's limit for one request.
 const MAX_TEXT_LENGTH = 2500;
@@ -32,12 +37,11 @@ export async function POST(request: Request) {
   if (!parsed.success) return problem("bad-request", 400);
   const { text } = parsed.data;
 
-  // Before agreeing, the only things read are the privacy note and the reminder to
-  // tap "I agree", which hold nothing personal. After that, only lines Tathiq said
-  // in this browser's conversation, with names left out.
+  // Before agreeing, the only thing read is the privacy note with its "please tap"
+  // line, which holds nothing personal. After that, only lines Tathiq said in this
+  // browser's conversation, with names left out.
   let spoken = text;
-  const beforeConsent = [copy.chat.consent.notice, copy.voice.tapToAgree];
-  if (!beforeConsent.includes(text)) {
+  if (text !== spokenText({ id: "", kind: "consent" })) {
     const keyHash = await readSessionKeyHash();
     const session = keyHash ? await loadSession(keyHash) : null;
     if (session?.state.consentVersion !== copy.chat.consent.version) {
@@ -53,7 +57,7 @@ export async function POST(request: Request) {
   try {
     const audio = await speakWithSarvam(readable(spoken));
     return new Response(new Uint8Array(audio), {
-      headers: { "content-type": "audio/mpeg", "cache-control": "no-store" },
+      headers: { "content-type": "audio/wav", "cache-control": "no-store" },
     });
   } catch (error) {
     logServerError("speak", error);

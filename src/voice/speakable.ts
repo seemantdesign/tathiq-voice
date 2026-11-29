@@ -37,6 +37,29 @@ export function sentences(text: string) {
     .filter(Boolean);
 }
 
+// How a reply is voiced, a part at a time. A very short sentence ("Thanks.", "Now,
+// your forties.") voiced alone comes out slow and drawn out, so it's joined to the
+// sentence after it, or before it if it's the last.
+const MIN_PART_WORDS = 4;
+const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+export function speechParts(text: string) {
+  const parts: string[] = [];
+  let pending = "";
+  for (const sentence of sentences(text)) {
+    pending = pending ? `${pending} ${sentence}` : sentence;
+    if (wordCount(pending) >= MIN_PART_WORDS) {
+      parts.push(pending);
+      pending = "";
+    }
+  }
+  if (pending) {
+    if (parts.length) parts.push(`${parts.pop()} ${pending}`);
+    else parts.push(pending);
+  }
+  return parts;
+}
+
 // True when every sentence of the text is one Tathiq said in this conversation. The
 // page voices one sentence at a time, so it can start speaking sooner. The server
 // voices nothing else, so its key can't be used to read out arbitrary text.
@@ -80,10 +103,14 @@ const DECADES: Record<string, string> = {
   "9": "nineties",
 };
 
-// Written so a voice reads it naturally: "your 20s" would be read as "two zeroes".
+// Written so a voice reads it naturally: "your 20s" would be read as "two zeroes",
+// and in "It's his health information" the voice runs "It's his" together and the
+// "his" is lost, so it's read as "It is his".
 export function readable(text: string) {
-  return text.replace(
-    /\b([2-9])0s\b/g,
-    (written, digit: string) => DECADES[digit] ?? written,
-  );
+  return text
+    .replace(
+      /\b([2-9])0s\b/g,
+      (written, digit: string) => DECADES[digit] ?? written,
+    )
+    .replace(/\b(It|it)['’]s (his|her|their)\b/g, "$1 is $2");
 }

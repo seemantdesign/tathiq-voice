@@ -1,6 +1,6 @@
 import { envelopeOf, levelAt, speechLikeLevel } from "@/voice/envelope";
 import { encodeWav, toBase64, WAV_RATE } from "@/voice/wav";
-import { readable, sentences } from "@/voice/speakable";
+import { readable, speechParts } from "@/voice/speakable";
 
 // Replies are read by Sarvam in a natural Indian voice when its key is set, and by
 // the browser's own voice otherwise, or whenever Sarvam can't.
@@ -140,10 +140,10 @@ async function playClip(
   }
 }
 
-// Plays a reply from Sarvam a sentence at a time. Every sentence is requested at
-// once and played in order as it arrives, so Tathiq starts speaking after the first,
-// not after the whole reply. Says how many sentences were played, so the browser's
-// voice can read any it couldn't.
+// Plays a reply from Sarvam a part at a time (a sentence, or two short ones). Every
+// part is requested at once and played in order as it arrives, so Tathiq starts
+// speaking after the first, not after the whole reply. Says how many parts were
+// played, so the browser's voice can read any it couldn't.
 async function playFromService(
   parts: string[],
   stillWanted: () => boolean,
@@ -200,7 +200,7 @@ export async function speak(
   output: VoiceOutput,
   onStart: () => void,
 ) {
-  const parts = sentences(text);
+  const parts = speechParts(text);
   // Sarvam reads what it can; the browser's own voice reads anything left.
   const played =
     output === "sarvam"

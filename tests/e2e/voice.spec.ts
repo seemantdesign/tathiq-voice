@@ -147,9 +147,11 @@ test("a spoken answer is sent after the pause, like a typed one", async ({
   await startInEnglish(page);
   await say(page, "34");
   await page.getByRole("button", { name: "I agree, let's begin" }).click();
-  await expect.poll(() => heard(page)).toContain("To begin, how old are you?");
+  await expect
+    .poll(() => heard(page))
+    .toContain("Thank you. To begin, how old are you?");
   // After the pause, the spoken "34" is sent and Tathiq moves on.
-  await expect.poll(() => heard(page)).toContain("And your gender?");
+  await expect.poll(() => heard(page)).toContain("Thanks. And your gender?");
   await expect(page.getByRole("button", { name: "Female" })).toBeVisible();
 
   // The transcript is the same thread as the text chat.
@@ -166,7 +168,7 @@ test("after a turn with nothing understood, it listens again", async ({
   await say(page, ".");
   await say(page, "34");
   await page.getByRole("button", { name: "I agree, let's begin" }).click();
-  await expect.poll(() => heard(page)).toContain("And your gender?");
+  await expect.poll(() => heard(page)).toContain("Thanks. And your gender?");
   // Listening starts again once the question has been read.
   await expect.poll(() => micStarts(page)).toBe(3);
 });

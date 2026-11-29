@@ -4,6 +4,30 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-29 (build) — Every chip can be answered by voice, and quick answers are heard
+
+**From Seemant's test:** saying "Male" or "nothing, move on" while chips were showing did nothing, and he had to tap. A late "I forgot, I had X in childhood" was not noted. "All the chips after I tap agree, let's begin should also be covered by voice. The person can say other things like no no move on, let's go, move ahead."
+
+**Why it happened:** the microphone was opened fresh after Tathiq finished speaking, which takes a moment. Short answers like "Male" were over before it was ready, so nothing was heard, and the late childhood mention was lost the same way. Claude does file late mentions correctly once it hears them.
+
+**Built:**
+- **The microphone stays open through the voice conversation** (Wispr and Sarvam), so an answer is caught from its first word. Sound is only kept during the person's turn: just the last second before they start speaking, so the first word isn't clipped, and nothing of a long silence. It closes when muted, when switching to typing, when the tab is hidden, and before the privacy note is agreed to. The browser's own speech recognition (used without either key) still opens each turn as before.
+- **Every chip answers by voice, in the person's own words**, not just its exact label. For example:
+  - Moving on: "no no, move on", "let's go", "move ahead", "next", "that's all", "aage chalo" or "kuch nahi" for "Nothing comes to mind" or "Move on to 20s".
+  - Gender: "I'm a man".
+  - Yes or no: "haan" or "No, that's everyone".
+  - Who someone is: "my mom".
+  - Review and Add someone: "Let's review it" opens the review.
+  - Anything with real content, such as "nothing else, but I had asthma as a child", still goes to Claude.
+- **Long answers** are sent before they pass the speech service's 30-second limit. A long silence is never sent, so it can't cause a "Couldn't hear that" error.
+
+**Checked live** with Sarvam and Claude, using recorded speech:
+- 34, Male, Skip and "No no, move on" each went through without a tap.
+- "Oh, I forgot to mention I had jaundice as a child", said during the teens, was saved under Childhood, and once only when said again.
+- "No, that's everyone" answered No to "someone else too?", and "Let's review it" opened the review.
+
+---
+
 ## 2026-11-29 (build) — Every move to the next period is written by Claude
 
 **Decided (Seemant, in chat):** "Yes, use Claude." Tapping (or saying) "Nothing comes to mind" or "Nothing else" to move on now also goes to Claude, which writes the next period's question from what was said, such as "You've already mentioned the diabetes diagnosed in your 20s. Anything else from your 20s, big or small?" Before, a tap skipped Claude and got the fixed wording.

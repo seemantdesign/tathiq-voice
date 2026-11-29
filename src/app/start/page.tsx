@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { copy } from "@/copy/en";
 import { getSavedSummary, type SavedSummary } from "@/server/chat/service";
 import {
-  sarvamAvailable,
+  listeningServiceAvailable,
   voiceServiceAvailable,
   wisprAvailable,
 } from "@/server/keyless";
@@ -31,7 +31,11 @@ async function SavedChat() {
       saved={saved}
       lookupFailed={lookupFailed}
       voiceInput={
-        wisprAvailable() ? "wispr" : sarvamAvailable() ? "sarvam" : "browser"
+        wisprAvailable()
+          ? "wispr"
+          : listeningServiceAvailable()
+            ? "service"
+            : "browser"
       }
       voiceOutput={voiceServiceAvailable() ? "service" : "browser"}
     />

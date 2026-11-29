@@ -4,12 +4,11 @@ import { copy } from "@/copy/en";
 import { transcribeOverLimit } from "@/server/chat/limits";
 import { readSessionKeyHash } from "@/server/chat/session-cookie";
 import { loadSession } from "@/server/db/sessions";
-import { sarvamAvailable, wisprAvailable } from "@/server/keyless";
+import { listeningServiceAvailable } from "@/server/keyless";
 import { logServerError } from "@/server/log";
-import { transcribeWithSarvam } from "@/server/speech/sarvam";
-import { transcribeWithWispr } from "@/server/speech/wispr";
+import { transcribeTurn } from "@/server/speech/listen";
 import { MAX_HINTS } from "@/voice/answers";
-import { SPEECH_LANGUAGES, type SpeechLanguage } from "@/voice/language";
+import { SPEECH_LANGUAGES } from "@/voice/language";
 import { withoutNames } from "@/voice/speakable";
 
 // About 60 seconds of 16 kHz audio, base64-encoded, the longest turn the page records.
@@ -30,9 +29,7 @@ const problem = (name: string, status: number) =>
 
 // The page posts one spoken turn here, so the speech keys never reach a browser.
 export async function POST(request: Request) {
-  if (!wisprAvailable() && !sarvamAvailable()) {
-    return problem("key-not-set", 501);
-  }
+  if (!listeningServiceAvailable()) return problem("key-not-set", 501);
   // Checked before reading the body, which would otherwise be read whatever its size.
   const size = Number(request.headers.get("content-length") ?? NaN);
   if (!(size <= MAX_BODY_BYTES)) return problem("too-large", 413);
@@ -49,7 +46,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return problem("bad-request", 400);
   try {
     return NextResponse.json({
-      text: await transcribe(
+      text: await transcribeTurn(
         parsed.data.audio,
         parsed.data.language,
         // A chip can hold a name ("Skip Asha for now"), which stays here.
@@ -62,21 +59,4 @@ export async function POST(request: Request) {
     logServerError("transcribe", error);
     return problem("failed", 502);
   }
-}
-
-// Wispr Flow first. Sarvam takes over when Wispr has no key or fails.
-async function transcribe(
-  audio: string,
-  language: SpeechLanguage,
-  hints: string[],
-) {
-  if (wisprAvailable()) {
-    try {
-      return await transcribeWithWispr(audio, language);
-    } catch (error) {
-      if (!sarvamAvailable()) throw error;
-      logServerError("transcribe: Wispr failed, trying Sarvam", error);
-    }
-  }
-  return transcribeWithSarvam(audio, language, hints);
 }

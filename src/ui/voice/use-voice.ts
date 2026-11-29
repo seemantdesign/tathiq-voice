@@ -24,8 +24,9 @@ import {
   type MicrophoneAccess,
 } from "./recorder";
 
-// Wispr Flow (with Sarvam as its backup on the server), Sarvam alone, or the browser.
-export type VoiceInput = "wispr" | "sarvam" | "browser";
+// Recorded and sent to this app's server: to Wispr Flow first ("wispr"), or straight
+// to its backups, Sarvam then Azure ("service"). Otherwise the browser's own.
+export type VoiceInput = "wispr" | "service" | "browser";
 export type { VoiceOutput };
 
 // With the browser's recognition, how strongly and for how long a new word pulses the
@@ -33,10 +34,10 @@ export type { VoiceOutput };
 const WORD_PULSE = 0.8;
 const WORD_PULSE_MS = 250;
 
-// The longest answer sent to each service, timed from the first word. Sarvam's quick
-// speech-to-text refuses anything over 30s, and a turn also carries a moment from
-// before the first word, so each stops a few seconds short of its limit.
-const MAX_TURN_MS = { wispr: 57_000, sarvam: 27_000 };
+// The longest answer sent, timed from the first word. Sarvam's quick speech-to-text
+// refuses anything over 30s (Wispr and Azure take 60s), and a turn also carries a
+// moment from before the first word, so each stops a few seconds short of its limit.
+const MAX_TURN_MS = { wispr: 57_000, service: 27_000 };
 export type VoiceMode = "voice" | "text";
 export type VoicePhase =
   "choose" | "listening" | "thinking" | "speaking" | "muted" | "tap";

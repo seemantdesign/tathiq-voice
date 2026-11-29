@@ -48,9 +48,14 @@ export function sarvamAvailable() {
   return isSet("SARVAM_API_KEY");
 }
 
-// Azure reads replies when Sarvam can't, or on its own if only Azure is set.
+// Azure reads replies when Sarvam can't, and listens when Wispr and Sarvam can't.
 export function azureSpeechAvailable() {
   return isSet("AZURE_SPEECH_KEY") && isSet("AZURE_SPEECH_REGION");
+}
+
+// A spoken turn is turned into text by a speech service; otherwise by the browser.
+export function listeningServiceAvailable() {
+  return wisprAvailable() || sarvamAvailable() || azureSpeechAvailable();
 }
 
 // Replies are read by a speech service; otherwise by the browser's own voice.

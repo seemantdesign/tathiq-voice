@@ -3,45 +3,48 @@ import { expect, test, type Page } from "@playwright/test";
 // No real microphone or speakers in a test browser, so speech is replaced by stand-ins
 // that the test controls: `__say` queues what the person "says" next, `__heard` records
 // what Tathiq read aloud, and `__micStarts` counts each time listening began.
-async function fakeSpeech(page: Page, { denied = false } = {}) {
-  await page.addInitScript((deny) => {
-    const scope = window as unknown as Record<string, unknown>;
-    const say: string[] = [];
-    const heard: string[] = [];
-    scope.__say = say;
-    scope.__heard = heard;
-    scope.__micStarts = 0;
-    class FakeRecognition {
-      onresult: ((event: unknown) => void) | null = null;
-      onerror: ((event: { error: string }) => void) | null = null;
-      onend: (() => void) | null = null;
-      start() {
-        scope.__micStarts = (scope.__micStarts as number) + 1;
-        if (deny) {
-          setTimeout(() => this.onerror?.({ error: "not-allowed" }), 50);
-          return;
+async function fakeSpeech(page: Page, { denied = false, speakMs = 50 } = {}) {
+  await page.addInitScript(
+    ({ deny, speakMs }) => {
+      const scope = window as unknown as Record<string, unknown>;
+      const say: string[] = [];
+      const heard: string[] = [];
+      scope.__say = say;
+      scope.__heard = heard;
+      scope.__micStarts = 0;
+      class FakeRecognition {
+        onresult: ((event: unknown) => void) | null = null;
+        onerror: ((event: { error: string }) => void) | null = null;
+        onend: (() => void) | null = null;
+        start() {
+          scope.__micStarts = (scope.__micStarts as number) + 1;
+          if (deny) {
+            setTimeout(() => this.onerror?.({ error: "not-allowed" }), 50);
+            return;
+          }
+          const text = say.shift();
+          if (text) {
+            setTimeout(
+              () =>
+                this.onresult?.({
+                  results: [{ isFinal: true, 0: { transcript: text } }],
+                }),
+              100,
+            );
+          }
         }
-        const text = say.shift();
-        if (text) {
-          setTimeout(
-            () =>
-              this.onresult?.({
-                results: [{ isFinal: true, 0: { transcript: text } }],
-              }),
-            100,
-          );
-        }
+        stop() {}
+        abort() {}
       }
-      stop() {}
-      abort() {}
-    }
-    scope.SpeechRecognition = FakeRecognition;
-    scope.webkitSpeechRecognition = FakeRecognition;
-    speechSynthesis.speak = (utterance) => {
-      if (utterance.text.trim()) heard.push(utterance.text);
-      setTimeout(() => utterance.onend?.(new Event("end") as never), 50);
-    };
-  }, denied);
+      scope.SpeechRecognition = FakeRecognition;
+      scope.webkitSpeechRecognition = FakeRecognition;
+      speechSynthesis.speak = (utterance) => {
+        if (utterance.text.trim()) heard.push(utterance.text);
+        setTimeout(() => utterance.onend?.(new Event("end") as never), speakMs);
+      };
+    },
+    { deny: denied, speakMs },
+  );
 }
 
 const say = (page: Page, text: string) =>
@@ -81,38 +84,28 @@ test("the language comes first, and the mic waits for consent", async ({
   await expect.poll(() => micStarts(page)).toBe(1);
 });
 
-test("speaking before agreeing gets a reminder to tap, and nothing is sent", async ({
+test("I agree appears once Tathiq says to tap, and that's said only once", async ({
   page,
 }) => {
-  await fakeSpeech(page);
-  // A stand-in microphone: one second of loud sound, then quiet.
-  await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      const context = new AudioContext();
-      const voice = context.createOscillator();
-      const loudness = context.createGain();
-      loudness.gain.setValueAtTime(0.3, context.currentTime + 0.3);
-      loudness.gain.setValueAtTime(0, context.currentTime + 1.3);
-      const destination = context.createMediaStreamDestination();
-      voice.connect(loudness).connect(destination);
-      loudness.gain.value = 0;
-      voice.start();
-      return destination.stream;
-    };
-  });
-  const sent: string[] = [];
-  page.on("request", (request) => {
-    if (request.url().includes("/api/transcribe")) sent.push(request.url());
-  });
+  // Each sentence takes a moment to say, so the button can be checked meanwhile.
+  await fakeSpeech(page, { speakMs: 700 });
   await startInEnglish(page);
+  const voice = page.getByRole("region", { name: "Voice conversation" });
+  const agree = voice.getByRole("button", { name: "I agree, let's begin" });
   await expect
     .poll(() => heard(page))
-    .toContainEqual(expect.stringContaining("please tap"));
+    .toContainEqual(expect.stringContaining("Before we begin"));
+  await expect(agree).toHaveCount(0);
+  await expect(agree).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(3000);
+  const prompts = (await heard(page)).filter((line) =>
+    line.includes("please tap"),
+  );
+  expect(prompts).toHaveLength(1);
   expect(await micStarts(page)).toBe(0);
-  expect(sent).toEqual([]);
 });
 
-test("asks for the mic on the language tap, and says so while it waits", async ({
+test("asks for the mic on the language tap, and says so while it waits to listen", async ({
   page,
 }) => {
   await fakeSpeech(page);
@@ -137,6 +130,8 @@ test("asks for the mic on the language tap, and says so while it waits", async (
       () => (window as unknown as { __micAsks: number }).__micAsks,
     ),
   ).toBeGreaterThan(0);
+  // The mic is only used after agreeing, so that's when the label shows.
+  await page.getByRole("button", { name: "I agree, let's begin" }).click();
   await expect(
     page
       .getByRole("region", { name: "Voice conversation" })
@@ -171,7 +166,8 @@ test("after a turn with nothing understood, it listens again", async ({
   await say(page, "34");
   await page.getByRole("button", { name: "I agree, let's begin" }).click();
   await expect.poll(() => heard(page)).toContain("And your gender?");
-  expect(await micStarts(page)).toBe(3);
+  // Listening starts again once the question has been read.
+  await expect.poll(() => micStarts(page)).toBe(3);
 });
 
 test("the keyboard leads to typing, and the mic leads back", async ({

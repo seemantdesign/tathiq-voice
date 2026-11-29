@@ -4,6 +4,19 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-29 (build) — Consent stays a tap: one prompt, no early button
+
+**Decided (Seemant, in chat):** consent stays a tap. Voice consent was considered and set aside: understanding a spoken "I agree" would send audio to a speech service before agreement, and it can be misheard (including Tathiq's own voice saying "I agree").
+- **One prompt, said once:** after the privacy note, Tathiq says "To begin, please tap “I agree, let's begin” on your screen." It's part of the opening and is never repeated.
+- **No button while the note is read:** in the voice view, "I agree, let's begin" appears once Tathiq has said to tap. The privacy-policy link is there throughout. The text view still shows it under the note.
+- **The mic stays off until the tap.** The before-consent listener that answered every spoken "I agree" with a reminder is removed. The browser is still asked for the mic on the language tap, without recording.
+- **The voice no longer sounds cut off:** MP3 trimmed about 0.09 seconds from the end of every clip, clipping the last word ("insurers"). Replies now come as WAV with 0.4 seconds of silence after the last word. The opening is about 850 KB instead of 250 KB; normal replies are much smaller.
+
+Question for design:
+- WAV is about three times the size of MP3. Fine for the hackathon; for slow connections later, should we look at a compressed format that doesn't trim, such as Opus?
+
+---
+
 ## 2026-11-29 (build) — Asking for the microphone at a clear moment
 
 **Found in Seemant's own test:** saying "I agree" got no reminder, and after tapping it, saying "34" did nothing, while the screen said "Listening". Nothing reached the server. In a reproduction with a stand-in microphone the whole flow worked, so the likely cause is Chrome's "Allow microphone?" box. The listener before consent now asks for the mic while the privacy note is read, and until that box is answered no sound reaches the page.

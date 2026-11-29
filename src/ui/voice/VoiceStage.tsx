@@ -49,7 +49,11 @@ export function VoiceStage({
   const current = view(voice);
   const inVoice = current !== "text";
   const chosen = voice.language !== null;
-  const answers = chosen && voice.phase !== "thinking";
+  // While the privacy note is being read, "I agree" waits until Tathiq says to tap.
+  const answers =
+    chosen &&
+    voice.phase !== "thinking" &&
+    !(showPolicyLink && voice.phase === "speaking");
   const micRef = useRef<HTMLButtonElement>(null);
 
   // The button that was tapped (a language, or the composer's mic) disappears when

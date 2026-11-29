@@ -5,7 +5,10 @@ import type { Message, Person } from "@/flow/types";
 // as dividers, saved lines and buttons.
 export function spokenText(message: Message): string | null {
   if (message.kind === "tathiq") return message.text;
-  if (message.kind === "consent") return copy.chat.consent.notice;
+  // The note, then once only, how to begin: consent is always a tap.
+  if (message.kind === "consent") {
+    return `${copy.chat.consent.notice} ${copy.voice.tapToAgree}`;
+  }
   return null;
 }
 

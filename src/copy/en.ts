@@ -721,7 +721,7 @@ export const voiceCopy = {
     transcript: "Show transcript",
   },
   backToVoice: "Back to voice",
-  // Said when someone speaks before agreeing. Consent is always a tap.
+  // Said once after the privacy note is read. Consent is always a tap.
   tapToAgree: "To begin, please tap “I agree, let's begin” on your screen.",
   hint: {
     text: "Use headphones if others are around.",

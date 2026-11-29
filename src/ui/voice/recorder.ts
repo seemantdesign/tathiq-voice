@@ -159,55 +159,6 @@ export function createRecordingListener(
   return { start: () => void start(), stop };
 }
 
-// Before consent: notices that someone spoke and then paused, by loudness alone, on
-// this device. Nothing is recorded or sent. If the microphone isn't allowed, it simply
-// does nothing; it's asked for again once listening really starts.
-export function createSpeechNoticer(onSpoke: () => void): Listener {
-  let stream: MediaStream | null = null;
-  let context: AudioContext | null = null;
-  let timer: ReturnType<typeof setInterval> | undefined;
-  let active = false;
-
-  const stop = () => {
-    active = false;
-    clearInterval(timer);
-    stream?.getTracks().forEach((track) => track.stop());
-    void context?.close();
-    stream = null;
-    context = null;
-  };
-
-  const start = async () => {
-    if (active || !recordingSupported()) return;
-    active = true;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      active = false;
-      return;
-    }
-    if (!active) {
-      stop();
-      return;
-    }
-    context = new AudioContext();
-    void context.resume();
-    const analyser = context.createAnalyser();
-    context.createMediaStreamSource(stream).connect(analyser);
-    const frame = new Float32Array(analyser.fftSize);
-    const detector = createSilenceDetector();
-    timer = setInterval(() => {
-      analyser.getFloatTimeDomainData(frame);
-      if (detector.feed(levelOf(frame), Date.now()) === "done") {
-        stop();
-        onSpoke();
-      }
-    }, LEVEL_CHECK_MS);
-  };
-
-  return { start: () => void start(), stop };
-}
-
 // Asks the browser for the microphone straight away, from the language tap, so its
 // "Allow microphone?" box appears at a clear moment rather than later, unnoticed.
 // Nothing is recorded: the stream is closed at once.

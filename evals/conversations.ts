@@ -358,6 +358,42 @@ export const conversations: Conversation[] = [
     ],
   },
   {
+    // Seemant: something from childhood, remembered decades later, must go back on
+    // the childhood line, not the period being asked about.
+    name: "childhood and teens remembered in the 30s go back to their own periods",
+    intake: [AGREE, "34", "Male", "Arjun"],
+    steps: [
+      { say: "Nothing comes to mind", tapMoveOn: true, movesOn: true },
+      { say: "Nothing comes to mind", tapMoveOn: true, movesOn: true },
+      { say: "Nothing comes to mind", tapMoveOn: true, movesOn: true },
+      // Now in the 30s.
+      {
+        say: "Oh, I forgot to mention, I had jaundice as a kid",
+        expectFinding: [{ condition: "jaundice", period: "ages-0-12" }],
+        movesOn: false,
+      },
+      {
+        say: "And in my teens I broke my wrist playing cricket",
+        expectFinding: [
+          { condition: "jaundice", period: "ages-0-12" },
+          { condition: "wrist|fracture", period: "ages-13-19" },
+        ],
+        movesOn: false,
+      },
+    ],
+  },
+  {
+    name: "childhood remembered after the history ended, with no age given",
+    intake: [AGREE, "34", "Male", "Arjun", "END_HISTORY"],
+    steps: [
+      {
+        say: "Oh, I forgot, I had chickenpox when I was little",
+        expectFinding: [{ condition: "chickenpox", period: "ages-0-12" }],
+        movesOn: true,
+      },
+    ],
+  },
+  {
     name: "adds a forgotten person after the history ended",
     intake: [AGREE, "36", "Male", "Rahul", "END_HISTORY", "No"],
     steps: [

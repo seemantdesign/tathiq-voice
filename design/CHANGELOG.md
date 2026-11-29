@@ -4,6 +4,26 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-29 (build) — Voice check: no breaths at the end, no drawn-out short lines
+
+**Asked (Seemant):** "check all pronunciations are correct, no words are cutting, breaking, no laugh."
+
+**How it was checked:** about 190 lines were voiced with the app's settings (Ishita medical, temperature 0.2) and transcribed back with Sarvam to compare word by word. They covered every fixed line (consent, intake, every period question for you and for each relationship, adding someone, review) and every Claude reply in the evals. Each clip's sound was also measured.
+
+**Found and fixed:**
+- **A breath at the end** of about 1 clip in 100: a short, soft, hiss-like sound after the last word, which can sound like a small laugh. It's now silenced on the server before the clip is sent. Across all the clips, only those two changed.
+- **Short sentences said alone** ("Thanks.", "Skipped.", "Now, your fifties.") came out slow and drawn out, and "Now, your forties" was misheard. A sentence under four words is now voiced together with the next one. The slowest part went from 1.1 to 0.6 seconds per word.
+- **"It's his/her health information"** lost the "his" or "her". The voice now reads it as "It is his…". The text on screen is unchanged. Sarvam's credit ran out before this could be checked by ear.
+
+**Fine as it is:**
+- No word was cut off: every clip ends with at least 0.4s of silence.
+- "Insurers", "diabetes", "asthma" and the decades ("twenties"…"nineties") are read correctly.
+- Earlier one-off mishearings were the transcriber, not the voice; they came back right in 3 of 3 retakes.
+
+**Question for design:** how should "Tathiq" be said? The voice says it differently each time ("Tatik", "Tathik", "Tathic"). Once there's a target sound, the voice can be given a respelling.
+
+---
+
 ## 2026-11-29 (build) — Every chip can be answered by voice, and quick answers are heard
 
 **From Seemant's test:** saying "Male" or "nothing, move on" while chips were showing did nothing, and he had to tap. A late "I forgot, I had X in childhood" was not noted. "All the chips after I tap agree, let's begin should also be covered by voice. The person can say other things like no no move on, let's go, move ahead."

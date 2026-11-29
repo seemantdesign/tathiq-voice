@@ -9,7 +9,7 @@ export const privacyCopy: PolicyDocument = {
   meta: { title: "Privacy policy · Tathiq" },
   label: "Privacy",
   title: "Privacy policy",
-  version: "Version 1.1 · Effective 13 November 2026",
+  version: "Version 1.2 · Effective 29 November 2026",
   contentsLabel: "On this page",
   short: {
     id: "the-short-version",
@@ -20,6 +20,7 @@ export const privacyCopy: PolicyDocument = {
         "**Your answers are deleted after 30 days,** or straight away when you tap Delete my data.",
         "**We never share anything with insurers,** and we never sell your data or show you ads.",
         "**Tathiq uses an AI service that runs outside India** to understand your answers. It isn't allowed to train on them, and it never gets your name or email.",
+        "**If you talk instead of type,** speech services turn your voice into text and read Tathiq's replies aloud. Tathiq doesn't send them your name or email, but they hear whatever you say aloud.",
         "**There are no accounts.** Your declaration is reached only through this browser or a private link we email you.",
       ),
     ],
@@ -47,6 +48,10 @@ export const privacyCopy: PolicyDocument = {
           "a name, if you choose to give one (you can skip it for yourself)",
           "for each person you add, their relationship to you",
           "their health history, in your own words: conditions, roughly when, hospital stays, operations, medicines, test results and anything else you tell us",
+        ),
+        p("**If you talk instead of type:**"),
+        list(
+          "your voice, only long enough to turn it into text. We don't keep recordings.",
         ),
         p("**If you ask us to email you a link:**"),
         list("your email address"),
@@ -143,6 +148,21 @@ export const privacyCopy: PolicyDocument = {
               "Reads your answers to understand them and ask the next question",
               "Outside India (United States)",
             ],
+            [
+              "Wispr Flow",
+              "Turns your voice into text, when you talk instead of type",
+              "Outside India (United States)",
+            ],
+            [
+              "Sarvam AI",
+              "Reads Tathiq's replies aloud, and turns your voice into text if Wispr Flow is unavailable",
+              "India",
+            ],
+            [
+              "Your browser's speech service (Google in Chrome, Apple in Safari)",
+              "Turns your voice into text, or reads replies aloud, when the services above aren't available",
+              "Depends on your browser",
+            ],
             ["Resend", "Sends the emails you asked for", "Tokyo, Japan"],
             [
               "Vercel",
@@ -153,6 +173,9 @@ export const privacyCopy: PolicyDocument = {
         },
         p(
           "**About the AI service.** It receives your answers, the person's relationship, age and gender, and the life period you're talking about. It doesn't receive names or your email. We only use paid AI services whose terms don't allow them to train their models on your answers. The AI service may keep a copy for up to 30 days for safety checks, and then deletes it. If its automated safety systems flag a conversation, it may keep it for up to 2 years.",
+        ),
+        p(
+          "**About speech services.** They're used only when you choose to talk instead of type. Your voice goes to one of them to be turned into text, and the text of Tathiq's replies, with names left out, goes to Sarvam AI to be read aloud. Tathiq doesn't send them your name or email, but they hear anything you say aloud. Before you agree to this policy, nothing you say is sent anywhere: only this privacy note is read aloud. We're still confirming how long each speech service keeps what it receives, and whether it may use it to improve its own models. We'll update this policy before Tathiq's voice mode is open to the public.",
         ),
         p(
           "**Feedback.** If you choose to send us feedback, the form is a Google Form, separate from your declaration. Google stores those answers for us. The form doesn't ask for health details, and we delete the answers when our testing ends.",
@@ -171,6 +194,7 @@ export const privacyCopy: PolicyDocument = {
           "**Your email address:** deleted along with your declaration",
           "**The private link:** stops working when your declaration is deleted",
           "**The AI service's copy:** up to 30 days, or up to 2 years if its safety systems flag it, as above",
+          "**Recordings of your voice:** we don't keep them. The speech services' own handling is described above.",
         ),
         p(
           "If you've downloaded or printed your declaration, that copy is yours, and it isn't affected.",
@@ -201,6 +225,7 @@ export const privacyCopy: PolicyDocument = {
           "**One essential cookie** holds a random id that lets this browser continue your declaration. It lasts 30 days and isn't used for tracking.",
           "**Your text size choice** is saved in your browser only.",
           "**Whether we've asked you for feedback** is saved in your browser only, so we don't ask twice.",
+          "**The language you chose for talking,** and whether we've shown you the headphones tip, are saved in your browser only.",
         ),
         p("We don't use advertising or tracking cookies."),
       ],

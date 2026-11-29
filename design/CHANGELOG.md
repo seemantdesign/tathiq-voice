@@ -14,6 +14,7 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 - **Theme (decided by Seemant):** the ball's "light" theme, a deeper, more defined orange on Tathiq's light page. The "dark" theme glowed like the React Bits demo, but its top faded into the page.
 
 Questions for design:
+- **The pulsing with the voice looks bad (Seemant, 2026-11-29).** To revisit: how the ball should move while speaking and listening.
 - Hovering or tapping makes the ball react (interactive). Fine during a health conversation, or calmer without it?
 
 ---

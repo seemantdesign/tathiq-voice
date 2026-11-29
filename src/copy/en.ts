@@ -928,7 +928,7 @@ export const copy = {
     points: [
       {
         title: "Understands how people talk",
-        text: "Dates out of order, rough years, two things in one sentence. It sorts them for you.",
+        text: "Say it or type it. Dates out of order, rough years, two things in one sentence. It sorts them for you.",
       },
       {
         title: "Never fills the gaps",
@@ -949,6 +949,11 @@ export const copy = {
         question: "What if I don't remember exact dates?",
         answer:
           'Roughly is fine. "Around 2018" or "when I was about ten" is enough. Tathiq records it the way you say it.',
+      },
+      {
+        question: "Can I talk instead of typing?",
+        answer:
+          "Yes. Speak your answers and Tathiq replies aloud in an Indian English voice. Pause for two seconds and your answer is sent. You can switch to typing any time, and on a laptop you can also dictate into the answer box with an app like Wispr Flow.",
       },
       {
         question: "Can I add my family?",

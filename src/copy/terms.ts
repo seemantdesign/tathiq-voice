@@ -6,7 +6,7 @@ export const termsCopy: PolicyDocument = {
   meta: { title: "Terms of use · Tathiq" },
   label: "Terms",
   title: "Terms of use",
-  version: "Version 1 · Effective 9 November 2026",
+  version: "Version 2 · Effective 30 November 2026",
   contentsLabel: "On this page",
   short: {
     id: "the-short-version",
@@ -76,6 +76,7 @@ export const termsCopy: PolicyDocument = {
         list(
           "**Be accurate and complete.** When in doubt, declare it. Leaving something out of a proposal form is a common reason health claims are rejected.",
           "**Check every line.** Tathiq uses an AI service to understand your answers, and it can make mistakes. Nothing goes into your declaration until you've reviewed it, but the final check is yours. Compare it with your medical records before you submit a form.",
+          "**When you talk, check what was heard.** Speech services can mishear a word, a name or a number. What Tathiq heard is shown on screen and in the transcript, and you can correct it in the chat at any time.",
           "**What you submit is yours.** You decide what goes on any form you sign. Tathiq doesn't fill in or submit forms for you.",
         ),
       ],

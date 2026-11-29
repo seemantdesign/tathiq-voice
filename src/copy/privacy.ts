@@ -9,7 +9,7 @@ export const privacyCopy: PolicyDocument = {
   meta: { title: "Privacy policy · Tathiq" },
   label: "Privacy",
   title: "Privacy policy",
-  version: "Version 1.3 · Effective 29 November 2026",
+  version: "Version 1.4 · Effective 30 November 2026",
   contentsLabel: "On this page",
   short: {
     id: "the-short-version",
@@ -150,12 +150,12 @@ export const privacyCopy: PolicyDocument = {
             ],
             [
               "Wispr Flow",
-              "Turns your voice into text, when you talk instead of type",
+              "Will turn your voice into text, first in line, once Tathiq is connected to it. Not in use yet",
               "Outside India (United States)",
             ],
             [
               "Sarvam AI",
-              "Reads Tathiq's replies aloud, and turns your voice into text if Wispr Flow is unavailable",
+              "Reads Tathiq's replies aloud, and turns your voice into text",
               "India",
             ],
             [
@@ -181,6 +181,9 @@ export const privacyCopy: PolicyDocument = {
         ),
         p(
           "**About speech services.** They're used only when you choose to talk instead of type. Your voice goes to one of them to be turned into text, and the text of Tathiq's replies, with names left out, goes to Sarvam AI, or Microsoft Azure if Sarvam is unavailable, to be read aloud. Tathiq doesn't send them your name or email, but they hear anything you say aloud. Before you agree to this policy, nothing you say is sent anywhere: only this privacy note is read aloud. We're still confirming how long each speech service keeps what it receives, and whether it may use it to improve its own models. We'll update this policy before Tathiq's voice mode is open to the public.",
+        ),
+        p(
+          "**Your own dictation app.** You can also type into Tathiq's answer box with a dictation app on your own device, such as the Wispr Flow app or your phone keyboard's microphone. Your voice then goes to that app's company under its own terms, not through Tathiq, and Tathiq only receives the text you send.",
         ),
         p(
           "**Feedback.** If you choose to send us feedback, the form is a Google Form, separate from your declaration. Google stores those answers for us. The form doesn't ask for health details, and we delete the answers when our testing ends.",

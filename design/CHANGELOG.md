@@ -4,6 +4,28 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-30 (copy) — Voice and Wispr Flow named wherever they apply
+
+**Decided (Seemant, in chat):** update the landing page, privacy policy, terms and deck wherever voice or Wispr Flow needs mentioning. Wispr's API isn't open to new partners, so no Wispr key is set, but the Wispr Flow app on a laptop dictates straight into Tathiq's answer box (Seemant checked).
+
+**Changed:**
+- **Landing page:**
+  - A new FAQ, "Can I talk instead of typing?", covers speaking, the two-second pause, switching to typing, and dictating with an app like Wispr Flow.
+  - "Understands how people talk" now starts "Say it or type it."
+- **Privacy policy 1.4 (30 Nov):**
+  - The Wispr Flow row says it will be first in line once connected, and isn't in use yet.
+  - Sarvam no longer reads "if Wispr is unavailable".
+  - A new paragraph covers a dictation app on the person's own device: their voice goes to that app's company under its own terms, not through Tathiq, and Tathiq only gets the text.
+  - The privacy note is unchanged, so nobody is asked to agree again.
+- **Terms version 2 (30 Nov):** new point, "When you talk, check what was heard", since speech services can mishear a word, name or number.
+- **Deck:**
+  - "How it works" now reads "Sarvam, then Azure, then the browser. Wispr Flow dictation works in the text box."
+  - The dependencies table says Wispr dictation works today and its API is built in.
+  - A voice card reads "Works with Wispr Flow".
+- **Demo script:** a beat showing Wispr Flow dictating into the answer box, in the typing view only.
+
+---
+
 ## 2026-11-29 (build) — Azure also listens when Sarvam can't
 
 **Decided (Seemant, in chat):** "Yes, add it". With Sarvam out of credit and no Wispr key available, spoken answers were failing and dropping to typing.

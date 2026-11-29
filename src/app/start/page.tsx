@@ -3,7 +3,11 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { copy } from "@/copy/en";
 import { getSavedSummary, type SavedSummary } from "@/server/chat/service";
-import { sarvamAvailable, wisprAvailable } from "@/server/keyless";
+import {
+  sarvamAvailable,
+  voiceServiceAvailable,
+  wisprAvailable,
+} from "@/server/keyless";
 import { logServerError } from "@/server/log";
 import { ChatLoading } from "@/ui/chat/ChatLoading";
 import { ChatScreen } from "@/ui/chat/ChatScreen";
@@ -29,7 +33,7 @@ async function SavedChat() {
       voiceInput={
         wisprAvailable() ? "wispr" : sarvamAvailable() ? "sarvam" : "browser"
       }
-      voiceOutput={sarvamAvailable() ? "sarvam" : "browser"}
+      voiceOutput={voiceServiceAvailable() ? "service" : "browser"}
     />
   );
 }

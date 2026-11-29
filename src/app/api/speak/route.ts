@@ -4,9 +4,9 @@ import { copy } from "@/copy/en";
 import { speakOverLimit } from "@/server/chat/limits";
 import { readSessionKeyHash } from "@/server/chat/session-cookie";
 import { loadSession } from "@/server/db/sessions";
-import { sarvamAvailable } from "@/server/keyless";
+import { voiceServiceAvailable } from "@/server/keyless";
 import { logServerError } from "@/server/log";
-import { speakWithSarvam } from "@/server/speech/sarvam";
+import { speakAloud } from "@/server/speech/voice";
 import {
   isSaidIn,
   readable,
@@ -15,7 +15,7 @@ import {
   withoutNames,
 } from "@/voice/speakable";
 
-// Sarvam's limit for one request.
+// Within both speech services' limits for one request.
 const MAX_TEXT_LENGTH = 2500;
 const MAX_BODY_BYTES = 12_000;
 
@@ -29,7 +29,7 @@ const problem = (name: string, status: number) =>
 // Reads one of Tathiq's replies aloud in a natural Indian voice. The page falls back
 // to the browser's own voice whenever this says no.
 export async function POST(request: Request) {
-  if (!sarvamAvailable()) return problem("key-not-set", 501);
+  if (!voiceServiceAvailable()) return problem("key-not-set", 501);
   const size = Number(request.headers.get("content-length") ?? NaN);
   if (!(size <= MAX_BODY_BYTES)) return problem("too-large", 413);
   const parsed = requestSchema.safeParse(
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   if (await speakOverLimit()) return problem("limit", 429);
 
   try {
-    const audio = await speakWithSarvam(readable(spoken));
+    const audio = await speakAloud(readable(spoken));
     return new Response(new Uint8Array(audio), {
       headers: { "content-type": "audio/wav", "cache-control": "no-store" },
     });

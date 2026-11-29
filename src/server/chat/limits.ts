@@ -50,7 +50,7 @@ export async function transcribeOverLimit() {
   return networkOverLimit("transcribe", MAX_TRANSCRIPTIONS_PER_NETWORK_HOUR);
 }
 
-// Each reply read by Sarvam costs money too.
+// Each reply read by a speech service costs money too.
 export async function speakOverLimit() {
   return networkOverLimit("speak", MAX_SPOKEN_REPLIES_PER_NETWORK_HOUR);
 }

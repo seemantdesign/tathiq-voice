@@ -2,9 +2,10 @@ import { envelopeOf, levelAt, speechLikeLevel } from "@/voice/envelope";
 import { encodeWav, toBase64, WAV_RATE } from "@/voice/wav";
 import { readable, speechParts } from "@/voice/speakable";
 
-// Replies are read by Sarvam in a natural Indian voice when its key is set, and by
-// the browser's own voice otherwise, or whenever Sarvam can't.
-export type VoiceOutput = "sarvam" | "browser";
+// Replies are read in a natural Indian voice by a speech service (Sarvam, or Azure as
+// its backup) when a key is set, and by the browser's own voice otherwise, or
+// whenever the service can't.
+export type VoiceOutput = "service" | "browser";
 
 // Replies are in English for now, so the browser uses an Indian English voice.
 const SPEECH_LANG = "en-IN";
@@ -67,7 +68,7 @@ function voiceFor(lang: string) {
 // Browsers only allow speech that starts from a tap, so the language tap unlocks both
 // the audio player and the browser's voice for the rest of the visit.
 export function unlockSpeech(output: VoiceOutput) {
-  if (output === "sarvam") {
+  if (output === "service") {
     player ??= new Audio();
     player.src = silence();
     void player.play().catch(() => undefined);
@@ -140,7 +141,7 @@ async function playClip(
   }
 }
 
-// Plays a reply from Sarvam a part at a time (a sentence, or two short ones). Every
+// Plays a reply from the speech service a part at a time (a sentence, or two short ones). Every
 // part is requested at once and played in order as it arrives, so Tathiq starts
 // speaking after the first, not after the whole reply. Says how many parts were
 // played, so the browser's voice can read any it couldn't.
@@ -201,9 +202,9 @@ export async function speak(
   onStart: () => void,
 ) {
   const parts = speechParts(text);
-  // Sarvam reads what it can; the browser's own voice reads anything left.
+  // The service reads what it can; the browser's own voice reads anything left.
   const played =
-    output === "sarvam"
+    output === "service"
       ? await playFromService(parts, stillWanted, onStart)
       : 0;
   const rest = parts.slice(played);

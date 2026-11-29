@@ -47,3 +47,13 @@ export function wisprAvailable() {
 export function sarvamAvailable() {
   return isSet("SARVAM_API_KEY");
 }
+
+// Azure reads replies when Sarvam can't, or on its own if only Azure is set.
+export function azureSpeechAvailable() {
+  return isSet("AZURE_SPEECH_KEY") && isSet("AZURE_SPEECH_REGION");
+}
+
+// Replies are read by a speech service; otherwise by the browser's own voice.
+export function voiceServiceAvailable() {
+  return sarvamAvailable() || azureSpeechAvailable();
+}

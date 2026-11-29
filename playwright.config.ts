@@ -42,6 +42,8 @@ export default defineConfig({
       // even when a key is in .env.
       SARVAM_API_KEY: "",
       WISPR_API_KEY: "",
+      AZURE_SPEECH_KEY: "",
+      AZURE_SPEECH_REGION: "",
     },
     command: "npm run build && npm run start",
     url: "http://localhost:3000",

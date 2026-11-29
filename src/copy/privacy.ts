@@ -160,7 +160,7 @@ export const privacyCopy: PolicyDocument = {
             ],
             [
               "Microsoft Azure",
-              "Reads Tathiq's replies aloud when Sarvam AI is unavailable",
+              "Reads Tathiq's replies aloud, and turns your voice into text, when Sarvam AI is unavailable",
               "Central India",
             ],
             [

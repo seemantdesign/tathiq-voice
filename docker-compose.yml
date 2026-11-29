@@ -5,7 +5,7 @@
 #   WISPR_API_KEY     unset: Sarvam, or the browser's own speech recognition
 #   SARVAM_API_KEY    unset: Azure, or the browser's own voice reads replies
 #   AZURE_SPEECH_KEY, AZURE_SPEECH_REGION
-#                     unset: no backup voice when Sarvam is unavailable
+#                     unset: no backup for reading or listening when Sarvam is unavailable
 #   RESEND_API_KEY    unset: emailed links are off ("key not set")
 services:
   tathiq:

@@ -4,6 +4,23 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-29 (build) — Azure also listens when Sarvam can't
+
+**Decided (Seemant, in chat):** "Yes, add it". With Sarvam out of credit and no Wispr key available, spoken answers were failing and dropping to typing.
+
+**Built:**
+- Spoken answers go to Wispr Flow first, then Sarvam, then Azure (Indian English). After Sarvam fails it's skipped for 10 minutes, so each turn doesn't wait on a service that's out of credit.
+- Azure doesn't take the on-screen answers as hints, so a short word can come back misspelled ("Mail" for "Male"). The chip matching already handles that.
+- Azure sometimes writes a spoken "Oh" as a zero stuck to the next word ("0I forgot…"). That's put back as "Oh,".
+- **Fixed on the way:** saying "No, no, move on" (or "no", or "next") to "What should we call you?" was saved as the person's name ("Nice to meet you, No, no, move on"). Where Skip is the only way past a question, moving on or no now counts as Skip. At "Does she know?", a "no" still means "Not yet".
+- The privacy policy (still 1.3) says Microsoft Azure also turns voice into text when Sarvam is unavailable.
+
+**Checked live** with Sarvam out of credit:
+- 34, Male (heard as "Mail"), "No, no, move on" (counted as Skip) and a late typhoid mention all went through Azure.
+- Azure takes about 1.4–1.9s a turn, against about 1s for Sarvam, as it's sent the whole turn, including the pauses.
+
+---
+
 ## 2026-11-29 (build) — Azure's Neerja is the backup voice
 
 **Why:** Sarvam's credit ran out, and every reply fell back to the browser's robotic voice. Wispr isn't offering API keys to new partners. Seemant set up Azure AI Speech on its free tier (Central India) and chose **Neerja, empathetic style** (`en-IN-NeerjaNeural`) from ten Indian English voices.

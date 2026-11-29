@@ -110,6 +110,21 @@ export function ChatScreen({
     Boolean(pending),
   );
 
+  // "Review your declaration" and "Add someone else" can be said, too.
+  const reviewButtons =
+    state.messages.at(-1)?.kind === "review"
+      ? [
+          { label: copy.chat.review.button, run: () => showView("review") },
+          {
+            label: copy.chat.review.addSomeone,
+            run: () =>
+              chat.send({
+                text: copy.chat.review.addSomeone,
+                action: "add-person",
+              }),
+          },
+        ]
+      : [];
   const voice = useVoice({
     input: voiceInput,
     output: voiceOutput,
@@ -120,6 +135,7 @@ export function ChatScreen({
       !composerLocked(state),
     active: !gate && view === "chat" && dialog === null && !feedbackPrompt.open,
     chips: state.chips,
+    buttons: reviewButtons,
     send: chat.send,
   });
   // Typing starts straight away after leaving voice.

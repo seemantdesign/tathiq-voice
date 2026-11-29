@@ -16,7 +16,9 @@ import { speak, stopSpeaking, unlockSpeech, type VoiceOutput } from "./speaker";
 import { createWebSpeechListener, webSpeechSupported } from "./web-speech";
 import {
   askForMicrophone,
+  closeMicrophone,
   createRecordingListener,
+  openMicrophone,
   recordingSupported,
   watchMicrophoneAccess,
   type MicrophoneAccess,
@@ -31,8 +33,10 @@ export type { VoiceOutput };
 const WORD_PULSE = 0.8;
 const WORD_PULSE_MS = 250;
 
-// The longest turn each service takes: Sarvam's quick speech-to-text stops at 30s.
-const MAX_TURN_MS = { wispr: 60_000, sarvam: 30_000 };
+// The longest answer sent to each service, timed from the first word. Sarvam's quick
+// speech-to-text refuses anything over 30s, and a turn also carries a moment from
+// before the first word, so each stops a few seconds short of its limit.
+const MAX_TURN_MS = { wispr: 57_000, sarvam: 27_000 };
 export type VoiceMode = "voice" | "text";
 export type VoicePhase =
   "choose" | "listening" | "thinking" | "speaking" | "muted" | "tap";
@@ -49,6 +53,8 @@ type VoiceOptions = {
   active: boolean;
   // The answer chips on screen. Saying one counts as tapping it.
   chips: Chip[];
+  // Other buttons that can be said, such as "Review your declaration".
+  buttons: { label: string; run: () => void }[];
   send: (answer: Answer) => boolean;
 };
 
@@ -83,6 +89,7 @@ export function useVoice({
   canListen,
   active,
   chips,
+  buttons,
   send,
 }: VoiceOptions) {
   const [language, setLanguage] = useState<SpeechLanguage | null>(null);
@@ -111,10 +118,12 @@ export function useVoice({
   );
   const sendRef = useRef(send);
   const chipsRef = useRef(chips);
+  const buttonsRef = useRef(buttons);
   useEffect(() => {
     sendRef.current = send;
     chipsRef.current = chips;
-  }, [send, chips]);
+    buttonsRef.current = buttons;
+  }, [send, chips, buttons]);
 
   // A hidden tab neither speaks nor listens.
   const inVoice = language !== null && mode === "voice" && active && visible;
@@ -165,6 +174,28 @@ export function useVoice({
     setMode("text");
   }, []);
 
+  // Everything on screen that can be answered by saying it.
+  const sayable = useCallback(
+    (): Chip[] => [
+      ...chipsRef.current,
+      ...buttonsRef.current.map(({ label }) => ({
+        label,
+        action: "answer" as const,
+      })),
+    ],
+    [],
+  );
+
+  // With a recording service, one microphone stays open through the conversation, so
+  // each answer is caught from its first word. It closes when muted, when typing, when
+  // the tab is hidden, and before the privacy note is agreed to.
+  const warm = inVoice && canListen && !muted && input !== "browser";
+  useEffect(() => {
+    if (!warm) return;
+    void openMicrophone().catch(() => undefined);
+    return () => closeMicrophone();
+  }, [warm]);
+
   // The microphone is only open while it's the person's turn to speak.
   useEffect(() => {
     if (!listening || !language) return;
@@ -193,7 +224,14 @@ export function useVoice({
           setProcessing(false);
           setHeard("");
           const answer = cleanSpokenTurn(text);
-          const chip = matchChip(answer, chipsRef.current);
+          const chip = matchChip(answer, sayable());
+          const button = buttonsRef.current.find(
+            ({ label }) => label === chip?.label,
+          );
+          if (button) {
+            button.run();
+            return;
+          }
           const sent =
             answer !== "" &&
             sendRef.current(
@@ -207,7 +245,7 @@ export function useVoice({
         },
         onProblem: fallBackToText,
       },
-      hintsFor(chipsRef.current),
+      hintsFor(sayable()),
     );
     if (!listener) {
       queueMicrotask(() => fallBackToText("unsupported"));
@@ -221,7 +259,7 @@ export function useVoice({
       // A turn dropped mid-transcription mustn't leave the orb "Thinking".
       setProcessing(false);
     };
-  }, [listening, language, input, fallBackToText, retries]);
+  }, [listening, language, input, fallBackToText, retries, sayable]);
 
   const phase: VoicePhase =
     language === null

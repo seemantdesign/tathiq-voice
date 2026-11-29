@@ -8,6 +8,8 @@ export type Step = {
   forbidFinding?: string[];
   replyMustMatch?: string;
   replyMustNotMatch?: string;
+  // True to tap "Nothing comes to mind" (say is then that chip's text).
+  tapMoveOn?: boolean;
   // Everything Tathiq says next, including the next period's question.
   shownMustMatch?: string;
   shownMustNotMatch?: string;
@@ -42,7 +44,13 @@ export const conversations: Conversation[] = [
         expectFinding: [{ condition: "diabetes", period: "ages-20-29" }],
         movesOn: true,
       },
-      { say: "Nothing in my teens", movesOn: true },
+      // Tapping to move on: Claude still writes the next question, naming the diabetes.
+      {
+        say: "Nothing comes to mind",
+        tapMoveOn: true,
+        movesOn: true,
+        shownMustMatch: "diabetes",
+      },
       // Covers the detail Tathiq would otherwise ask before leaving the 20s.
       {
         say: "Nothing else from my 20s, and I've never been in hospital for the diabetes",

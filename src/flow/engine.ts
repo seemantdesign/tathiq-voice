@@ -301,7 +301,13 @@ function isAfterHistory(state: FlowState) {
 // The chat keeps listening after a history ends, so a detail remembered late is never lost.
 export function needsAi(state: FlowState, answer: Answer): boolean {
   if (answer.action === "add-person") return false;
-  if (state.phase === "period") return answer.action !== "end-period";
+  // "Nothing comes to mind" goes to the AI too, so it can write the next period's
+  // question, unless there's no next period to ask about.
+  if (state.phase === "period") {
+    if (answer.action !== "end-period") return true;
+    const person = state.people[state.currentPerson];
+    return Boolean(person?.periods[state.periodIndex + 1]);
+  }
   if (state.phase === "done") return true;
   return (
     state.phase === "someone-else" &&

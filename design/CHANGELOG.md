@@ -4,6 +4,17 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-11-29 (build) — Every move to the next period is written by Claude
+
+**Decided (Seemant, in chat):** "Yes, use Claude." Tapping (or saying) "Nothing comes to mind" or "Nothing else" to move on now also goes to Claude, which writes the next period's question from what was said, such as "You've already mentioned the diabetes diagnosed in your 20s. Anything else from your 20s, big or small?" Before, a tap skipped Claude and got the fixed wording.
+- **The tap always moves on:** Claude is told the person chose to move on (`move_on`). Even if it tries to ask more about the same period, the app ends the period and uses only Claude's next question.
+- **It never gets stuck:** if Claude fails or gives no usable question, the app asks its own question, as before.
+- **At the last period** ("right now"), the tap doesn't call Claude, as there's no next period to ask about.
+- **Cost:** each move-on tap now waits for Claude, about 2–3 seconds, shown as "Thinking".
+- **Still fixed by design:** the opening and consent, intake (age, gender, name), adding someone, the first question of each person's history, "That covers your history", and error messages. Code owns these, so they're reliable and keep names and an under-18 age away from the AI.
+
+---
+
 ## 2026-11-29 (build) — Less waiting, a steadier voice, and a real conversation
 
 **From Seemant's test:** a lot of lag and "thinking"; "insurers" mispronounced; the voice sounded like it laughed at the end ("this is not a funny topic"); and after mentioning medicines, Tathiq still asked "any medicines?" as if it hadn't heard. "The conversation should feel like conversation, not just question and answer and script."
@@ -22,7 +33,7 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 Questions for design:
 - **"insurers":** sample 4 was chosen by ear. If it still sounds wrong, Sarvam's pronunciation dictionary can fix single words.
-- **Claude's questions vary from run to run.** That's the point, but they're no longer reviewed copy. Fine, or should some questions stay fixed?
+- ~~Claude's questions vary from run to run.~~ Answered below: dynamic, and the move-on tap goes through Claude too.
 
 ---
 

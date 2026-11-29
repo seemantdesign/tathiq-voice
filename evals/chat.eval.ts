@@ -111,11 +111,14 @@ async function runConversation(
   for (const step of conversation.steps) {
     const before = state;
     lines.push(`\n**Person:** ${step.say}`);
-    if (!needsAi(state, { text: step.say })) {
-      state = answerStep(state, { text: step.say });
+    const answer = step.tapMoveOn
+      ? { text: step.say, action: "end-period" as const }
+      : { text: step.say };
+    if (!needsAi(state, answer)) {
+      state = answerStep(state, answer);
       continue;
     }
-    const context = buildTurnContext(state, step.say);
+    const context = buildTurnContext(state, step.say, Boolean(step.tapMoveOn));
     // The AI is never told anyone's name. Only what's typed in this answer goes as typed.
     const sentEarlier = JSON.stringify({ ...context, answer: "" });
     for (const person of state.people) {
@@ -126,7 +129,14 @@ async function runConversation(
     const { turn, usage: used } = await provider.turn(context);
     usage.inputTokens += used.inputTokens;
     usage.outputTokens += used.outputTokens;
-    state = applyTurn(state, step.say, turn);
+    // As in the app: moving on always ends the period, using only the next question.
+    state = applyTurn(
+      state,
+      step.say,
+      step.tapMoveOn
+        ? { ...turn, reply: "", stepComplete: true, probing: false }
+        : turn,
+    );
 
     lines.push(`**AI reply:** ${turn.reply || "(empty)"}`);
     lines.push(`**Then shown:** ${lastReplies(before, state).join(" / ")}`);

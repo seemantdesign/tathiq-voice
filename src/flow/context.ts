@@ -24,6 +24,8 @@ export type TurnContext = {
     | "ready-to-review";
   recentMessages: { from: "tathiq" | "user"; text: string }[];
   answer: string;
+  // The person tapped (or said) "Nothing comes to mind" to move on from this period.
+  moveOn: boolean;
 };
 
 // Sent in full on every turn. The AI holds no memory of its own, and it never tracks
@@ -31,6 +33,7 @@ export type TurnContext = {
 export function buildTurnContext(
   state: FlowState,
   answer: string,
+  moveOn = false,
 ): TurnContext {
   const person = currentPerson(state);
   if (!person) throw new Error("AI turn requested before intake finished");
@@ -74,5 +77,6 @@ export function buildTurnContext(
     answer: state.chips.some(({ label }) => label === answer)
       ? hideNames(state.people, answer)
       : answer,
+    moveOn,
   };
 }

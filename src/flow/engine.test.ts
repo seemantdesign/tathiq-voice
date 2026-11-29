@@ -209,12 +209,17 @@ describe("intake", () => {
 });
 
 describe("period flow", () => {
-  it("sends free text to the AI but not an end-period chip", () => {
-    const state = intake();
+  it("sends moving on to the AI only when there's a next period to ask about", () => {
+    const end = { text: chat.nothingElse, action: "end-period" } as const;
+    let state = intake();
     expect(needsAi(state, { text: "I had dengue" })).toBe(true);
-    expect(
-      needsAi(state, { text: chat.nothingElse, action: "end-period" }),
-    ).toBe(false);
+    // The AI writes the next period's question.
+    expect(needsAi(state, end)).toBe(true);
+    // At the last period, right now, there's nothing to write.
+    while (state.periodIndex < state.people[0].periods.length - 1) {
+      state = answerStep(state, end);
+    }
+    expect(needsAi(state, end)).toBe(false);
   });
 
   it("offers a code-owned chip that ends the period", () => {

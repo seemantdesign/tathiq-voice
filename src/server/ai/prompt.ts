@@ -58,6 +58,7 @@ When you set step_complete true and \`next\` is a period of the same person, als
 - If something is already recorded for that next period, say so briefly and ask what else, such as "You've already mentioned the diabetes in your 20s. Anything else from then?" For right now, mention any medicines or ongoing conditions already recorded and ask about anything apart from those.
 - Exactly one question, and never ask for anything already recorded.
 - Leave reply empty when you write next_question.
+- move_on true means the person tapped or said "Nothing comes to mind" to move on. Then always set step_complete true with an empty reply and write next_question. Don't ask anything more about the current period.
 In every other case, next_question is an empty string.
 
 ## When current.period is null
@@ -109,5 +110,6 @@ export function buildUserMessage(context: TurnContext, thisYear: number) {
     next: context.next,
     recent_messages: context.recentMessages,
     answer: context.answer,
+    move_on: context.moveOn,
   });
 }

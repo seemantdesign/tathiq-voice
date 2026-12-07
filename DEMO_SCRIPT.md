@@ -65,4 +65,4 @@
 
 **If something goes wrong live:** tap the keyboard and keep going by typing. The demo still works, and it shows the fallback.
 
-**Recording tips:** record the screen with your voice (QuickTime › New Screen Recording on a Mac, with the microphone turned on). Keep it under 3 minutes, then upload it to YouTube as **Unlisted** and put the link on the deck's last slide.
+**Recording tips:** use a recorder that captures the computer's sound as well as your mic (for example OBS with "macOS Screen Capture" audio on), so Tathiq's voice is recorded even with headphones. QuickTime records the mic only. Record 15 seconds first and check you can hear both voices. Keep it under 3 minutes, then upload it to YouTube as **Unlisted** and put the link on the deck's last slide.

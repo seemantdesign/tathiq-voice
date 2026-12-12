@@ -134,6 +134,7 @@ function scriptsIn(document: DeclarationDocument) {
     .flatMap((person) => [
       person.heading,
       ...person.details,
+      ...person.checks.map(({ text }) => text),
       ...person.groups.flatMap((group) =>
         group.items.flatMap((item) => [
           item.condition,
@@ -396,7 +397,7 @@ export async function renderDeclarationPdf(
         SIZE.small,
       );
     }
-    if (!person.groups.length) {
+    if (!person.groups.length && !person.checks.length) {
       writer.space(4);
       writer.paragraph(
         [{ text: declaration.nothing, font: fonts.body, color: SUBTLE }],
@@ -412,6 +413,26 @@ export async function renderDeclarationPdf(
       );
       for (const item of group.items) {
         writer.item(item.condition, item.status, item.details);
+      }
+    }
+    if (person.checks.length) {
+      writer.space(10);
+      writer.room(SIZE.group * LEADING + SIZE.body * LEADING * 2);
+      writer.paragraph(
+        [{ text: declaration.checks.title, font: fonts.bold, color: SUBTLE }],
+        SIZE.group,
+      );
+      for (const check of person.checks) {
+        writer.paragraph(
+          [
+            {
+              text: check.text,
+              font: fonts.body,
+              color: check.warning ? WARNING : SUBTLE,
+            },
+          ],
+          SIZE.small,
+        );
       }
     }
   }

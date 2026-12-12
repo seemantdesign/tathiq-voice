@@ -28,6 +28,8 @@ export type StoredFlow = Pick<
   | "groupBy"
   | "periodStyle"
   | "declaredOn"
+  | "check"
+  | "checkAnswers"
 >;
 
 export type PersonRow = {
@@ -100,6 +102,8 @@ export function stateToRows(state: FlowState, previous: FlowState) {
     groupBy: state.groupBy,
     periodStyle: state.periodStyle,
     declaredOn: state.declaredOn,
+    check: state.check,
+    checkAnswers: state.checkAnswers,
   };
   const people: PersonRow[] = state.people.map((person, position) => ({
     id: person.id,
@@ -186,6 +190,9 @@ export function rowsToState(
     // Saved before 5-year periods: its lines are filed under decades.
     periodStyle: flow.periodStyle ?? "decades",
     declaredOn: flow.declaredOn ?? null,
+    // Saved before the closing check existed.
+    check: flow.check ?? null,
+    checkAnswers: flow.checkAnswers ?? [],
     people,
     findings,
     messages,

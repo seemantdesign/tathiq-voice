@@ -7,6 +7,7 @@ import {
   parseYesNo,
   saysDontAdd,
 } from "./intake";
+import { checkQuestions, checkReply, isRecorded } from "./checks";
 import { restoreNames } from "./labels";
 import { periodKeyForWhen, periodsForAge } from "./periods";
 import { RELATIONSHIP_NOT_SAID } from "./types";
@@ -74,6 +75,8 @@ export function createInitialState(): FlowState {
       groupBy: "period",
       periodStyle: "ages",
       declaredOn: null,
+      check: null,
+      checkAnswers: [],
       chips: answerChips([chat.consent.agree]),
     },
     { kind: "consent" },
@@ -161,8 +164,72 @@ function finishPeriod(state: FlowState, opener?: string): FlowState {
   if (periodIndex < person.periods.length) {
     return askCurrentPeriod({ ...state, periodIndex }, opener);
   }
+  const questions = checkQuestions(person, state.findings);
+  if (!questions.length) return closeHistory({ ...state, periodIndex });
+  return askCheckQuestion({
+    ...state,
+    periodIndex,
+    check: { personId: person.id, questions, index: 0 },
+  });
+}
+
+const checkChips = () => answerChips([chat.no, chat.yes, chat.check.notSure]);
+
+function askCheckQuestion(state: FlowState): FlowState {
+  const { check } = state;
+  if (!check) throw new Error("Check asked before it started");
+  const person = state.people.find(({ id }) => id === check.personId);
+  if (!person) throw new Error("Check for someone not in the family");
+  return {
+    ...say(
+      state,
+      chat.check.question(
+        person,
+        check.questions[check.index],
+        check.index === 0,
+      ),
+    ),
+    phase: "check",
+    followUps: 0,
+    chips: checkChips(),
+  };
+}
+
+// A "no" or "not sure" covers everything in the question. Ending it any other way (after
+// the AI recorded a "yes") keeps nothing, so the declaration only lists real answers.
+function nextCheckQuestion(
+  state: FlowState,
+  answer?: "no" | "unsure",
+): FlowState {
+  const { check } = state;
+  if (!check) throw new Error("Check answered before it started");
+  const asked = check.questions[check.index].items;
+  const answered: FlowState = answer
+    ? {
+        ...state,
+        checkAnswers: [
+          ...state.checkAnswers.filter(
+            (entry) =>
+              entry.personId !== check.personId || !asked.includes(entry.item),
+          ),
+          ...asked.map((item) => ({ personId: check.personId, item, answer })),
+        ],
+      }
+    : state;
+  const index = check.index + 1;
+  if (index < check.questions.length) {
+    return askCheckQuestion({
+      ...answered,
+      check: { ...check, index, aiAsking: false },
+    });
+  }
+  return closeHistory({ ...answered, check: null });
+}
+
+function closeHistory(state: FlowState): FlowState {
+  const person = state.people[state.currentPerson];
   const closed = push(
-    { ...state, periodIndex },
+    state,
     { kind: "tathiq", text: chat.historyCovered(person) },
     { kind: "email-card", sentTo: state.linkSentTo },
     { kind: "tathiq", text: chat.askSomeoneElse },
@@ -301,6 +368,10 @@ function isAfterHistory(state: FlowState) {
 // The chat keeps listening after a history ends, so a detail remembered late is never lost.
 export function needsAi(state: FlowState, answer: Answer): boolean {
   if (answer.action === "add-person") return false;
+  if (state.phase === "check") {
+    if (answer.action === "end-period") return false;
+    return Boolean(state.check?.aiAsking) || checkReply(answer.text) === null;
+  }
   // "Nothing comes to mind" goes to the AI too, so it can write the next period's
   // question, unless there's no next period to ask about.
   if (state.phase === "period") {
@@ -450,6 +521,13 @@ export function answerStep(state: FlowState, answer: Answer): FlowState {
     }
     case "period":
       return finishPeriod(next);
+    case "check":
+      return nextCheckQuestion(
+        next,
+        answer.action === "end-period"
+          ? undefined
+          : (checkReply(text) ?? undefined),
+      );
     case "someone-else": {
       if (parseYesNo(text) === "no") return toReview(next);
       return startAddingPerson(next);
@@ -650,6 +728,11 @@ export function applyTurn(
       ...added,
     ],
     freshFindingIds: added.map(({ id }) => id),
+    // Something said now outranks an earlier "no" to it in the closing check, even if
+    // the line is removed later.
+    checkAnswers: next.checkAnswers.filter(
+      ({ item, personId }) => !isRecorded(item, personId, added),
+    ),
   };
 
   for (const finding of added) {
@@ -693,6 +776,7 @@ export function applyTurn(
     // The AI's words are dropped at the cap, because they'd ask one more question.
     const closing =
       !overCap && turn.reply.trim() ? say(next, turn.reply.trim()) : next;
+    if (state.phase === "check") return nextCheckQuestion(closing);
     return finishPeriod(
       closing,
       overCap || !turn.nextQuestion ? undefined : named(turn.nextQuestion),
@@ -701,6 +785,7 @@ export function applyTurn(
 
   return {
     ...say(next, turn.reply.trim()),
+    ...(next.check ? { check: { ...next.check, aiAsking: true } } : {}),
     followUps: next.followUps + (turn.probing ? 1 : 0),
     chips: turn.choices?.length
       ? answerChips(turn.choices)

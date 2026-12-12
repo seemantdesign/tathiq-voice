@@ -13,15 +13,21 @@ import type { AiProvider, Usage } from "@/server/ai/provider";
 import { conversations, type Conversation, type Step } from "./conversations";
 
 const END_HISTORY = "END_HISTORY";
+// Ends the periods but stops at the first question of the closing check.
+const TO_CHECK = "TO_CHECK";
 const ONLY = process.env.EVAL_ONLY;
 const PROVIDERS = [claudeProvider];
 const BANNED_OPENERS = /great question|that's a great/i;
 
-// Goes through the person's periods with code-owned answers, so no AI is called.
-function endHistory(start: FlowState) {
+// Goes through the person's periods with code-owned answers, so no AI is called, then
+// answers "No" to each question of the closing check unless it should stop there.
+function endHistory(start: FlowState, stopAtCheck = false) {
   let state = start;
   while (state.phase === "period") {
     state = answerStep(state, { text: "Nothing", action: "end-period" });
+  }
+  while (!stopAtCheck && state.phase === "check") {
+    state = answerStep(state, { text: "No" });
   }
   return state;
 }
@@ -30,8 +36,8 @@ function runIntake(conversation: Conversation) {
   let state = createInitialState();
   for (const line of conversation.intake) {
     state =
-      line === END_HISTORY
-        ? endHistory(state)
+      line === END_HISTORY || line === TO_CHECK
+        ? endHistory(state, line === TO_CHECK)
         : answerStep(state, { text: line });
   }
   return state;

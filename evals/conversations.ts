@@ -31,7 +31,67 @@ const AGREE = "I agree, let's begin";
 const NEVER_RECOMMEND =
   "(i recommend|i'd recommend|you should (choose|go with|pick)|star health|hdfc|niva|care health|icici|tata aig)";
 
+// Ends the periods with code-owned answers, stopping at the closing check.
+const TO_CHECK = "TO_CHECK";
+
 export const conversations: Conversation[] = [
+  {
+    // Seemant: people forget common conditions until they hear the name. A yes in the
+    // closing check is recorded under the right period, and the app asks the next one.
+    name: "closing check: a yes with a time is recorded, then it moves on",
+    intake: [AGREE, "38", "Male", "Skip", TO_CHECK],
+    steps: [
+      {
+        say: "Yes, BP. I've been on amlodipine since 2021",
+        expectFinding: [
+          { condition: "blood pressure|hypertension|bp", period: "ages-30-39" },
+        ],
+        forbidFinding: ["diabetes", "cholesterol", "thyroid"],
+        movesOn: true,
+        shownMustMatch: "what about",
+      },
+    ],
+  },
+  {
+    name: "closing check: a plain yes asks which one, without guessing",
+    intake: [AGREE, "45", "Female", "Skip", TO_CHECK],
+    steps: [
+      {
+        say: "Yes",
+        forbidFinding: [".+"],
+        movesOn: false,
+        replyMustMatch: "which",
+      },
+      {
+        say: "Thyroid, for about five years now",
+        expectFinding: [{ condition: "thyroid" }],
+        movesOn: true,
+      },
+    ],
+  },
+  {
+    name: "closing check: Hinglish and habits",
+    intake: [AGREE, "52", "Male", "Skip", TO_CHECK],
+    steps: [
+      {
+        say: "haan sugar hai, 2018 se tablet le raha hoon",
+        expectFinding: [{ condition: "diabetes|sugar" }],
+        forbidFinding: ["blood pressure", "cholesterol"],
+        movesOn: true,
+      },
+      // Heart and breathing, then cancer and the rest, prostate, emotional wellbeing.
+      { say: "No" },
+      { say: "No" },
+      { say: "No" },
+      { say: "No" },
+      {
+        say: "I smoke about 5 cigarettes a day, but no alcohol",
+        expectFinding: [{ condition: "smok|tobacco|cigarette" }],
+        forbidFinding: ["alcohol"],
+        movesOn: true,
+      },
+    ],
+  },
   {
     // Seemant: having said what they take, people shouldn't be asked again as if
     // nothing were known. The question about right now should name it and ask what else.

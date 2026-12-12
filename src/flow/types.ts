@@ -77,6 +77,53 @@ export type Finding = {
 
 export type NewFinding = Omit<Finding, "id">;
 
+// The closing check's common conditions and habits (see checks.ts).
+export const CHECK_ITEMS = [
+  "bp",
+  "diabetes",
+  "cholesterol",
+  "thyroid",
+  "heart",
+  "breathing",
+  "kidney",
+  "liver",
+  "cancer",
+  "stroke",
+  "joints",
+  "eyes",
+  "prostate",
+  "pcos",
+  "mental",
+  "allergies",
+  "seizures",
+  "tobacco",
+  "alcohol",
+  "pregnancy",
+] as const;
+export type CheckItem = (typeof CHECK_ITEMS)[number];
+
+// One question of the check. Each kind is worded differently.
+export type CheckQuestion = {
+  kind: "conditions" | "habits" | "pregnancy";
+  items: CheckItem[];
+};
+
+// Only a "no" or "not sure" is kept here. A "yes" becomes a line like any other.
+export type CheckAnswer = {
+  personId: string;
+  item: CheckItem;
+  answer: "no" | "unsure";
+};
+
+export type CheckStep = {
+  personId: string;
+  questions: CheckQuestion[];
+  index: number;
+  // True while the AI asks its own follow-up, such as when the BP began. Then a "no" or
+  // "not sure" answers the AI, not the whole check question.
+  aiAsking?: boolean;
+};
+
 // What the AI returns for one turn. Everything else about the flow belongs to code.
 export type AiTurn = {
   reply: string;
@@ -127,6 +174,7 @@ export type Phase =
   | "gender"
   | "name"
   | "period"
+  | "check"
   | "someone-else"
   | "relationship"
   | "other-name"
@@ -174,4 +222,7 @@ export type FlowState = {
   // The date "Create declaration" was pressed, as YYYY-MM-DD in India. Any change to a
   // line or a name clears it, so the declaration is created again with a new date.
   declaredOn: string | null;
+  // The closing check while it's being asked, and every "no" or "not sure" given to it.
+  check: CheckStep | null;
+  checkAnswers: CheckAnswer[];
 };

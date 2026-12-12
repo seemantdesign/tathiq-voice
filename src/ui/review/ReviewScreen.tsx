@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { copy } from "@/copy/en";
-import { formatIsoDate } from "@/flow/document";
+import { checkLines, formatIsoDate } from "@/flow/document";
 import {
   addingFor,
   pillLabel,
@@ -356,6 +356,22 @@ export function ReviewScreen({
             </section>
           );
         })}
+
+        {checkLines(state, person).length > 0 && (
+          <section className={styles.period}>
+            <h3
+              className={styles.periodLabel}
+              style={{ ["--dot" as string]: personColour(index).dot }}
+            >
+              {copy.declaration.checks.title}
+            </h3>
+            {checkLines(state, person).map((check) => (
+              <p key={check.text} className={styles.nothing}>
+                {check.text}
+              </p>
+            ))}
+          </section>
+        )}
 
         {adding ? (
           <div className={styles.addCard}>

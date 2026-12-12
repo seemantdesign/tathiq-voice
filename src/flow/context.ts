@@ -1,3 +1,4 @@
+import { copy } from "@/copy/en";
 import { currentPerson } from "./engine";
 import { aiLabels, hideNames } from "./labels";
 import type { Finding, FlowState, Period } from "./types";
@@ -26,6 +27,8 @@ export type TurnContext = {
   answer: string;
   // The person tapped (or said) "Nothing comes to mind" to move on from this period.
   moveOn: boolean;
+  // During the closing check: what Tathiq just asked about, such as "high blood pressure".
+  check: { asked: string[] } | null;
 };
 
 // Sent in full on every turn. The AI holds no memory of its own, and it never tracks
@@ -78,5 +81,13 @@ export function buildTurnContext(
       ? hideNames(state.people, answer)
       : answer,
     moveOn,
+    check:
+      state.phase === "check" && state.check
+        ? {
+            asked: state.check.questions[state.check.index].items.map(
+              (item) => copy.chat.check.asked[item],
+            ),
+          }
+        : null,
   };
 }

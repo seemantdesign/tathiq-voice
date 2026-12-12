@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "./fixtures";
+import { expect, sayNoToCheck, test, type Page } from "./fixtures";
 
 // From the chat to a downloaded declaration. Runs at 360px and on desktop.
 
@@ -39,6 +39,7 @@ async function finishHistory(page: Page) {
   await tap(page, "Nothing else");
   await expect(log(page)).toContainText("You · Right now");
   await tap(page, "Nothing comes to mind");
+  await sayNoToCheck(page);
   await tap(page, "No");
   await tap(page, "Review your declaration");
 }

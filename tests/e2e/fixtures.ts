@@ -1,4 +1,9 @@
-import { test as base, type Browser, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Browser,
+  type Page,
+} from "@playwright/test";
 
 export { expect, type Page } from "@playwright/test";
 
@@ -32,3 +37,21 @@ export const test = base.extend({
     await provide(page);
   },
 });
+
+// Answers "No" to every question of the closing check, until the history is covered.
+export async function sayNoToCheck(page: Page) {
+  const log = page.getByRole("log");
+  const covered = log.getByText(/^That covers .* history/);
+  const questions = log.getByText(
+    /^(Before we finish|What about|Have you ever|Has .* ever had|Do you smoke|Does .* smoke|Are you pregnant|Is .* pregnant)/,
+  );
+  await expect(questions.first()).toBeVisible();
+  while (!(await covered.count())) {
+    const asked = await questions.count();
+    await log.getByRole("button", { name: "No", exact: true }).click();
+    // The next question appears, or the history is covered.
+    await expect
+      .poll(async () => ((await covered.count()) ? -1 : questions.count()))
+      .not.toBe(asked);
+  }
+}

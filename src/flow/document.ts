@@ -1,4 +1,5 @@
 import { copy } from "@/copy/en";
+import { checkSummary } from "./checks";
 import {
   documentDetails,
   documentHeading,
@@ -28,6 +29,8 @@ export type DocumentPerson = {
   heading: string;
   details: string[];
   groups: DocumentGroup[];
+  // The closing check's "no" and "not sure" answers, as sentences. Empty if none.
+  checks: Detail[];
 };
 
 export type DeclarationDocument = {
@@ -138,6 +141,21 @@ export function groupLines(
   ].filter((group) => group.findings.length);
 }
 
+const listOf = (items: string[]) => items.join(", ");
+
+// "Answered no: High blood pressure, Diabetes", then any "not sure" as a warning.
+export function checkLines(state: FlowState, person: Person): Detail[] {
+  const { none, unsure } = checkSummary(state, person.id);
+  const named = (items: typeof none) =>
+    listOf(items.map((item) => copy.chat.check.declared[item]));
+  return [
+    ...(none.length ? [{ text: declaration.checks.none(named(none)) }] : []),
+    ...(unsure.length
+      ? [{ text: declaration.checks.unsure(named(unsure)), warning: true }]
+      : []),
+  ];
+}
+
 // "7 November 2026" from "2026-11-07"
 export function formatIsoDate(isoDate: string) {
   return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-IN", {
@@ -169,6 +187,7 @@ export function buildDocument(state: FlowState): DeclarationDocument | null {
           })),
         }),
       ),
+      checks: checkLines(state, person),
     })),
   };
 }
@@ -185,7 +204,10 @@ export function documentText(state: FlowState): string {
   for (const person of state.people) {
     lines.push(textHeading(person));
     const groups = groupLines(person, state.findings, state.groupBy);
-    if (!groups.length) lines.push(`- ${declaration.nothing}`);
+    const checks = checkLines(state, person);
+    if (!groups.length && !checks.length) {
+      lines.push(`- ${declaration.nothing}`);
+    }
     for (const group of groups) {
       lines.push(`  ${group.title}`);
       for (const finding of group.findings) {
@@ -200,6 +222,10 @@ export function documentText(state: FlowState): string {
             : `- ${finding.condition}`,
         );
       }
+    }
+    if (checks.length) {
+      lines.push(`  ${declaration.checks.title}`);
+      for (const check of checks) lines.push(`- ${check.text}`);
     }
     lines.push("");
   }

@@ -1,4 +1,10 @@
-import type { Period, Person, Relationship } from "@/flow/types";
+import type {
+  CheckItem,
+  CheckQuestion,
+  Period,
+  Person,
+  Relationship,
+} from "@/flow/types";
 
 // All user-facing text lives here so Hindi can be added later without touching components.
 
@@ -181,6 +187,31 @@ const periodQuestion = (
     : `What about ${whose} ${period.decade}s? Anything health-related, big or small?`;
 };
 
+// How the closing check names each thing as it asks: "Has a doctor ever told you about
+// high blood pressure, …?"
+const checkAsked = {
+  bp: "high blood pressure",
+  diabetes: "sugar or diabetes",
+  cholesterol: "high cholesterol",
+  thyroid: "a thyroid problem",
+  heart: "a heart problem",
+  breathing: "asthma or breathing trouble",
+  kidney: "a kidney problem",
+  liver: "a liver problem",
+  cancer: "cancer or a tumour",
+  stroke: "a stroke or paralysis",
+  joints: "joint or back problems",
+  eyes: "cataract or glaucoma",
+  prostate: "a prostate problem",
+  pcos: "PCOS",
+  mental: "treatment for emotional wellbeing, like anxiety or depression",
+  allergies: "allergies",
+  seizures: "fits or seizures",
+  tobacco: "tobacco",
+  alcohol: "alcohol",
+  pregnancy: "pregnancy",
+} satisfies Record<CheckItem, string>;
+
 export const chatCopy = {
   meta: { title: "Your health history · Tathiq" },
   heading: "Your health history",
@@ -268,6 +299,74 @@ export const chatCopy = {
     `Saved · ${condition}${when ? `, ${when.replace(/^(Around|About|Since|Before|After)\b/, (word) => word.toLowerCase())}` : ""}`,
   historyCovered: (person: Person) =>
     `That covers ${person.relationship === null ? "your" : `${refer(person.name, person.relationship)}'s`} history, and it's saved.`,
+  // The closing check: common conditions and habits that are easy to forget.
+  check: {
+    notSure: "Not sure",
+    asked: checkAsked,
+    // As written in the declaration, where the wording must be precise.
+    declared: {
+      bp: "High blood pressure",
+      diabetes: "Diabetes",
+      cholesterol: "High cholesterol",
+      thyroid: "Thyroid problem",
+      heart: "Heart problem",
+      breathing: "Asthma or breathing trouble",
+      kidney: "Kidney problem",
+      liver: "Liver problem",
+      cancer: "Cancer or tumour",
+      stroke: "Stroke or paralysis",
+      joints: "Joint or back problems",
+      eyes: "Cataract or glaucoma",
+      prostate: "Prostate problem",
+      pcos: "PCOS",
+      mental: "Mental health treatment",
+      allergies: "Allergies",
+      seizures: "Fits or seizures",
+      tobacco: "Tobacco or smoking",
+      alcohol: "Alcohol",
+      pregnancy: "Pregnancy now",
+    } satisfies Record<CheckItem, string>,
+    question: (
+      person: Person,
+      question: CheckQuestion,
+      first: boolean,
+    ): string => {
+      const self = person.relationship === null;
+      const who = person.relationship
+        ? refer(person.name, person.relationship)
+        : "you";
+      const intro = first
+        ? "Before we finish, a few common ones that are easy to forget. "
+        : "";
+      if (question.kind === "habits") {
+        const asks = question.items.map((item) =>
+          item === "tobacco"
+            ? "smoke or use tobacco in any form"
+            : "drink alcohol",
+        );
+        const does = self ? "Do you" : `Does ${who}`;
+        return `${intro}${does} ${asks.join(", or ")}?`;
+      }
+      if (question.kind === "pregnancy") {
+        return self
+          ? `${intro}Are you pregnant at the moment?`
+          : `${intro}Is ${who} pregnant at the moment?`;
+      }
+      // Some items already say "or" ("sugar or diabetes"), so several are listed after
+      // "any of these" rather than joined with another "or".
+      const words = question.items.map((item) => checkAsked[item]);
+      const list =
+        words.length < 2 ? words.join("") : `any of these: ${words.join(", ")}`;
+      if (question.items.includes("mental")) {
+        return self
+          ? `${intro}Have you ever had ${list}?`
+          : `${intro}Has ${who} ever had ${list}?`;
+      }
+      return first
+        ? `${intro}Has a doctor ever told ${who} about ${list}?`
+        : `What about ${list}?`;
+    },
+  },
   askSomeoneElse: "Do you want to declare for someone else too?",
   yes: "Yes",
   no: "No",
@@ -655,6 +754,12 @@ export const declarationCopy = {
   docMeta: (people: number, date: string) =>
     `For ${people} ${people === 1 ? "person" : "people"} · Prepared on ${date}`,
   nothing: "No health conditions, treatments or hospital stays shared.",
+  // The closing check's answers, so the form's yes/no questions can be answered too.
+  checks: {
+    title: "Also asked",
+    none: (items: string) => `Answered no: ${items}`,
+    unsure: (items: string) => `Not sure, check before submitting: ${items}`,
+  },
   footStrong: "When in doubt, declare it.",
   footRest:
     "Leaving something out of a proposal form is a common reason health claims are rejected.",

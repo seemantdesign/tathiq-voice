@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "./fixtures";
+import { expect, sayNoToCheck, test, type Page } from "./fixtures";
 import { savedSessionText } from "./database";
 
 const answerBox = (page: Page) => page.getByLabel("Your answer");
@@ -104,6 +104,7 @@ test("the whole conversation, ending at the review button", async ({
 
   await expect(log(page)).toContainText("You · Right now");
   await send(page, "No");
+  await sayNoToCheck(page);
   await expect(log(page)).toContainText("That covers your history");
   await expect(log(page)).toContainText("Need to do something else?");
 
@@ -119,6 +120,7 @@ test("the whole conversation, ending at the review button", async ({
   // Childhood and right now.
   await tap(page, "Nothing comes to mind");
   await tap(page, "Nothing comes to mind");
+  await sayNoToCheck(page);
   await expect(log(page)).toContainText("That covers Sunita's history");
 
   await tap(page, "No");
@@ -142,6 +144,7 @@ test("someone can still be added after tapping No by mistake", async ({
   await tap(page, "Nothing comes to mind");
   await expect(log(page)).toContainText("You · Right now");
   await tap(page, "Nothing comes to mind");
+  await sayNoToCheck(page);
   await tap(page, "No");
 
   // The button next to Review starts the usual questions.
@@ -162,6 +165,7 @@ test("someone can still be added after tapping No by mistake", async ({
   for (let period = 0; period < 7; period += 1) {
     await tap(page, "Nothing comes to mind");
   }
+  await sayNoToCheck(page);
   await tap(page, "No");
 
   // Typing it works too, and the relationship isn't asked again.
@@ -278,6 +282,7 @@ test.describe("asking for feedback part-way through", () => {
 test("the chat keeps listening after a history has ended", async ({ page }) => {
   await intake(page, "34");
   for (let i = 0; i < 4; i++) await tap(page, "Nothing comes to mind");
+  await sayNoToCheck(page);
   await expect(log(page)).toContainText(
     "Do you want to declare for someone else too?",
   );
@@ -302,6 +307,7 @@ test("the chat keeps listening after a history has ended", async ({ page }) => {
   await expect(log(page)).toContainText("Saved · migraine");
   await tap(page, "Nothing else");
   await tap(page, "Nothing comes to mind");
+  await sayNoToCheck(page);
   await tap(page, "No");
 
   await send(page, "add cataract for my daughter");
@@ -364,6 +370,7 @@ test.describe("privacy and consent", () => {
     await intake(page, "19");
     await tap(page, "Nothing comes to mind");
     await tap(page, "Nothing comes to mind");
+    await sayNoToCheck(page);
     await tap(page, "Yes");
     await tap(page, "Mother");
     await send(page, "Sunita");
@@ -408,6 +415,7 @@ test.describe("privacy and consent", () => {
     await intake(page, "19");
     await tap(page, "Nothing comes to mind");
     await tap(page, "Nothing comes to mind");
+    await sayNoToCheck(page);
     await tap(page, "Yes");
     await tap(page, "Father");
     await expect(log(page)).toContainText(
@@ -432,6 +440,7 @@ test.describe("privacy and consent", () => {
     await intake(page, "19");
     await tap(page, "Nothing comes to mind");
     await tap(page, "Nothing comes to mind");
+    await sayNoToCheck(page);
     await tap(page, "Yes");
     await tap(page, "Spouse");
     await send(page, "Asha");
@@ -599,6 +608,7 @@ test("the email dialog validates, shows where it went, and later cards say so", 
 
   await tap(page, "Nothing comes to mind");
   await tap(page, "Nothing comes to mind");
+  await sayNoToCheck(page);
   await expect(log(page)).toContainText("A link was sent to priya@tathiq.test");
   await expect(
     log(page).getByRole("button", { name: "Send again" }),

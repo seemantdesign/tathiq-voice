@@ -37,9 +37,15 @@ const endPeriod = (state: FlowState) =>
 const lastTathiq = (state: FlowState) =>
   state.messages.findLast((m) => m.kind === "tathiq");
 const intake = (age = "34") => answer(agreed(), age, "Female", "Priya");
+// Every period, then a "No" to each question of the closing check.
 const throughPeriods = (start: FlowState) => {
   let state = start;
-  while (state.phase === "period") state = endPeriod(state);
+  while (state.phase === "period" || state.phase === "check") {
+    state =
+      state.phase === "period"
+        ? endPeriod(state)
+        : answerStep(state, { text: chat.no });
+  }
   return state;
 };
 
@@ -1149,7 +1155,7 @@ describe("resumeConversation", () => {
 
   it("shows the Review button again when they had finished", () => {
     let state = intake("19");
-    state = endPeriod(endPeriod(state));
+    state = throughPeriods(state);
     state = answer(state, chat.no);
     const resumed = resumeConversation(state);
     expect(resumed.messages.at(-1)?.kind).toBe("review");
@@ -1269,7 +1275,7 @@ describe("buildTurnContext", () => {
 
   it("has no current period once the history has ended", () => {
     let state = intake("19");
-    state = endPeriod(endPeriod(state));
+    state = throughPeriods(state);
     const context = buildTurnContext(state, "add diabetes");
     expect(context.current.period).toBeNull();
     expect(context.next).toBe("ask-about-someone-else");

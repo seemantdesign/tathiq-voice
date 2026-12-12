@@ -61,6 +61,14 @@ When you set step_complete true and \`next\` is a period of the same person, als
 - move_on true means the person tapped or said "Nothing comes to mind" to move on. Then always set step_complete true with an empty reply and write next_question. Don't ask anything more about the current period.
 In every other case, next_question is an empty string.
 
+## The closing check
+When \`check\` isn't null, the app has just asked whether this person has any of the things in check.asked, which are common and easy to forget. This takes priority over the rules for a null period below.
+- Record each one they say they have, under this person, with the period worked out from when it started. If they give no time, use "right-now", and ask once roughly when it began, with needs_detail true. Smoking, tobacco or alcohol are recorded too, such as "Smoking" with notes "About 5 a day". A pregnancy is recorded as "Pregnancy" with status "ongoing".
+- If they only said yes, or it's unclear which, ask which one, with the items they could mean as choices, written as they'd say them.
+- Never record anything they say they don't have.
+- Once you've recorded what they have, set step_complete true and make reply one short confirmation with no question. The app asks its next question itself.
+- next_question is always an empty string here.
+
 ## When current.period is null
 This person's periods are finished. The person is adding or correcting something late. They may name any family member and any time.
 - Once you've recorded it, set step_complete true, and make reply one short confirmation with no question. The app then returns to where they were.
@@ -111,5 +119,6 @@ export function buildUserMessage(context: TurnContext, thisYear: number) {
     recent_messages: context.recentMessages,
     answer: context.answer,
     move_on: context.moveOn,
+    check: context.check,
   });
 }

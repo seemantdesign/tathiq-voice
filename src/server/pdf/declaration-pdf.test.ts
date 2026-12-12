@@ -19,6 +19,7 @@ const declaration = (name: string, condition: string): DeclarationDocument => ({
           items: [{ id: "f1", condition, status: "Ongoing", details: [] }],
         },
       ],
+      checks: [],
     },
   ],
 });

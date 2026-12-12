@@ -15,6 +15,17 @@ const start = () =>
   );
 const endPeriod = (state: FlowState) =>
   answerStep(state, { text: "x", action: "end-period" });
+// Every period, then a "No" to each question of the closing check.
+const finishHistory = (start: FlowState) => {
+  let state = start;
+  while (state.phase === "period" || state.phase === "check") {
+    state =
+      state.phase === "period"
+        ? endPeriod(state)
+        : answerStep(state, { text: chat.no });
+  }
+  return state;
+};
 
 // Loads what was saved, the way the database hands it back.
 function reload(state: FlowState) {
@@ -69,7 +80,7 @@ describe("saving and loading", () => {
 
   it("removes every message about a skipped person from the database", () => {
     let state = answer(start(), "19", "Female", chat.skip);
-    state = endPeriod(endPeriod(state));
+    state = finishHistory(state);
     const asking = answer(
       state,
       chat.yes,
@@ -93,7 +104,7 @@ describe("saving and loading", () => {
 
   it("saves awareness only when it was confirmed", () => {
     let state = answer(start(), "19", "Female", chat.skip);
-    state = endPeriod(endPeriod(state));
+    state = finishHistory(state);
     const confirmed = answer(
       state,
       chat.yes,
@@ -110,7 +121,7 @@ describe("saving and loading", () => {
 
   it("removes an old Review button when a new one is shown", () => {
     let state = answer(start(), "19", "Female", chat.skip);
-    state = endPeriod(endPeriod(state));
+    state = finishHistory(state);
     const first = answer(state, chat.no);
     const again = applyTurn(first, "add", {
       reply: "Added.",

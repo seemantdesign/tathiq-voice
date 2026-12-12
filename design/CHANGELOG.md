@@ -4,6 +4,32 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-12-12 (build) — Closing check for common conditions and habits
+
+**Decided (Seemant, in chat, 7–9 Dec):** before each person's history ends, Tathiq asks about common conditions that are easy to forget, and skips anything already recorded. The "No" answers are listed in the declaration.
+
+**Built:**
+- **When it's asked:** right after "right now", before "That covers your history".
+- **What it asks:**
+  - Code picks the list from age and gender (`src/flow/checks.ts`), up to four conditions per question, for example: "Has a doctor ever told you about high blood pressure, sugar or diabetes, high cholesterol, or a thyroid problem?"
+  - Emotional wellbeing is asked on its own, with gentle wording.
+  - Then tobacco and alcohol, then pregnancy for women 18–50.
+  - Children get asthma, allergies, fits, heart, diabetes and kidney.
+  - A woman of 34 hears 6 short questions; anything already recorded is skipped.
+- **Answers:**
+  - The chips are No / Yes / Not sure.
+  - Code handles "No" and "Not sure" itself, including "nahi" and "pata nahi".
+  - Anything else, such as "BP since 2021", goes to the AI, which records it, or asks which one after a plain "yes".
+- **Declaration and review:**
+  - An "Also asked" group lists "Answered no: …" and "Not sure, check before submitting: …".
+  - It also appears in the PDF and the copied text.
+  - A line recorded later always wins over an earlier "no".
+- **Not built yet:** height and weight, which forms also ask.
+
+**Question for design:** the "Also asked" group on the declaration and the review screen reuses the existing group and "nothing" styles. Does it need its own look, and should the "no" list be editable on the review screen?
+
+---
+
 ## 2026-11-30 (copy) — Voice and Wispr Flow named wherever they apply
 
 **Decided (Seemant, in chat):** update the landing page, privacy policy, terms and deck wherever voice or Wispr Flow needs mentioning. Wispr's API isn't open to new partners, so no Wispr key is set, but the Wispr Flow app on a laptop dictates straight into Tathiq's answer box (Seemant checked).

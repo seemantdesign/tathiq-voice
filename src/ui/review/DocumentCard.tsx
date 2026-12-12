@@ -20,7 +20,7 @@ export function DocumentCard({ document }: { document: DeclarationDocument }) {
           {person.details.length > 0 && (
             <p className={styles.personMeta}>{person.details.join(" · ")}</p>
           )}
-          {person.groups.length === 0 && (
+          {person.groups.length === 0 && person.checks.length === 0 && (
             <p className={styles.nothing}>{declaration.nothing}</p>
           )}
           {person.groups.map((group) => (
@@ -55,6 +55,23 @@ export function DocumentCard({ document }: { document: DeclarationDocument }) {
               </ul>
             </div>
           ))}
+          {person.checks.length > 0 && (
+            <div>
+              <h4 className={styles.group}>{declaration.checks.title}</h4>
+              <ul className={styles.lines}>
+                {person.checks.map((check) => (
+                  <li
+                    key={check.text}
+                    className={`${styles.line} ${styles.facts}`}
+                  >
+                    <span className={check.warning ? styles.unsure : undefined}>
+                      {check.text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       ))}
       <div className={styles.foot}>

@@ -1,4 +1,5 @@
 import { copy } from "@/copy/en";
+import { FILLER_WORDS, toLatin } from "./hinglish";
 import type { Gender, Relationship } from "./types";
 
 const MAX_AGE_YEARS = 119;
@@ -23,7 +24,7 @@ export function parseAge(text: string): number | null {
 // "Male", or said in a sentence: "My gender is male", "I'm a woman", "male hoon".
 const MAX_GENDER_WORDS = 6;
 export function parseGender(text: string): Gender | null {
-  const value = text
+  const value = toLatin(text)
     .trim()
     .toLowerCase()
     .replace(/[.,!?।]+/gu, " ")
@@ -34,7 +35,11 @@ export function parseGender(text: string): Gender | null {
   if (value === "me" || value === "may") return "Male";
   if (value.split(/\s+/).length > MAX_GENDER_WORDS) return null;
   // Female first, since its mishearings ("fee mail") contain the male ones.
-  if (/\b(female|woman|lady|girl|mahila|femail|fimale|feemale|fee? ?mail|fe male)\b/.test(value)) {
+  if (
+    /\b(female|woman|lady|girl|mahila|femail|fimale|feemale|fee? ?mail|fe male)\b/.test(
+      value,
+    )
+  ) {
     return "Female";
   }
   if (/\b(male|man|boy|purush|mail|meal|mel|mayl)\b/.test(value)) return "Male";
@@ -44,12 +49,49 @@ export function parseGender(text: string): Gender | null {
 
 // Only a plain answer counts. "No wait, I forgot my dengue" has a disclosure in it, so
 // it goes to the AI rather than being read as a no.
+// Repeats and Hinglish count too: "haan", "nahi nahi bhai", "ji nahi", "theek hai".
 export function parseYesNo(text: string): "yes" | "no" | null {
-  const value = text.trim().toLowerCase();
-  if (/^(yes|y|yeah|yep|sure)( please)?[.!]*$/.test(value)) return "yes";
-  if (/^(no|n|nope|nah)(,? thanks| thank you)?[.!]*$/.test(value)) return "no";
+  const words = toLatin(text)
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter(
+      (word) => word && !FILLER_WORDS.has(word) && !POLITE_WORDS.has(word),
+    );
+  if (!words.length) return null;
+  if (words.every((word) => YES_WORDS.has(word))) return "yes";
+  if (words.every((word) => NO_WORDS.has(word))) return "no";
   return null;
 }
+
+const YES_WORDS = new Set([
+  "yes",
+  "y",
+  "yeah",
+  "yep",
+  "yup",
+  "sure",
+  "ok",
+  "okay",
+  "haan",
+  "han",
+  "ha",
+  "haa",
+  "bilkul",
+  "theek",
+  "hai",
+]);
+const NO_WORDS = new Set([
+  "no",
+  "n",
+  "nope",
+  "nah",
+  "nahi",
+  "nahin",
+  "nai",
+  "na",
+]);
+const POLITE_WORDS = new Set(["please", "thanks", "thank", "you"]);
 
 // While someone is being added: "no need, we are done", "nono I don't want to", "cancel".
 // A plain "no" is left to each step, since "No, she's 34" is still an answer.

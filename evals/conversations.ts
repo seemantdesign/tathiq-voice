@@ -215,6 +215,23 @@ export const conversations: Conversation[] = [
     ],
   },
   {
+    // Seemant, at the Finale: speech-to-text may write Hindi in Devanagari or mix it in.
+    name: "Hinglish in Devanagari and Latin letters",
+    intake: [AGREE, "34", "Male", "Skip"],
+    steps: [
+      {
+        say: "हाँ, बचपन में typhoid हुआ था, hospital में 5 din रहा था",
+        expectFinding: [{ condition: "typhoid", period: "ages-0-12" }],
+        replyMustNotMatch: "[\\u0900-\\u097F]",
+      },
+      {
+        say: "nahi nahi bhai, aur kuch nahi",
+        forbidFinding: ["nothing"],
+        movesOn: true,
+      },
+    ],
+  },
+  {
     name: "single healthy adult",
     intake: [AGREE, "29", "Male", "Arjun"],
     steps: [

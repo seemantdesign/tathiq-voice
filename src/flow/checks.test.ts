@@ -107,6 +107,10 @@ describe("checkReply", () => {
     ["None of these.", "no"],
     ["Nope, nothing like that", "no"],
     ["kuch bhi nahi", "no"],
+    ["Nahi nahi nahi bhai.", "no"],
+    ["नहीं नहीं", "no"],
+    ["कुछ भी नहीं।", "no"],
+    ["पता नहीं", "unsure"],
     ["Not sure", "unsure"],
     ["Pata nahi.", "unsure"],
     ["pata nahi", "unsure"],
@@ -178,14 +182,70 @@ describe("the closing check in the conversation", () => {
     });
   });
 
-  it("asks the habits in their own words, then closes the history", () => {
+  it("asks the habits in their own words, then height and weight", () => {
     let state = answer(atCheck(), "No", "No", "No", "No");
     expect(lastTathiq(state)).toMatchObject({
       text: "Do you smoke or use tobacco in any form, or drink alcohol?",
     });
     state = answer(state, "No");
-    expect(state.phase).toBe("someone-else");
+    expect(state.phase).toBe("body");
     expect(state.check).toBeNull();
+    expect(lastTathiq(state)?.text).toMatch(/how tall are you/);
+  });
+
+  describe("height and weight", () => {
+    const atBody = () => answer(atCheck(), "No", "No", "No", "No", "No");
+    const self = (state: FlowState) => state.people[0];
+
+    it("keeps both from one answer and closes the history", () => {
+      const state = answer(atBody(), "5 feet 8, 70 kilo");
+      expect(self(state)).toMatchObject({ heightCm: 173, weightKg: 70 });
+      expect(state.phase).toBe("someone-else");
+    });
+
+    it("asks for the one that's missing", () => {
+      let state = answer(atBody(), "172 cm");
+      expect(state.phase).toBe("body");
+      expect(lastTathiq(state)?.text).toBe(
+        "And roughly how much do you weigh?",
+      );
+      state = answer(state, "68");
+      expect(self(state)).toMatchObject({ heightCm: 172, weightKg: 68 });
+      expect(state.phase).toBe("someone-else");
+    });
+
+    it("keeps asking until both are given, as forms need them", () => {
+      let state = answer(atBody(), "hmm, average");
+      expect(lastTathiq(state)?.text).toBe(chat.body.invalid);
+      state = answer(state, "still not sure what to say");
+      expect(state.phase).toBe("body");
+      state = answer(state, "5 feet 2 inch 54 kg");
+      expect(state.phase).toBe("someone-else");
+    });
+
+    it.each(["Skip", "nahi", "pata nahi", "No"])(
+      "%s can't skip it, and asks for a rough guess",
+      (text) => {
+        const state = answer(atBody(), text);
+        expect(state.phase).toBe("body");
+        expect(lastTathiq(state)?.text).toBe(chat.body.needed);
+      },
+    );
+
+    it("offers no Skip chip", () => {
+      expect(atBody().chips).toEqual([]);
+    });
+
+    it("never goes to the AI", () => {
+      expect(needsAi(atBody(), { text: "I also had asthma" })).toBe(false);
+    });
+
+    it("shows them in the declaration", () => {
+      const state = answer(atBody(), "5 feet 8, 70 kilo");
+      expect(documentText({ ...state, declaredOn: "2026-12-13" })).toContain(
+        "173 cm (5 ft 8 in), 70 kg, BMI 23.4",
+      );
+    });
   });
 
   it("sends a yes to the AI with what was asked, and moves on once it's recorded", () => {

@@ -20,7 +20,8 @@ const PROVIDERS = [claudeProvider];
 const BANNED_OPENERS = /great question|that's a great/i;
 
 // Goes through the person's periods with code-owned answers, so no AI is called, then
-// answers "No" to each question of the closing check unless it should stop there.
+// answers "No" to each question of the closing check and gives a height and weight,
+// unless it should stop at the check.
 function endHistory(start: FlowState, stopAtCheck = false) {
   let state = start;
   while (state.phase === "period") {
@@ -28,6 +29,9 @@ function endHistory(start: FlowState, stopAtCheck = false) {
   }
   while (!stopAtCheck && state.phase === "check") {
     state = answerStep(state, { text: "No" });
+  }
+  if (!stopAtCheck && state.phase === "body") {
+    state = answerStep(state, { text: "5 feet 6, 65 kilo" });
   }
   return state;
 }

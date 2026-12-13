@@ -118,7 +118,9 @@ test("from the chat to a downloaded declaration", async ({ page, context }) => {
   const document = main(page).getByRole("article", {
     name: "Health declaration",
   });
-  await expect(document).toContainText("Self · 34yr · Female");
+  await expect(document).toContainText(
+    "Self · 34yr · Female · 163 cm (5 ft 4 in) · 60 kg · BMI 22.6",
+  );
   await expect(document).toContainText(
     "Hospital stay not sure, check before submitting",
   );
@@ -157,7 +159,9 @@ test("from the chat to a downloaded declaration", async ({ page, context }) => {
   );
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("HEALTH DECLARATION");
-  expect(copied).toContain("প্রিয়া (Self, 34yr, Female)");
+  expect(copied).toContain(
+    "প্রিয়া (Self, 34yr, Female, 163 cm (5 ft 4 in), 60 kg, BMI 22.6)",
+  );
   expect(copied).toContain(
     "  Hospital stays\n- Cataract surgery: 2020; Both eyes; Hospital stay not sure. Check before submitting",
   );

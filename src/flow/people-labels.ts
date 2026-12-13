@@ -1,3 +1,4 @@
+import { bmiOf, feetAndInches } from "./body";
 import { copy } from "@/copy/en";
 import type { Period, Person } from "./types";
 
@@ -29,6 +30,17 @@ export function showsGender(person: Person) {
 }
 
 const gender = (person: Person) => (showsGender(person) ? person.gender : null);
+const height = (person: Person) => {
+  if (person.heightCm === undefined) return null;
+  const { feet, inches } = feetAndInches(person.heightCm);
+  return copy.chat.body.height(person.heightCm, feet, inches);
+};
+const weight = (person: Person) =>
+  person.weightKg === undefined ? null : copy.chat.body.weight(person.weightKg);
+const bmi = (person: Person) =>
+  person.heightCm === undefined || person.weightKg === undefined
+    ? null
+    : copy.chat.body.bmi(bmiOf(person.heightCm, person.weightKg));
 const present = (parts: (string | null)[]) =>
   parts.filter((part): part is string => Boolean(part));
 
@@ -45,7 +57,13 @@ export function reviewDetails(person: Person) {
     : person.name
       ? person.relationship
       : null;
-  return present([second, age(person), gender(person)]);
+  return present([
+    second,
+    age(person),
+    gender(person),
+    height(person),
+    weight(person),
+  ]);
 }
 
 // Pills have no second line, so two unnamed sons get their ages: "Son" + "6yr".
@@ -68,7 +86,14 @@ export function documentDetails(person: Person) {
   const relationship = person.name
     ? (person.relationship ?? review.self)
     : null;
-  return present([relationship, age(person), gender(person)]);
+  return present([
+    relationship,
+    age(person),
+    gender(person),
+    height(person),
+    weight(person),
+    bmi(person),
+  ]);
 }
 
 // "Self (34yr, Female)", "Sunita (Mother, 61yr)", "Mother (61yr)"

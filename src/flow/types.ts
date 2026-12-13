@@ -37,6 +37,9 @@ export type Person = {
   name: string | null;
   ageYears: number;
   gender: Gender;
+  // Asked at the end of each history. Missing if skipped or not yet asked.
+  heightCm?: number;
+  weightKg?: number;
   periods: Period[];
   // Another adult whose awareness was confirmed. A "Not yet" is never recorded.
   awareConfirmed?: boolean;
@@ -175,6 +178,7 @@ export type Phase =
   | "name"
   | "period"
   | "check"
+  | "body"
   | "someone-else"
   | "relationship"
   | "other-name"

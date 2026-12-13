@@ -300,6 +300,30 @@ export const chatCopy = {
   historyCovered: (person: Person) =>
     `That covers ${person.relationship === null ? "your" : `${refer(person.name, person.relationship)}'s`} history, and it's saved.`,
   // The closing check: common conditions and habits that are easy to forget.
+  // Height and weight, the last question of each history.
+  body: {
+    ask: (person: Person) =>
+      person.relationship === null
+        ? "Finally, roughly how tall are you, and how much do you weigh? Proposal forms ask for both."
+        : `Finally, roughly how tall is ${refer(person.name, person.relationship)}, and how much do they weigh?`,
+    askHeight: (person: Person) =>
+      person.relationship === null
+        ? "And roughly how tall are you?"
+        : `And roughly how tall is ${refer(person.name, person.relationship)}?`,
+    askWeight: (person: Person) =>
+      person.relationship === null
+        ? "And roughly how much do you weigh?"
+        : `And roughly how much does ${refer(person.name, person.relationship)} weigh?`,
+    invalid:
+      "Sorry, I didn't catch that. You could say something like “5 feet 8, 70 kilo”.",
+    // Saying "skip", "no" or "not sure": both are needed, so a guess is asked for.
+    needed:
+      "Proposal forms need both, so a rough guess is fine, like “5 feet 6, 65 kilo”.",
+    height: (cm: number, feet: number, inches: number) =>
+      `${cm} cm (${feet} ft ${inches} in)`,
+    weight: (kg: number) => `${kg} kg`,
+    bmi: (bmi: number) => `BMI ${bmi}`,
+  },
   check: {
     notSure: "Not sure",
     asked: checkAsked,
@@ -819,7 +843,13 @@ export const voiceCopy = {
       "Your speech is turned into text by a speech service, then handled like typing.",
     options: [
       { value: "en", label: "English", lang: "en" },
-      { value: "hi", label: "हिन्दी", lang: "hi", hint: "Hindi, coming soon", soon: true },
+      {
+        value: "hi",
+        label: "हिन्दी",
+        lang: "hi",
+        hint: "Hindi, coming soon",
+        soon: true,
+      },
     ],
   },
   states: {

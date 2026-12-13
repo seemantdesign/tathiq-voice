@@ -7,6 +7,7 @@ import {
   parseYesNo,
   saysDontAdd,
 } from "./intake";
+import { parseBody } from "./body";
 import { checkQuestions, checkReply, isRecorded } from "./checks";
 import { restoreNames } from "./labels";
 import { periodKeyForWhen, periodsForAge } from "./periods";
@@ -165,7 +166,7 @@ function finishPeriod(state: FlowState, opener?: string): FlowState {
     return askCurrentPeriod({ ...state, periodIndex }, opener);
   }
   const questions = checkQuestions(person, state.findings);
-  if (!questions.length) return closeHistory({ ...state, periodIndex });
+  if (!questions.length) return askBody({ ...state, periodIndex });
   return askCheckQuestion({
     ...state,
     periodIndex,
@@ -223,7 +224,50 @@ function nextCheckQuestion(
       check: { ...check, index, aiAsking: false },
     });
   }
-  return closeHistory({ ...answered, check: null });
+  return askBody({ ...answered, check: null });
+}
+
+// Height and weight, the last question of each history. Code reads the answer.
+function askBody(state: FlowState): FlowState {
+  const person = state.people[state.currentPerson];
+  return {
+    ...say(state, chat.body.ask(person)),
+    phase: "body",
+    chips: [],
+  };
+}
+
+// Both are needed, as every proposal form asks for them, so this can't be skipped. Keeps
+// what was understood and asks for whatever is still missing; a rough guess is fine.
+function answerBody(state: FlowState, text: string): FlowState {
+  const index = state.currentPerson;
+  const person = state.people[index];
+  const missing =
+    person.heightCm !== undefined && person.weightKg === undefined
+      ? "weight"
+      : person.weightKg !== undefined && person.heightCm === undefined
+        ? "height"
+        : undefined;
+  const updated: Person = { ...person, ...parseBody(text, missing) };
+  const next: FlowState = {
+    ...state,
+    people: state.people.map((other, at) => (at === index ? updated : other)),
+  };
+  if (updated.heightCm !== undefined && updated.weightKg !== undefined) {
+    return closeHistory(next);
+  }
+  const triedToSkip =
+    text.toLowerCase() === chat.skip.toLowerCase() ||
+    parseYesNo(text) === "no" ||
+    checkReply(text) !== null;
+  const again = triedToSkip
+    ? chat.body.needed
+    : updated.heightCm !== undefined
+      ? chat.body.askWeight(person)
+      : updated.weightKg !== undefined
+        ? chat.body.askHeight(person)
+        : chat.body.invalid;
+  return say(next, again);
 }
 
 function closeHistory(state: FlowState): FlowState {
@@ -536,6 +580,8 @@ export function answerStep(state: FlowState, answer: Answer): FlowState {
           ? undefined
           : (checkReply(text) ?? undefined),
       );
+    case "body":
+      return answerBody(next, text);
     case "someone-else": {
       if (parseYesNo(text) === "no") return toReview(next);
       return startAddingPerson(next);

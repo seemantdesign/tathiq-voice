@@ -1,3 +1,4 @@
+import { FILLER_WORDS, toLatin } from "./hinglish";
 import type {
   CheckAnswer,
   CheckItem,
@@ -272,13 +273,13 @@ const UNSURE_PHRASES = [
 ];
 
 const plainWords = (text: string) =>
-  text
-    .trim()
+  toLatin(text)
     .toLowerCase()
     .replace(/’/g, "'")
     .replace(/[.,!?।;:]+/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+    .split(/\s+/)
+    .filter((word) => word && !FILLER_WORDS.has(word))
+    .join(" ");
 
 const onlyMadeOf = (value: string, phrases: string[], words: Set<string>) => {
   let rest = ` ${value} `;

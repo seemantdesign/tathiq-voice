@@ -42,14 +42,16 @@ const endPeriod = (state: FlowState) =>
 const lastTathiq = (state: FlowState) =>
   state.messages.findLast((m) => m.kind === "tathiq");
 const intake = (age = "34") => answer(agreed(), age, "Female", "Priya");
-// Every period, then a "No" to each question of the closing check.
+// Every period, a "No" to each question of the closing check, then height and weight.
 const throughPeriods = (start: FlowState) => {
   let state = start;
-  while (state.phase === "period" || state.phase === "check") {
+  while (["period", "check", "body"].includes(state.phase)) {
     state =
       state.phase === "period"
         ? endPeriod(state)
-        : answerStep(state, { text: chat.no });
+        : answerStep(state, {
+            text: state.phase === "body" ? "5 feet 4, 60 kilo" : chat.no,
+          });
   }
   return state;
 };
@@ -85,6 +87,7 @@ describe("parseGender", () => {
     ["Mail", "Male"],
     ["my gender is meal", "Male"],
     ["Fee mail.", "Female"],
+    ["महिला", "Female"],
     ["Femail", "Female"],
   ])("reads %s as %s", (text, gender) => {
     expect(parseGender(text)).toBe(gender);
@@ -133,6 +136,15 @@ describe("parseYesNo", () => {
     ["No wait, I forgot my dengue", null],
     ["Yes, I had dengue too", null],
     ["maybe", null],
+    ["Haan", "yes"],
+    ["haan ji", "yes"],
+    ["Theek hai", "yes"],
+    ["हाँ", "yes"],
+    ["Nahi nahi nahi bhai", "no"],
+    ["ji nahi", "no"],
+    ["नहीं", "no"],
+    ["bhai", null],
+    ["Haan, my mother too", null],
   ])("reads %s as %s", (text, result) => {
     expect(parseYesNo(text)).toBe(result);
   });

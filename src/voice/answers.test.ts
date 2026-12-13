@@ -174,3 +174,24 @@ describe("what a spoken answer means", () => {
     expect(intentsOf("")).toBeNull();
   });
 });
+
+describe("Hinglish and Devanagari answers", () => {
+  const yesNo = [answer("Yes"), answer("No")];
+  it.each([
+    ["Haan", "Yes"],
+    ["haan ji", "Yes"],
+    ["हाँ", "Yes"],
+    ["हां जी", "Yes"],
+    ["Nahi nahi nahi bhai", "No"],
+    ["नहीं नहीं नहीं भाई", "No"],
+    ["ji nahi", "No"],
+  ])("reads %s as %s", (spoken, label) => {
+    expect(said(spoken, yesNo)).toBe(label);
+  });
+
+  it("moves on from a period with नहीं or कुछ नहीं", () => {
+    const chips = [moveOn(chat.nothingComesToMind)];
+    expect(said("नहीं", chips)).toBe(chat.nothingComesToMind);
+    expect(said("कुछ नहीं", chips)).toBe(chat.nothingComesToMind);
+  });
+});

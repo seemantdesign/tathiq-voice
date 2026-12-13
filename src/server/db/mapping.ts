@@ -30,7 +30,10 @@ export type StoredFlow = Pick<
   | "declaredOn"
   | "check"
   | "checkAnswers"
->;
+> & {
+  // Height and weight, kept here so the people table needs no new columns.
+  bodies?: { personId: string; heightCm?: number; weightKg?: number }[];
+};
 
 export type PersonRow = {
   id: string;
@@ -104,6 +107,16 @@ export function stateToRows(state: FlowState, previous: FlowState) {
     declaredOn: state.declaredOn,
     check: state.check,
     checkAnswers: state.checkAnswers,
+    bodies: state.people
+      .filter(
+        (person) =>
+          person.heightCm !== undefined || person.weightKg !== undefined,
+      )
+      .map(({ id, heightCm, weightKg }) => ({
+        personId: id,
+        ...(heightCm === undefined ? {} : { heightCm }),
+        ...(weightKg === undefined ? {} : { weightKg }),
+      })),
   };
   const people: PersonRow[] = state.people.map((person, position) => ({
     id: person.id,
@@ -151,7 +164,12 @@ export function rowsToState(
   findingRows: FindingRow[],
   messageRows: MessageRow[],
 ): FlowState {
+  const { bodies: storedBodies = [], ...stored } = flow;
+  const bodies = new Map(
+    storedBodies.map(({ personId, ...body }) => [personId, body]),
+  );
   const people: Person[] = peopleRows.map((row) => ({
+    ...bodies.get(row.id),
     id: row.id,
     relationship: row.relationship as Relationship | null,
     name: row.name,
@@ -185,7 +203,7 @@ export function rowsToState(
   );
   // Sessions saved before the review screen existed have neither of these.
   return {
-    ...flow,
+    ...stored,
     groupBy: flow.groupBy ?? "period",
     // Saved before 5-year periods: its lines are filed under decades.
     periodStyle: flow.periodStyle ?? "decades",

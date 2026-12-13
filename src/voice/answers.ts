@@ -1,3 +1,4 @@
+import { toLatin } from "@/flow/hinglish";
 import type { Chip } from "@/flow/types";
 
 // A spoken answer that is one of the answer chips on screen counts as tapping it, so
@@ -10,7 +11,7 @@ const ERRORS_PER_LETTER = 0.2;
 const MIN_LENGTH_FOR_ERRORS = 4;
 
 const normalise = (text: string) =>
-  text
+  toLatin(text)
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, "")
     .replace(/\s+/g, " ")
@@ -150,7 +151,10 @@ const PHRASES: Record<Intent, string[]> = {
     "han",
     "ha",
     "ji haan",
+    "haan ji",
+    "haa",
     "bilkul",
+    "theek hai",
   ],
   no: [
     "no",
@@ -159,6 +163,8 @@ const PHRASES: Record<Intent, string[]> = {
     "not really",
     "not yet",
     "nahi",
+    "nahin",
+    "nai",
     "na",
     "ji nahi",
     "no one",
@@ -286,7 +292,7 @@ const GLUE = new Set(
   (
     "i im am a an the its it is my me mine she he they her him them was to for " +
     "now then just please um uh hmm so well actually oh ah er like think guess " +
-    "really ji sorry lets let us one and also you can we would id ill"
+    "really ji sorry lets let us one and also you can we would id ill bhai yaar bro boss"
   ).split(" "),
 );
 

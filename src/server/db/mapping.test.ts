@@ -15,14 +15,16 @@ const start = () =>
   );
 const endPeriod = (state: FlowState) =>
   answerStep(state, { text: "x", action: "end-period" });
-// Every period, then a "No" to each question of the closing check.
+// Every period, a "No" to each question of the closing check, then height and weight.
 const finishHistory = (start: FlowState) => {
   let state = start;
-  while (state.phase === "period" || state.phase === "check") {
+  while (["period", "check", "body"].includes(state.phase)) {
     state =
       state.phase === "period"
         ? endPeriod(state)
-        : answerStep(state, { text: chat.no });
+        : answerStep(state, {
+            text: state.phase === "body" ? "5 feet 8, 70 kilo" : chat.no,
+          });
   }
   return state;
 };
@@ -76,6 +78,12 @@ describe("saving and loading", () => {
       after.messages.slice(before.messages.length).map(({ id }) => id),
     );
     expect(stateToRows(after, before).removedMessageIds).toEqual([]);
+  });
+
+  it("keeps height and weight, which live in the saved flow", () => {
+    const state = finishHistory(answer(start(), "34", "Male", chat.skip));
+    expect(state.people[0]).toMatchObject({ heightCm: 173, weightKg: 70 });
+    expect(reload(state)).toEqual(state);
   });
 
   it("removes every message about a skipped person from the database", () => {

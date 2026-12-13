@@ -304,7 +304,7 @@ export const chatCopy = {
   body: {
     ask: (person: Person) =>
       person.relationship === null
-        ? "Finally, roughly how tall are you, and how much do you weigh? Proposal forms ask for both."
+        ? "Finally, roughly how tall are you, and how much do you weigh?"
         : `Finally, roughly how tall is ${refer(person.name, person.relationship)}, and how much do they weigh?`,
     askHeight: (person: Person) =>
       person.relationship === null
@@ -333,7 +333,8 @@ export const chatCopy = {
     sound: "Turn on sound",
     stop: "Stop the demo",
     stopped: "Demo stopped. You can carry on yourself from here.",
-    finished: "Demo finished. This is the declaration Tathiq built from the conversation.",
+    finished:
+      "Demo finished. This is the declaration Tathiq built from the conversation.",
     needsFresh:
       "The demo starts from a fresh conversation, and this browser already has one. Open this link in a private window to watch it.",
   },

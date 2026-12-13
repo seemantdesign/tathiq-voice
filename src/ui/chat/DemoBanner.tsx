@@ -8,9 +8,13 @@ const { demo } = copy.chat;
 
 export function DemoBanner({
   status,
+  sound,
+  onSound,
   onStop,
 }: {
   status: DemoStatus;
+  sound: boolean;
+  onSound: () => void;
   onStop: () => void;
 }) {
   if (status === "off") return null;
@@ -18,7 +22,15 @@ export function DemoBanner({
     <div className={styles.banner} role="status">
       {status === "running" ? (
         <>
-          {demo.running}{" "}
+          {sound ? demo.runningWithSound : demo.running}{" "}
+          {!sound && (
+            <>
+              <button type="button" onClick={onSound}>
+                {demo.sound}
+              </button>
+              {" · "}
+            </>
+          )}
           <button type="button" onClick={onStop}>
             {demo.stop}
           </button>

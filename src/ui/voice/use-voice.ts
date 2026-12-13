@@ -101,6 +101,10 @@ export function useVoice({
   const [said, setSaid] = useState("");
   const [heard, setHeard] = useState("");
   const [processing, setProcessing] = useState(false);
+  // The hands-free demo with sound: Tathiq speaks, the microphone stays closed, and
+  // the made-up person's spoken line is shown as it's heard.
+  const [demo, setDemo] = useState(false);
+  const [demoHeard, setDemoHeard] = useState("");
   // Until the browser's "Allow microphone?" box is answered, nothing can be heard,
   // so the page says so instead of "Listening".
   const [micAccess, setMicAccess] = useState<MicrophoneAccess>("unknown");
@@ -288,7 +292,7 @@ export function useVoice({
           ? "thinking"
           : !canListen
             ? "tap"
-            : muted
+            : muted && !demo
               ? "muted"
               : "listening";
 
@@ -299,7 +303,11 @@ export function useVoice({
     muted,
     phase,
     // What Tathiq is saying, the words heard so far, or what Tathiq last said.
-    caption: speaking ? toSay : phase === "listening" && heard ? heard : said,
+    caption: speaking
+      ? toSay
+      : phase === "listening" && (heard || demoHeard)
+        ? heard || demoHeard
+        : said,
     problem,
     // The pause ended and the turn is being turned into text.
     processing,
@@ -317,6 +325,23 @@ export function useVoice({
       setLanguage(chosen);
     },
     toText: () => setMode("text"),
+    // Tathiq is still reading something aloud.
+    speaking,
+    // Called from the tap that turns on the demo's sound, which lets the browser play
+    // it. The microphone is never asked for: the demo's lines come from the page.
+    startDemo: () => {
+      unlockSpeech(output);
+      setDemo(true);
+      setMuted(true);
+      setProblem(null);
+      setMode("voice");
+      setLanguage("en");
+    },
+    // The demo person's line, shown while it plays, and the orb moving with it.
+    showDemoLine: (text: string, level: number) => {
+      setDemoHeard(text);
+      voiceLevel.current = level;
+    },
     toVoice: () => {
       // Back in voice, Tathiq repeats its latest line in full, so the person knows where
       // they are.

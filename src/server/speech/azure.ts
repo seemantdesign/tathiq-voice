@@ -27,14 +27,27 @@ const escapeXml = (text: string) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
 
+// The hands-free demo's made-up person: a second Indian English voice, as 16 kHz WAV,
+// the format the listening services take, so the line can be heard and transcribed.
+const DEMO_PERSON = {
+  voice: "en-IN-PrabhatNeural",
+  format: "riff-16khz-16bit-mono-pcm",
+};
+
 // One reply as WAV, read by Azure. The text should already be readable() and have
 // no names.
-export async function speakWithAzure(text: string): Promise<Buffer> {
+export async function speakWithAzure(
+  text: string,
+  as: "tathiq" | "demo-person" = "tathiq",
+): Promise<Buffer> {
   const region = azureRegion();
+  const words = escapeXml(text);
   const ssml =
     `<speak version="1.0" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="en-IN">` +
-    `<voice name="${VOICE}"><mstts:express-as style="${STYLE}">` +
-    `${escapeXml(text)}</mstts:express-as></voice></speak>`;
+    (as === "tathiq"
+      ? `<voice name="${VOICE}"><mstts:express-as style="${STYLE}">${words}</mstts:express-as></voice>`
+      : `<voice name="${DEMO_PERSON.voice}">${words}</voice>`) +
+    `</speak>`;
   const response = await fetch(
     `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`,
     {
@@ -43,7 +56,8 @@ export async function speakWithAzure(text: string): Promise<Buffer> {
       headers: {
         "Ocp-Apim-Subscription-Key": process.env.AZURE_SPEECH_KEY ?? "",
         "Content-Type": "application/ssml+xml",
-        "X-Microsoft-OutputFormat": FORMAT,
+        "X-Microsoft-OutputFormat":
+          as === "tathiq" ? FORMAT : DEMO_PERSON.format,
         "User-Agent": "tathiq",
       },
       body: ssml,

@@ -18,9 +18,12 @@ describe("nextDemoStep", () => {
       label: chat.consent.agree,
     });
     state = say(state, chat.consent.agree);
-    expect(nextDemoStep(state, "chat")).toEqual({ kind: "send", text: "34" });
+    expect(nextDemoStep(state, "chat")).toEqual({ kind: "send", line: "age" });
     state = say(state, "34");
-    expect(nextDemoStep(state, "chat")).toEqual({ kind: "send", text: "Male" });
+    expect(nextDemoStep(state, "chat")).toEqual({
+      kind: "send",
+      line: "gender",
+    });
     state = say(state, "Male");
     expect(nextDemoStep(state, "chat")).toEqual({
       kind: "chip",
@@ -32,7 +35,7 @@ describe("nextDemoStep", () => {
     const state = atChildhood();
     expect(nextDemoStep(state, "chat")).toEqual({
       kind: "send",
-      text: DEMO_LINES.childhood,
+      line: "childhood",
     });
     const told: FlowState = {
       ...state,
@@ -43,7 +46,7 @@ describe("nextDemoStep", () => {
     };
     expect(nextDemoStep(told, "chat")).toEqual({
       kind: "send",
-      text: DEMO_LINES.nothingMore,
+      line: "nothingMore",
     });
     const more: FlowState = {
       ...told,
@@ -74,7 +77,7 @@ describe("nextDemoStep", () => {
     }
     expect(nextDemoStep(state, "chat")).toEqual({
       kind: "send",
-      text: DEMO_LINES.lateMemory,
+      line: "lateMemory",
     });
   });
 
@@ -87,7 +90,7 @@ describe("nextDemoStep", () => {
     state = { ...state, phase: "body" };
     expect(nextDemoStep(state, "chat")).toEqual({
       kind: "send",
-      text: DEMO_LINES.body,
+      line: "body",
     });
   });
 

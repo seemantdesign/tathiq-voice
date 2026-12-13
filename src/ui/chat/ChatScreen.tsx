@@ -74,6 +74,8 @@ export function ChatScreen({
   // The footer's "Delete my data" opens straight to the confirmation. With nothing to
   // delete, or if the check failed, it says so rather than doing nothing.
   const askedToDelete = params.has(DELETE_PARAM);
+  // Read once: opening the review changes the address and drops it.
+  const [demoRequested] = useState(() => params.has(DEMO_PARAM));
   const [dialog, setDialog] = useState<OpenDialog>(() =>
     saved && askedToDelete ? "delete" : null,
   );
@@ -109,7 +111,7 @@ export function ChatScreen({
 
   // Part-way through: started, no declaration yet, and nothing else open.
   const feedbackPrompt = useFeedbackPrompt(
-    !gate && started && !state.declaredOn && dialog === null,
+    !gate && started && !state.declaredOn && dialog === null && !demoRequested,
     Boolean(pending),
   );
 
@@ -142,11 +144,12 @@ export function ChatScreen({
     send: chat.send,
   });
   const demo = useDemo({
-    requested: params.has(DEMO_PARAM),
+    requested: demoRequested,
     fresh: !saved && !lookupFailed,
     state,
     view,
-    busy: Boolean(pending),
+    // With sound on, each line waits until Tathiq has finished saying its reply.
+    busy: Boolean(pending) || voice.speaking,
     actions: {
       send: chat.send,
       openReview: () => showView("review"),
@@ -154,14 +157,15 @@ export function ChatScreen({
       answerDetail: chat.review.answer,
       check: chat.review.check,
       create: chat.review.create,
+      showLine: voice.showDemoLine,
     },
   });
-  // The demo types, so it runs in the chat view rather than voice, and needs no mic.
+  // Without sound the demo types, so it runs in the chat view and needs no mic.
   const { toText } = voice;
-  const demoRunning = demo.status === "running";
+  const silentDemo = demo.status === "running" && !demo.sound;
   useEffect(() => {
-    if (demoRunning) toText();
-  }, [demoRunning, toText]);
+    if (silentDemo) toText();
+  }, [silentDemo, toText]);
   // Typing starts straight away after leaving voice.
   useEffect(() => {
     if (voice.mode === "text") focusComposer();
@@ -188,7 +192,16 @@ export function ChatScreen({
   return (
     <div className={styles.screen}>
       <OfflineBanner />
-      <DemoBanner status={demo.status} onStop={demo.stop} />
+      <DemoBanner
+        status={demo.status}
+        sound={demo.sound}
+        onSound={() => {
+          // Inside the tap, so the browser lets Tathiq speak.
+          voice.startDemo();
+          demo.turnOnSound();
+        }}
+        onStop={demo.stop}
+      />
       {problem && (
         <ProblemBanner
           problem={problem}

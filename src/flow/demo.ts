@@ -10,7 +10,8 @@ import type { Finding, FlowState } from "./types";
 export type DemoView = "chat" | "review" | "declaration";
 
 export type DemoStep =
-  | { kind: "send"; text: string }
+  // Say one of the demo person's lines: typed, or spoken when the sound is on.
+  | { kind: "send"; line: DemoLine }
   // Tap the chip with this label, or say it if it isn't showing.
   | { kind: "chip"; label: string }
   // Tap the chip that ends the period.
@@ -28,7 +29,7 @@ export const DEMO_LINES = {
     "Haan, bachpan mein typhoid hua tha, hospital mein paanch din raha tha.",
   // Said in the 30s, about the teens: it's filed under the teens, not the 30s.
   lateMemory:
-    "Oh wait, I forgot. In my teens I broke my arm playing cricket, it was in a plaster for six weeks.",
+    "Wait, I forgot. In my teens I broke my arm playing cricket, it was in a plaster for six weeks.",
   rightNow: "I take thyroxine every morning.",
   nothingMore: "Nahi nahi bhai, aur kuch nahi.",
   checkFollowUp: "No, that's all.",
@@ -36,6 +37,8 @@ export const DEMO_LINES = {
   someoneElse: "Nahi bhai",
   moveOn: "Move on",
 };
+
+export type DemoLine = keyof typeof DEMO_LINES;
 
 // What the person has said since the current period began.
 function saidThisPeriod(state: FlowState) {
@@ -67,18 +70,17 @@ function periodStep(state: FlowState): DemoStep {
   // Childhood, the period before right now (a late memory), and right now get a line.
   const opening =
     state.periodIndex === 0
-      ? DEMO_LINES.childhood
+      ? "childhood"
       : last
-        ? DEMO_LINES.rightNow
+        ? "rightNow"
         : state.periodIndex === person.periods.length - 2
-          ? DEMO_LINES.lateMemory
+          ? "lateMemory"
           : null;
   const said = saidThisPeriod(state);
   if (said === 0) {
-    return opening ? { kind: "send", text: opening } : { kind: "end-period" };
+    return opening ? { kind: "send", line: opening } : { kind: "end-period" };
   }
-  if (said === 1 && opening)
-    return { kind: "send", text: DEMO_LINES.nothingMore };
+  if (said === 1 && opening) return { kind: "send", line: "nothingMore" };
   return { kind: "end-period" };
 }
 
@@ -89,21 +91,21 @@ export function nextDemoStep(state: FlowState, view: DemoView): DemoStep {
     case "consent":
       return { kind: "chip", label: copy.chat.consent.agree };
     case "age":
-      return { kind: "send", text: DEMO_LINES.age };
+      return { kind: "send", line: "age" };
     case "gender":
-      return { kind: "send", text: DEMO_LINES.gender };
+      return { kind: "send", line: "gender" };
     case "name":
       return { kind: "chip", label: copy.chat.skip };
     case "period":
       return periodStep(state);
     case "check":
       return state.check?.aiAsking
-        ? { kind: "send", text: DEMO_LINES.checkFollowUp }
+        ? { kind: "send", line: "checkFollowUp" }
         : { kind: "chip", label: copy.chat.no };
     case "body":
-      return { kind: "send", text: DEMO_LINES.body };
+      return { kind: "send", line: "body" };
     case "someone-else":
-      return { kind: "send", text: DEMO_LINES.someoneElse };
+      return { kind: "send", line: "someoneElse" };
     case "done":
       return { kind: "open-review" };
     default:

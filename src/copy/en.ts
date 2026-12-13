@@ -328,6 +328,9 @@ export const chatCopy = {
   demo: {
     running:
       "Demo: a made-up person's answers are typed automatically. Tathiq's replies come from the real AI.",
+    runningWithSound:
+      "Demo with sound: a made-up person speaks in a second Indian voice, heard by real speech-to-text. Tathiq's replies come from the real AI.",
+    sound: "Turn on sound",
     stop: "Stop the demo",
     stopped: "Demo stopped. You can carry on yourself from here.",
     finished: "Demo finished. This is the declaration Tathiq built from the conversation.",

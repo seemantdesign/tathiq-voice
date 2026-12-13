@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { nextDemoStep, DEMO_LINES, type DemoView } from "@/flow/demo";
 import type { Answer, FlowState } from "@/flow/types";
 import type { DetailAnswer } from "@/flow/review";
+import { sayDemoLine } from "./demo-voice";
 
 // Long enough to read each line before the next one appears.
 const PAUSE_MS = 2200;
@@ -20,6 +21,8 @@ type DemoActions = {
   answerDetail: (id: string, answer: DetailAnswer) => Promise<boolean>;
   check: (personId: string) => Promise<boolean>;
   create: () => Promise<boolean>;
+  // Shows the demo person's spoken line, and moves the orb with it.
+  showLine: (text: string, level: number) => void;
 };
 
 type DemoOptions = {
@@ -44,6 +47,10 @@ export function useDemo({
   const [status, setStatus] = useState<DemoStatus>(() =>
     !requested ? "off" : fresh ? "running" : "needs-fresh",
   );
+  // Off until the "Turn on sound" tap, as browsers only play sound after one.
+  const [sound, setSound] = useState(false);
+  // A spoken line is playing and being heard, which takes a few seconds.
+  const [saying, setSaying] = useState(false);
   const last = useRef({ key: "", repeats: 0 });
   // The latest actions, so a timer set earlier never calls a stale one.
   const latest = useRef(actions);
@@ -52,7 +59,7 @@ export function useDemo({
   });
 
   useEffect(() => {
-    if (status !== "running" || busy) return;
+    if (status !== "running" || busy || saying) return;
     const step = nextDemoStep(state, view);
     if (step.kind === "finished") {
       queueMicrotask(() => setStatus("finished"));
@@ -70,8 +77,17 @@ export function useDemo({
     const timer = window.setTimeout(() => {
       const run = latest.current;
       switch (step.kind) {
-        case "send":
-          return run.send({ text: step.text });
+        case "send": {
+          if (!sound) return run.send({ text: DEMO_LINES[step.line] });
+          setSaying(true);
+          const hints = state.chips.map(({ label }) => label);
+          return void sayDemoLine(step.line, hints, run.showLine).then(
+            (heard) => {
+              setSaying(false);
+              run.send({ text: heard });
+            },
+          );
+        }
         case "chip": {
           const chip = state.chips.find(
             ({ label }) => label.toLowerCase() === step.label.toLowerCase(),
@@ -105,7 +121,12 @@ export function useDemo({
       }
     }, PAUSE_MS);
     return () => window.clearTimeout(timer);
-  }, [status, busy, state, view]);
+  }, [status, busy, saying, sound, state, view]);
 
-  return { status, stop: () => setStatus("stopped") };
+  return {
+    status,
+    sound,
+    turnOnSound: () => setSound(true),
+    stop: () => setStatus("stopped"),
+  };
 }

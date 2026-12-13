@@ -10,6 +10,8 @@ import { ChatHeader } from "./ChatHeader";
 import { Composer, type ComposerHandle } from "./Composer";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { DeclarationPanel } from "./DeclarationPanel";
+import { DemoBanner } from "./DemoBanner";
+import { useDemo } from "./use-demo";
 import { DeclarationScreen } from "@/ui/review/DeclarationScreen";
 import { ReviewScreen } from "@/ui/review/ReviewScreen";
 import { EmailLinkDialog } from "./EmailLinkDialog";
@@ -33,6 +35,7 @@ const { confirm, heading } = copy.chat;
 
 type OpenDialog = "email" | "start-over" | "delete" | null;
 const DELETE_PARAM = "delete";
+const DEMO_PARAM = "demo";
 type View = "chat" | "review" | "declaration";
 
 // The view is in the address, so the back button and a reload both work. Changing it
@@ -138,6 +141,27 @@ export function ChatScreen({
     buttons: reviewButtons,
     send: chat.send,
   });
+  const demo = useDemo({
+    requested: params.has(DEMO_PARAM),
+    fresh: !saved && !lookupFailed,
+    state,
+    view,
+    busy: Boolean(pending),
+    actions: {
+      send: chat.send,
+      openReview: () => showView("review"),
+      openDeclaration: () => showView("declaration"),
+      answerDetail: chat.review.answer,
+      check: chat.review.check,
+      create: chat.review.create,
+    },
+  });
+  // The demo types, so it runs in the chat view rather than voice, and needs no mic.
+  const { toText } = voice;
+  const demoRunning = demo.status === "running";
+  useEffect(() => {
+    if (demoRunning) toText();
+  }, [demoRunning, toText]);
   // Typing starts straight away after leaving voice.
   useEffect(() => {
     if (voice.mode === "text") focusComposer();
@@ -164,6 +188,7 @@ export function ChatScreen({
   return (
     <div className={styles.screen}>
       <OfflineBanner />
+      <DemoBanner status={demo.status} onStop={demo.stop} />
       {problem && (
         <ProblemBanner
           problem={problem}

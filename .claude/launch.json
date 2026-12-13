@@ -4,8 +4,20 @@
     {
       "name": "tathiq-fake-ai",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "AI_PROVIDER=fake EMAIL_PROVIDER=fake FAKE_EMAIL_OUTBOX=test-results/dev-outbox.jsonl npx next dev -p 3100"],
+      "runtimeArgs": [
+        "-c",
+        "AI_PROVIDER=fake EMAIL_PROVIDER=fake FAKE_EMAIL_OUTBOX=test-results/dev-outbox.jsonl npx next dev -p 3100"
+      ],
       "port": 3100
+    },
+    {
+      "name": "tathiq-real-ai-local-store",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "SUPABASE_URL= SUPABASE_SECRET_KEY= RESEND_API_KEY= npx next dev -p 3200"
+      ],
+      "port": 3200
     }
   ]
 }

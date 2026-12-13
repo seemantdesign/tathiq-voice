@@ -324,6 +324,16 @@ export const chatCopy = {
     weight: (kg: number) => `${kg} kg`,
     bmi: (bmi: number) => `BMI ${bmi}`,
   },
+  // The hands-free demo at /demo, for evaluators.
+  demo: {
+    running:
+      "Demo: a made-up person's answers are typed automatically. Tathiq's replies come from the real AI.",
+    stop: "Stop the demo",
+    stopped: "Demo stopped. You can carry on yourself from here.",
+    finished: "Demo finished. This is the declaration Tathiq built from the conversation.",
+    needsFresh:
+      "The demo starts from a fresh conversation, and this browser already has one. Open this link in a private window to watch it.",
+  },
   check: {
     notSure: "Not sure",
     asked: checkAsked,
@@ -918,6 +928,7 @@ export const copy = {
     statement:
       "Tathiq helps you write down your complete health history before you buy insurance, so nothing is missed when you declare.",
     note: "No sign-up · Never shared with insurers",
+    demo: { href: "/demo", label: "Watch a hands-free demo" },
   },
   how: {
     label: "How we work",

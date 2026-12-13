@@ -1,4 +1,5 @@
 import { copy } from "@/copy/en";
+import { ArrowLink } from "./ArrowLink";
 import { Aura } from "./Aura";
 import { Button } from "./Button";
 import { Label } from "./Label";
@@ -22,6 +23,11 @@ export function Hero() {
               {copy.cta.label}
             </Button>
             <span className={styles.note}>{copy.hero.note}</span>
+            <ArrowLink
+              href={copy.hero.demo.href}
+              label={copy.hero.demo.label}
+              size="sm"
+            />
           </div>
         </div>
       </div>

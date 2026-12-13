@@ -4,6 +4,23 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 
 ---
 
+## 2026-12-13 (build) — Fixes from Seemant's phone test at the Finale
+
+**Found (Seemant, testing on his phone at the venue):**
+- Minimizing the page made the privacy note start again from the top.
+- "My gender is male" got no response.
+- "No, nahi, nothing" in the closing check was taken as a yes.
+- Simple answers felt slow.
+
+**Built:**
+- **Speaking after the page is hidden:** Tathiq carries on from the sentence it was on. Switching back to voice still repeats the latest line in full.
+- **Noisy rooms:** a turn now also ends 2 seconds after the speaker's own voice stops, measured against how loud they were speaking. Other people talking nearby no longer keep the turn open.
+- **Gender** said in a short sentence is accepted: "my gender is male", "female hoon".
+- **The closing check:** any answer made only of no-words ("No, nahi, nothing.", "none of these", "kuch bhi nahi") is a plain no, handled by code. The AI is told a no is never a yes.
+- **Moving on with nothing said:** a plain "nothing" for a period where nothing was said goes straight to the app's own next question, without waiting for the AI. This saves about 1–2 seconds on the most common answer. When something was said, the AI still writes the lead-in.
+
+---
+
 ## 2026-12-12 (build) — Closing check for common conditions and habits
 
 **Decided (Seemant, in chat, 7–9 Dec):** before each person's history ends, Tathiq asks about common conditions that are easy to forget, and skips anything already recorded. The "No" answers are listed in the declaration.

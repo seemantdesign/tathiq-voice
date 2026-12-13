@@ -16,7 +16,12 @@ import {
   removeFinding,
   restoreFinding,
 } from "./engine";
-import { genderFromRelationship, parseAge, parseYesNo } from "./intake";
+import {
+  genderFromRelationship,
+  parseAge,
+  parseGender,
+  parseYesNo,
+} from "./intake";
 import { hideNames } from "./labels";
 import { periodKeyForWhen, periodsForAge } from "./periods";
 import type { AiTurn, FlowState, NewFinding } from "./types";
@@ -65,6 +70,26 @@ const turn = (over: Partial<AiTurn> = {}): AiTurn => ({
   stepComplete: false,
   probing: true,
   ...over,
+});
+
+describe("parseGender", () => {
+  it.each([
+    ["Male", "Male"],
+    ["My gender is male.", "Male"],
+    ["I'm a woman", "Female"],
+    ["female hoon", "Female"],
+    ["male hoon", "Male"],
+    ["Other", "Other"],
+    ["f", "Female"],
+  ])("reads %s as %s", (text, gender) => {
+    expect(parseGender(text)).toBe(gender);
+  });
+
+  it("doesn't guess from a long answer", () => {
+    expect(
+      parseGender("my husband is a man who had a heart attack last year"),
+    ).toBeNull();
+  });
 });
 
 describe("parseAge", () => {
@@ -215,12 +240,15 @@ describe("intake", () => {
 });
 
 describe("period flow", () => {
-  it("sends moving on to the AI only when there's a next period to ask about", () => {
+  it("sends moving on to the AI only when something was said and a period follows", () => {
     const end = { text: chat.nothingElse, action: "end-period" } as const;
     let state = intake();
     expect(needsAi(state, { text: "I had dengue" })).toBe(true);
-    // The AI writes the next period's question.
-    expect(needsAi(state, end)).toBe(true);
+    // Nothing said about this period: the app asks its own next question at once.
+    expect(needsAi(state, end)).toBe(false);
+    // Something said: the AI leads into the next question from it.
+    const told = applyTurn(state, "x", turn({ newFindings: [finding()] }));
+    expect(needsAi(told, end)).toBe(true);
     // At the last period, right now, there's nothing to write.
     while (state.periodIndex < state.people[0].periods.length - 1) {
       state = answerStep(state, end);

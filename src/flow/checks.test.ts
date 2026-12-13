@@ -101,17 +101,27 @@ describe("checkReply", () => {
     ["nahi", "no"],
     ["None of them", "no"],
     ["no.", "no"],
+    ["No, nahi, nothing.", "no"],
+    ["Nahi, nothing", "no"],
+    ["No. Nahi.", "no"],
+    ["None of these.", "no"],
+    ["Nope, nothing like that", "no"],
+    ["kuch bhi nahi", "no"],
     ["Not sure", "unsure"],
+    ["Pata nahi.", "unsure"],
     ["pata nahi", "unsure"],
     ["I don't know", "unsure"],
   ])("reads %s as %s", (text, expected) => {
     expect(checkReply(text)).toBe(expected);
   });
 
-  it.each(["Yes", "BP since 2019", "no, but sugar", "haan"])(
-    "leaves %s to the AI",
-    (text) => expect(checkReply(text)).toBeNull(),
-  );
+  it.each([
+    "Yes",
+    "BP since 2019",
+    "no, but sugar",
+    "haan",
+    "Nahi, but BP hai",
+  ])("leaves %s to the AI", (text) => expect(checkReply(text)).toBeNull());
 });
 
 // A 19-year-old has two periods, so the check comes quickly.

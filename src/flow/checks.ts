@@ -229,16 +229,71 @@ export function checkSummary(
   };
 }
 
-const NO =
-  /^(no|n|nope|nah|nahi|nahin|na|none|none of them|nothing|neither|no none|no to all|kuch nahi|ji nahi)(,? thanks| thank you)?[.!]*$/;
-const UNSURE =
-  /^(not sure|unsure|don'?t know|i don'?t know|pata nahi|maybe|no idea)[.!]*$/;
+// A spoken answer comes with punctuation and repeats ("No, nahi, nothing."), so an
+// answer made only of these words and phrases, in any order, is a plain "no".
+const NO_PHRASES = [
+  "none of these",
+  "none of them",
+  "none of those",
+  "nothing like that",
+  "not at all",
+  "not really",
+  "no to all",
+  "no thanks",
+  "no thank you",
+  "kuch bhi nahi",
+  "kuch nahi",
+  "ji nahi",
+  "bilkul nahi",
+];
+const NO_WORDS = new Set([
+  "no",
+  "n",
+  "nope",
+  "nah",
+  "na",
+  "nahi",
+  "nahin",
+  "nai",
+  "none",
+  "nothing",
+  "neither",
+  "never",
+]);
+const UNSURE_PHRASES = [
+  "i don't know",
+  "don't know",
+  "not sure",
+  "no idea",
+  "pata nahi",
+  "maloom nahi",
+  "unsure",
+  "maybe",
+];
+
+const plainWords = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .replace(/[.,!?।;:]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const onlyMadeOf = (value: string, phrases: string[], words: Set<string>) => {
+  let rest = ` ${value} `;
+  for (const phrase of phrases) rest = rest.split(` ${phrase} `).join(" ");
+  const left = rest.trim().split(" ").filter(Boolean);
+  return left.every((word) => words.has(word));
+};
 
 // A plain "no" or "not sure" to the whole question is handled by code. Anything else,
-// such as "BP, since 2019" or "yes", goes to the AI to record.
+// such as "BP, since 2019", "yes" or "no, but sugar", goes to the AI to record.
 export function checkReply(text: string): CheckAnswer["answer"] | null {
-  const value = text.trim().toLowerCase().replace(/’/g, "'");
-  if (NO.test(value)) return "no";
-  if (UNSURE.test(value)) return "unsure";
+  const value = plainWords(text);
+  if (!value) return null;
+  // "Not sure" first, as "pata nahi" holds a "nahi".
+  if (onlyMadeOf(value, UNSURE_PHRASES, new Set())) return "unsure";
+  if (onlyMadeOf(value, NO_PHRASES, NO_WORDS)) return "no";
   return null;
 }

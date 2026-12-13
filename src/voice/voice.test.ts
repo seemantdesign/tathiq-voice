@@ -56,6 +56,28 @@ describe("silence detector", () => {
     expect(run(detector, repeat(0.15, 10), 3000)).toBe("speaking");
   });
 
+  it("ends the turn in a busy room once their own voice stops", () => {
+    const detector = createSilenceDetector(2000);
+    // Quiet moments, then other people talking nearby, well above the background.
+    run(detector, repeat(0.005, 5));
+    const chatter = [0.02, 0.035, 0.025, 0.04, 0.03];
+    // Their own voice, close to the microphone.
+    expect(run(detector, repeat(0.2, 10), 500)).toBe("speaking");
+    // Only the room's chatter now: after 2 seconds the turn is over.
+    const room = Array.from({ length: 25 }, (_, i) => chatter[i % 5]);
+    expect(run(detector, room, 1500)).toBe("done");
+  });
+
+  it("doesn't end the turn on a softer word in the middle of speaking", () => {
+    const detector = createSilenceDetector(2000);
+    run(detector, repeat(0.005, 5));
+    const speech = [0.2, 0.25, 0.12, 0.08, 0.22, 0.1, 0.07, 0.2];
+    const states = [...speech, ...speech, ...speech].map((level, i) =>
+      detector.feed(level, 500 + i * 100),
+    );
+    expect(states.every((state) => state === "speaking")).toBe(true);
+  });
+
   it("hears someone who starts speaking straight away", () => {
     const detector = createSilenceDetector(2000);
     // Loud from the first moment, with the short dips between words.

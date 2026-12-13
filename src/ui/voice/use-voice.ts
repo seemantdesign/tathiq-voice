@@ -137,6 +137,12 @@ export function useVoice({
   // The sound has started. Until then (while the audio is fetched) it's "Thinking".
   const [audibleText, setAudibleText] = useState<string | null>(null);
   const audible = speaking && audibleText === toSay;
+  // How many parts of this text were read in full, so leaving the page mid-way and
+  // coming back carries on from there instead of reading it all again.
+  const readSoFar = useRef<{ text: string; parts: number }>({
+    text: "",
+    parts: 0,
+  });
 
   useEffect(() => {
     if (!toSay) return;
@@ -144,11 +150,20 @@ export function useVoice({
     const started = () => {
       if (current) setAudibleText(toSay);
     };
-    void speak(toSay, () => current, output, started).then(() => {
-      if (!current) return;
-      setSaid(toSay);
-      setSpokenUpTo(lastId);
-    });
+    if (readSoFar.current.text !== toSay) {
+      readSoFar.current = { text: toSay, parts: 0 };
+    }
+    const partRead = () => {
+      if (readSoFar.current.text === toSay) readSoFar.current.parts += 1;
+    };
+    const from = readSoFar.current.parts;
+    void speak(toSay, () => current, output, started, from, partRead).then(
+      () => {
+        if (!current) return;
+        setSaid(toSay);
+        setSpokenUpTo(lastId);
+      },
+    );
     return () => {
       current = false;
       stopSpeaking();
@@ -303,7 +318,9 @@ export function useVoice({
     },
     toText: () => setMode("text"),
     toVoice: () => {
-      // Back in voice, Tathiq repeats its latest line, so the person knows where they are.
+      // Back in voice, Tathiq repeats its latest line in full, so the person knows where
+      // they are.
+      readSoFar.current = { text: "", parts: 0 };
       setSpokenUpTo(null);
       setProblem(null);
       setMode("voice");

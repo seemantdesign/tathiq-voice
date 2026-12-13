@@ -372,12 +372,20 @@ export function needsAi(state: FlowState, answer: Answer): boolean {
     if (answer.action === "end-period") return false;
     return Boolean(state.check?.aiAsking) || checkReply(answer.text) === null;
   }
-  // "Nothing comes to mind" goes to the AI too, so it can write the next period's
-  // question, unless there's no next period to ask about.
+  // "Nothing comes to mind" goes to the AI only when something was said about this
+  // period, so it can lead into the next question from what was said. With nothing said,
+  // the app asks its own next question at once: the most common answer, made quick.
   if (state.phase === "period") {
     if (answer.action !== "end-period") return true;
     const person = state.people[state.currentPerson];
-    return Boolean(person?.periods[state.periodIndex + 1]);
+    const period = person?.periods[state.periodIndex];
+    if (!person || !period || !person.periods[state.periodIndex + 1]) {
+      return false;
+    }
+    return state.findings.some(
+      (finding) =>
+        finding.personId === person.id && finding.periodKey === period.key,
+    );
   }
   if (state.phase === "done") return true;
   return (

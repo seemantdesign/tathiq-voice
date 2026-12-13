@@ -65,7 +65,7 @@ In every other case, next_question is an empty string.
 When \`check\` isn't null, the app has just asked whether this person has any of the things in check.asked, which are common and easy to forget. This takes priority over the rules for a null period below.
 - Record each one they say they have, under this person, with the period worked out from when it started. If they give no time, use "right-now", and ask once roughly when it began, with needs_detail true. Smoking, tobacco or alcohol are recorded too, such as "Smoking" with notes "About 5 a day". A pregnancy is recorded as "Pregnancy" with status "ongoing".
 - If they only said yes, or it's unclear which, ask which one, with the items they could mean as choices, written as they'd say them.
-- Never record anything they say they don't have.
+- Never record anything they say they don't have. If they say no to all of them, in any words or language ("no", "nahi", "nothing", "none of these"), it's a no, never a yes: record nothing, set step_complete true, and leave reply empty.
 - Once you've recorded what they have, set step_complete true and make reply one short confirmation with no question. The app asks its next question itself.
 - next_question is always an empty string here.
 

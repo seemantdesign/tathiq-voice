@@ -149,6 +149,7 @@ async function playFromService(
   parts: string[],
   stillWanted: () => boolean,
   onStart: () => void,
+  onPart: () => void,
 ) {
   const clips = parts.map(fetchClip);
   let played = 0;
@@ -157,6 +158,7 @@ async function playFromService(
     if (!stillWanted()) return parts.length;
     if (!clip || !(await playClip(clip, stillWanted, onStart))) return played;
     played += 1;
+    if (stillWanted()) onPart();
   }
   return played;
 }
@@ -194,18 +196,22 @@ function speakOne(text: string, onStart: () => void): Promise<void> {
 }
 
 // Says when the sound actually starts (onStart), since fetching a reply's audio takes
-// a moment, and until then the page says "Thinking".
+// a moment, and until then the page says "Thinking". onPart follows each part read in
+// full, so reading can carry on from `from` after an interruption, such as the page
+// being hidden, instead of starting again from the top.
 export async function speak(
   text: string,
   stillWanted: () => boolean,
   output: VoiceOutput,
   onStart: () => void,
+  from = 0,
+  onPart: () => void = () => undefined,
 ) {
-  const parts = speechParts(text);
+  const parts = speechParts(text).slice(from);
   // The service reads what it can; the browser's own voice reads anything left.
   const played =
     output === "service"
-      ? await playFromService(parts, stillWanted, onStart)
+      ? await playFromService(parts, stillWanted, onStart, onPart)
       : 0;
   const rest = parts.slice(played);
   if (!rest.length) return;
@@ -218,6 +224,7 @@ export async function speak(
   for (const sentence of rest) {
     if (!stillWanted()) return;
     await speakOne(readable(sentence), onStart);
+    if (stillWanted()) onPart();
   }
 }
 

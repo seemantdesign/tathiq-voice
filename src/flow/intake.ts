@@ -20,11 +20,20 @@ export function parseAge(text: string): number | null {
   return age <= MAX_AGE_YEARS ? age : null;
 }
 
+// "Male", or said in a sentence: "My gender is male", "I'm a woman", "male hoon".
+const MAX_GENDER_WORDS = 6;
 export function parseGender(text: string): Gender | null {
-  const value = text.trim().toLowerCase();
-  if (value === "female" || value === "f") return "Female";
-  if (value === "male" || value === "m") return "Male";
-  if (value === "other") return "Other";
+  const value = text
+    .trim()
+    .toLowerCase()
+    .replace(/[.,!?।]+/gu, " ")
+    .trim();
+  if (value === "f") return "Female";
+  if (value === "m") return "Male";
+  if (value.split(/\s+/).length > MAX_GENDER_WORDS) return null;
+  if (/\b(female|woman|lady|girl|mahila)\b/.test(value)) return "Female";
+  if (/\b(male|man|boy|purush)\b/.test(value)) return "Male";
+  if (/\b(other|non-binary|nonbinary)\b/.test(value)) return "Other";
   return null;
 }
 

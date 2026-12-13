@@ -11,6 +11,13 @@ const MIN_SPEECH_LEVEL = 0.004;
 const BACKGROUND_RISE = 0.01;
 // How far above the speech level counts as "fully loud" for the orb.
 const LOUD_OVER_SPEECH = 4;
+// In a busy room, other people's voices keep the level above the background, so a turn
+// would never end. Once someone has spoken, sound well below their own typical
+// loudness also counts as a pause: a close microphone hears its speaker far louder
+// than the room. Judged against their average, so one loud word can't cut them off.
+const PAUSE_UNDER_OWN_VOICE = 0.3;
+// Frames of their speech needed before their own loudness is trusted.
+const OWN_VOICE_FRAMES = 5;
 
 export type SilenceState = "waiting" | "speaking" | "done";
 
@@ -19,6 +26,8 @@ export function createSilenceDetector(silenceMs = TURN_SILENCE_MS) {
   let heardSpeech = false;
   let lastSpeechAt = 0;
   let loudness = 0;
+  let ownVoiceTotal = 0;
+  let ownVoiceFrames = 0;
   return {
     // How loud the latest level was, from 0 (background) to 1 (clearly loud speech),
     // so the page can show that it hears the person.
@@ -37,9 +46,17 @@ export function createSilenceDetector(silenceMs = TURN_SILENCE_MS) {
         1,
         Math.max(0, (level - background) / (speechLevel * LOUD_OVER_SPEECH)),
       );
-      if (level >= speechLevel) {
+      const ownVoice =
+        ownVoiceFrames >= OWN_VOICE_FRAMES ? ownVoiceTotal / ownVoiceFrames : 0;
+      const pauseBelow = Math.max(
+        speechLevel,
+        ownVoice * PAUSE_UNDER_OWN_VOICE,
+      );
+      if (level >= pauseBelow) {
         heardSpeech = true;
         lastSpeechAt = now;
+        ownVoiceTotal += level;
+        ownVoiceFrames += 1;
         return "speaking";
       }
       if (!heardSpeech) return "waiting";

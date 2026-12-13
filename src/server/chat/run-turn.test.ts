@@ -31,6 +31,26 @@ const provider = (turn: () => AiTurn): AiProvider =>
     }),
   }) as unknown as AiProvider;
 
+// Something said about childhood, so moving on goes to the AI.
+function withChildhoodLine(): FlowState {
+  const state = intake();
+  const person = state.people[0];
+  return {
+    ...state,
+    findings: [
+      {
+        id: "f90",
+        personId: person.id,
+        periodKey: person.periods[0].key,
+        condition: "Chickenpox",
+        when: "Around age 6",
+        notes: "",
+        needsDetail: false,
+      },
+    ],
+  };
+}
+
 const lastLine = (state: FlowState) =>
   state.messages.findLast((message) => message.kind === "tathiq")?.text;
 
@@ -38,7 +58,7 @@ describe("moving on from a period", () => {
   it("uses the AI's question for the next period", async () => {
     const next = await runTurn(
       "session",
-      intake(),
+      withChildhoodLine(),
       moveOn,
       provider(() => ({
         reply: "",
@@ -56,7 +76,7 @@ describe("moving on from a period", () => {
   it("always moves on, even if the AI asks about the same period", async () => {
     const next = await runTurn(
       "session",
-      intake(),
+      withChildhoodLine(),
       moveOn,
       provider(() => ({
         reply: "Are you sure, nothing at all as a child?",
@@ -73,7 +93,7 @@ describe("moving on from a period", () => {
   it("moves on with the app's own question when the AI fails", async () => {
     const next = await runTurn(
       "session",
-      intake(),
+      withChildhoodLine(),
       moveOn,
       provider(() => {
         throw new Error("Claude is down");

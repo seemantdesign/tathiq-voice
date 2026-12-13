@@ -30,9 +30,14 @@ export function parseGender(text: string): Gender | null {
     .trim();
   if (value === "f") return "Female";
   if (value === "m") return "Male";
+  // Speech-to-text often hears a lone "male" as "me", "mail" or "meal".
+  if (value === "me" || value === "may") return "Male";
   if (value.split(/\s+/).length > MAX_GENDER_WORDS) return null;
-  if (/\b(female|woman|lady|girl|mahila)\b/.test(value)) return "Female";
-  if (/\b(male|man|boy|purush)\b/.test(value)) return "Male";
+  // Female first, since its mishearings ("fee mail") contain the male ones.
+  if (/\b(female|woman|lady|girl|mahila|femail|fimale|feemale|fee? ?mail|fe male)\b/.test(value)) {
+    return "Female";
+  }
+  if (/\b(male|man|boy|purush|mail|meal|mel|mayl)\b/.test(value)) return "Male";
   if (/\b(other|non-binary|nonbinary)\b/.test(value)) return "Other";
   return null;
 }

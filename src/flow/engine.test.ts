@@ -81,6 +81,11 @@ describe("parseGender", () => {
     ["male hoon", "Male"],
     ["Other", "Other"],
     ["f", "Female"],
+    ["Me.", "Male"],
+    ["Mail", "Male"],
+    ["my gender is meal", "Male"],
+    ["Fee mail.", "Female"],
+    ["Femail", "Female"],
   ])("reads %s as %s", (text, gender) => {
     expect(parseGender(text)).toBe(gender);
   });

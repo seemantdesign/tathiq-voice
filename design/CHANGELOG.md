@@ -15,7 +15,8 @@ Newest first. Each entry: what was decided, which files changed, and what it mea
 **Built:**
 - **Speaking after the page is hidden:** Tathiq carries on from the sentence it was on. Switching back to voice still repeats the latest line in full.
 - **Noisy rooms:** a turn now also ends 2 seconds after the speaker's own voice stops, measured against how loud they were speaking. Other people talking nearby no longer keep the turn open.
-- **Gender** said in a short sentence is accepted: "my gender is male", "female hoon".
+- **Gender** said in a short sentence is accepted: "my gender is male", "female hoon". Common mishearings count too: a lone "me", "mail" or "meal" is Male; "fee mail" or "femail" is Female.
+- **Hindi is "coming soon"** (Seemant's call): हिन्दी still shows in the language picker but can't be chosen, with the hint "Hindi, coming soon", because speech was still read as English. A Hindi choice remembered from before is asked again. The picker note now reads "English for now, Hindi is coming soon."
 - **The closing check:** any answer made only of no-words ("No, nahi, nothing.", "none of these", "kuch bhi nahi") is a plain no, handled by code. The AI is told a no is never a yes.
 - **Moving on with nothing said:** a plain "nothing" for a period where nothing was said goes straight to the app's own next question, without waiting for the AI. This saves about 1–2 seconds on the most common answer. When something was said, the AI still writes the lead-in.
 

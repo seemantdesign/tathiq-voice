@@ -814,12 +814,12 @@ export const voiceCopy = {
     readyTitle: "Ready to begin?",
     startIn: (language: string) => `Start in ${language}`,
     change: "Change language",
-    note: "Tathiq replies in English for now. You can switch to typing at any time.",
+    note: "English for now, Hindi is coming soon. You can switch to typing at any time.",
     speechNote:
       "Your speech is turned into text by a speech service, then handled like typing.",
     options: [
       { value: "en", label: "English", lang: "en" },
-      { value: "hi", label: "हिन्दी", lang: "hi", hint: "Hindi" },
+      { value: "hi", label: "हिन्दी", lang: "hi", hint: "Hindi, coming soon", soon: true },
     ],
   },
   states: {

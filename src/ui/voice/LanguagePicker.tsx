@@ -7,13 +7,18 @@ import styles from "./Voice.module.css";
 
 const { language: text } = copy.voice;
 const REMEMBERED_KEY = "tathiq-language";
+// Hindi is shown as coming soon: speech is still read as English, so it can't be chosen,
+// and a Hindi choice remembered from before is asked again.
+const AVAILABLE = SPEECH_LANGUAGES.filter(
+  (language) => !text.options.some((option) => option.value === language && "soon" in option),
+);
 
 // The language chosen last time, kept only in this browser. A convenience: if storage
 // is blocked, the full choice simply shows again.
 function remembered(): SpeechLanguage | null {
   try {
     const value = localStorage.getItem(REMEMBERED_KEY);
-    return SPEECH_LANGUAGES.find((language) => language === value) ?? null;
+    return AVAILABLE.find((language) => language === value) ?? null;
   } catch {
     return null;
   }
@@ -84,6 +89,7 @@ export function LanguagePicker({ started, onChoose }: LanguagePickerProps) {
             type="button"
             lang={option.lang}
             className={styles.pickerOption}
+            disabled={"soon" in option}
             onClick={() => choose(option.value as SpeechLanguage)}
           >
             {option.label}

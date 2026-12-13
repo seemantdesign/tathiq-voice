@@ -494,8 +494,15 @@
   cursor: pointer;
 }
 
-.pickerOption:hover {
+.pickerOption:hover:not(:disabled) {
   background: var(--button-primary-hover);
+}
+
+.pickerOption:disabled {
+  border: 1px solid var(--color-border-chip);
+  background: transparent;
+  color: var(--color-text-subtle);
+  cursor: default;
 }
 
 .pickerHint {

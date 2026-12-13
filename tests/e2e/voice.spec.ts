@@ -219,7 +219,7 @@ test("the language is remembered, and can be changed before starting", async ({
   await expect(
     page.getByRole("button", { name: "English", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: /हिन्दी/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /हिन्दी/ })).toBeDisabled();
 });
 
 test("a blocked mic falls back to typing with a way to retry", async ({
